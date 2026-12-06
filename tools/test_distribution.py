@@ -126,7 +126,9 @@ def check_archives(directory):
         server_manifest = json.loads(server.read('GN-Frontier-Setup/downloads.json'))
         locked = json.loads((directory / 'downloads.lock.json').read_text('utf-8'))['files']
         assert cfm['version'] == index['versionId'] == server_manifest['version'] == value
-        paths = {row['path'] for row in locked}
+        by_path = {row['path']: row for row in locked}
+        paths = by_path.keys()
+        assert len(paths) == len(locked) == len(index['files'])
         assert {row['path'] for row in index['files']} == paths
         cf_ids = {(row['projectID'], row['fileID']) for row in cfm['files']}
         covered = {r['path'] for r in locked if r.get('delivery') == 'manifest'
@@ -158,17 +160,29 @@ def check_archives(directory):
         assert servers == {r['path'] for r in index['files'] if r['env']['server'] == 'required'}
         assert all(r['env']['client'] == 'required' for r in index['files'])
         for row in index['files']:
+            original = by_path[row['path']]
+            assert row['fileSize'] == original['size'] and row['downloads'] == original['urls']
+            assert row['hashes'] == {name: original[name] for name in ('sha1', 'sha512')}
             assert len(row['hashes']['sha1']) == 40 and len(row['hashes']['sha512']) == 128
             assert row['fileSize'] > 0 and all(u.startswith('https://') and ' ' not in u for u in row['downloads'])
-        assert len([r for r in locked if r['path'].startswith('mods/gn-frontier-')]) == 1
+        core_path = f'gn-frontier-{value}.jar'
+        core = (directory / core_path).read_bytes()
+        own = by_path['mods/' + core_path]
+        assert own['size'] == len(core)
+        for name in ('sha1', 'sha256', 'sha512'):
+            assert own[name] == hashlib.new(name, core).hexdigest()
         assert not any(n.startswith(('resourcepacks/', 'shaderpacks/', 'kubejs/client_scripts/')) for n in server.namelist())
         assert b'eula=false' in server.read('eula.txt')
         assert b'difficulty=hard' in server.read('server.properties')
         assert b'gn_azzz15flat_nature' in server.read('defaultconfigs/lostcities-server.toml')
+        sums = {}
         for artifact in receipt['artifacts']:
             file = directory / artifact['name']
             assert file.stat().st_size == artifact['size']
             assert hashlib.sha256(file.read_bytes()).hexdigest() == artifact['sha256']
+            sums[artifact['name']] = artifact['sha256']
+        checksum_lines = (directory / 'SHA256SUMS.txt').read_text('utf-8').splitlines()
+        assert checksum_lines == [f'{digest}  {name}' for name, digest in sums.items()]
         print('DISTRIBUTION_OK', value, 'JAR-free archives; client/server manifests cover every dependency')
     finally:
         for archive in readers.values():

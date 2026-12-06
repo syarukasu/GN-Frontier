@@ -124,6 +124,21 @@ def release_notes():
     print('\n\n'.join(changes))
 
 
+def lookup(query):
+    if re.fullmatch(r'GN-\d+', query, re.IGNORECASE):
+        ledger = json.loads((ROOT / 'pack/modification-id-register.json').read_text('utf-8'))
+        found = [row for row in ledger['entries'] if row['id'].casefold() == query.casefold()]
+    else:
+        lock = json.loads((ROOT / 'pack/runtime.lock.json').read_text('utf-8'))
+        needle = query.casefold()
+        found = []
+        for row in lock['files']:
+            labels = [row['name'], row['path']] + [mod['modId'] for mod in row.get('mods', [])]
+            if any(needle in label.casefold() for label in labels):
+                found.append({key: row[key] for key in ('name', 'path', 'side', 'page', 'delivery') if key in row})
+    print(json.dumps(found, ensure_ascii=False, indent=2))
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest='action', required=True)
@@ -131,6 +146,7 @@ if __name__ == '__main__':
     sub.add_parser('version').add_argument('value')
     sub.add_parser('check').add_argument('--jar', type=Path)
     sub.add_parser('release-notes')
+    sub.add_parser('lookup').add_argument('query', help='GN番号、MOD名、MOD ID、ファイル名')
     args = parser.parse_args()
     if args.action == 'deps':
         dependencies()
@@ -138,5 +154,7 @@ if __name__ == '__main__':
         change_version(args.value)
     elif args.action == 'release-notes':
         release_notes()
+    elif args.action == 'lookup':
+        lookup(args.query)
     else:
         check(args.jar)

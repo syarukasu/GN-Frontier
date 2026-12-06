@@ -88,7 +88,9 @@ jobs:
           mapfile -t files < <(awk '{print $2}' SHA256SUMS.txt)
           files+=(SHA256SUMS.txt)
           if ! gh release view "$TAG" --json isDraft > /dev/null; then
-            gh release create "$TAG" --verify-tag --draft --prerelease \
+            flags=()
+            if [[ "$TAG" == v0.* ]]; then flags+=(--prerelease); fi
+            gh release create "$TAG" --verify-tag --draft "${flags[@]}" \
               --title "GN Frontier ${TAG#v}" --notes-file "$RUNNER_TEMP/gn-release.md"
           fi
           release=$(gh release view "$TAG" --json isDraft,assets)

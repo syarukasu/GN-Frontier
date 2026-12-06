@@ -34,6 +34,7 @@
 !/tools/project.py
 !/tools/build_release.py
 !/tools/verify_repository.py
+!/tools/video_evidence.py
 !/tools/test_distribution.py
 !/tools/storage.py
 !/tools/audit_quest_repetition.java

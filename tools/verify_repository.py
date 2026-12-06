@@ -59,4 +59,18 @@ ledger = json.loads((ROOT / 'pack/modification-id-register.json').read_text('utf
 ids = [row['id'] for row in ledger['entries']]
 assert len(ids) == len(set(ids))
 assert ledger['next_sequence'] == 1 + max(int(value.removeprefix('GN-')) for value in ids)
+
+for row in ledger['entries']:
+    references = row.get('implementation', []) + [row[key] for key in ('source_evidence', 'verification', 'implementation_plan') if key in row]
+    for reference in references:
+        path, _, fragment = reference.partition('#')
+        target = ROOT / path
+        assert target.is_file() and target.resolve().is_relative_to(ROOT), (row['id'], reference)
+        if fragment:
+            body = target.read_text('utf-8')
+            if re.fullmatch(r'L[1-9]\d*', fragment):
+                assert int(fragment[1:]) <= len(body.splitlines()), (row['id'], reference)
+            else:
+                assert f'id="{fragment}"' in body, (row['id'], reference)
+
 print('REPOSITORY_OK', len(files), 'tracked files;', blobs, 'historical blobs checked; no credential or personal-path pattern found')

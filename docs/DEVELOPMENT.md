@@ -12,6 +12,21 @@ MOD導入、設定、KubeJS、専用MODの変更は[改変ID台帳](../pack/modi
 
 JavaとKubeJSの変更では、該当する処理や設定の直前に `// GN-xxx: 変更内容` を記載します。変更履歴と検証記録にも同じIDを記載し、[未確定要素の一覧](STATUS.md#video-uncertainties)から実装箇所の行へリンクします。言語ファイルなどのJSONは、変更履歴や検証記録から対象のファイルやキーにリンクします。
 
+## 動画の根拠を再利用する
+
+```powershell
+python tools/video_evidence.py --part 4 --find 鋼鉄 製鋼 --limit 5
+python tools/video_evidence.py --part 1 --at 2:34
+python tools/project.py lookup GN-119
+python tools/project.py lookup biotech
+```
+
+`video_evidence.py` は確認状況に記録した時刻と該当行だけを返します。新しい回は `--url <YouTube動画URL>` で指定し、手元のVTT/SRTを `--captions <ファイル>` で渡すと、字幕中の候補時刻も抽出します。VTTを `local/video-evidence/<動画ID>.vtt` に置けば次回も使えます。`--media <手元の動画>` を付けると、該当時刻の静止画をFFmpegで切り出し、次回の照合にも使えるよう同じ `local/` 配下に保存します。字幕は候補の絞り込みに使い、アイコンや挙動を確かめた箇所の根拠を確認状況へ追記します。
+
+`project.py lookup` は改変IDで台帳、MOD名やIDで固定配布一覧を検索します。CIは台帳に記録した実装ファイル、参照行、確認状況のアンカーの存在を検査します。
+
+## ビルドと配布
+
 Java 17、Python 3.11以上を用意し、リポジトリのルートで次を実行します。
 
 ```powershell
@@ -27,7 +42,7 @@ Linuxでは`addon`内から`bash gradlew --no-daemon --max-workers=2 jar`を使�
 
 GitHub Actionsは同じ手順でコアをビルドし、番号と内包ライブラリの原版一致、配布用ダウンローダー、生成した3種類のアーカイブを検査します。このCIはゲーム起動や映像一致の検証ではありません。Gradleの古い`verify*`タスクはローカルの過去revisionの資料を必要とするため、クローン直後のCIでは実行しません。
 
-リリース時は `VERSION` と同じ番号の節を変更履歴に用意し、`main` の対象コミットに `v<version>` タグを付けてプッシュします。GitHub Actionsがビルド、配布3形式の生成・検証、前回タグ以降の変更履歴からの告知文作成、プレリリースの公開まで実行します。`main` のプッシュやPRでは配布物の検証まで行います。
+リリース時は `VERSION` と同じ番号の節を変更履歴に用意し、`main` の対象コミットに `v<version>` タグを付けてプッシュします。GitHub Actionsがビルド、配布3形式の生成・検証、前回タグ以降の変更履歴からの告知文作成、公開まで実行します。`0.x.y` はプレリリースとして公開します。`main` のプッシュやPRでは配布物の検証まで行います。
 
 セーブ、アカウント、ログ、取得済み第三者JAR、生成された配布ZIP、画面検証データ、過去revisionはGitに入れません。動画の原画像・抽出テクスチャもリポジトリに入れません。公開可否が未確認の派生データは[CurseForgeの残件](CURSEFORGE.md)で管理します。
 
@@ -53,7 +68,7 @@ python tools/storage.py apply --output local/jar-plan
 
 2026-11-18は旧複製38か所のJAR 588個を176種類の内容へ集約し、重複約2.30GBを解消しました。現行・ビルド用JAR739個、稼働用JAR135個、整理前のソース3009ファイルはハッシュ一致を確認しています。[整理記録](../pack/storage-maintenance-20261118.json)
 
-コアのビルド後、メタデータから3種類のパックと単独コアを作成します。第三者JARをダウンロードしたり、ゲーム環境を複製したりする必要はありません。
+GitHub Actionsの `Verify and build core` で `Run workflow` を実行すると、タグを作らずに3形式のパックとコアのアーカイブを取得できます。ローカルでコアのビルド後に同じ配布物を作成する場合は以下のコマンドを使います。
 
 ```powershell
 python tools/build_release.py

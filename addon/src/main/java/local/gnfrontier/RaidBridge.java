@@ -8,6 +8,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.*;
 
 /** Public Combined Arms spawners supply their normal armed crew, ammunition and vehicle AI. */
+// GN-034: Spawn faction reinforcements through Combined Arms.
 public final class RaidBridge {
     private static Class<?> factionClass;
     private static Method infantry,ground,rotor;

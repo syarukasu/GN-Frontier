@@ -11,6 +11,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /** Data packs may override data/gnfrontier/merchant_quests/black_market.json. */
+// GN-062: Load the black-market quest definitions.
 @Mod.EventBusSubscriber(modid=Frontier.ID)
 public final class MerchantQuestData extends SimpleJsonResourceReloadListener {
     private static volatile List<MerchantQuests.Quest> catalog=List.of();

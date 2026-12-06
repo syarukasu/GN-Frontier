@@ -940,6 +940,78 @@
       "sha512": "5b51f5d31437d9bfbf221b67459abd87260d284874e1e23b7ed1d522b23a48059a3b1d2c1c541428da35dc6be15561b4f3c7f36aac6df3a0e8db6a278f6b0316"
     },
     {
+      "path": "mods/create_biotech-1.20.1-1.3.0.jar",
+      "name": "Create: Biotech",
+      "side": "both",
+      "size": 2879111,
+      "sha256": "a4a167aeed13841c0b6be43c282f69dadc63c0c7eb4e763d627d2b5c35c18826",
+      "urls": [
+        "https://mediafilez.forgecdn.net/files/8675/155/create_biotech-1.20.1-1.3.0.jar",
+        "https://edge.forgecdn.net/files/8675/155/create_biotech-1.20.1-1.3.0.jar"
+      ],
+      "page": "https://www.curseforge.com/minecraft/mc-mods/create-biotech/files/8675155",
+      "source_metadata": {
+        "curseforge": {
+          "project-id": 1553210,
+          "file-id": 8675155
+        }
+      },
+      "mods": [
+        {
+          "modId": "create_biotech",
+          "displayName": "Create: Biotech",
+          "version": "1.3.0",
+          "authors": "Nobodiiiii"
+        }
+      ],
+      "declared_license": "MIT",
+      "installed_path": "mods/create_biotech-1.20.1-1.3.0.jar",
+      "curseforge": {
+        "projectID": 1553210,
+        "fileID": 8675155,
+        "required": true
+      },
+      "delivery": "manifest",
+      "sha1": "fd2dd81ec7f9d5bc78725be901acbc2f6755d61d",
+      "sha512": "26b2648971ced26e20e1692cde83258410712b5fb94884a057e82dfe0a46a15541cc4145291fe9d72e0e6f832dc20f17b7ef50216e4ca896f3282bce02dff937"
+    },
+    {
+      "path": "mods/create-deep-diving-forge-1.20.1-1.0.0-beta2.jar",
+      "name": "Create: Deep Diving",
+      "side": "both",
+      "size": 880970,
+      "sha256": "afc1aed2747981aa09ed6f2787cc79a344d3bbcf5968e3de6b4bd4e032b5c4ee",
+      "urls": [
+        "https://mediafilez.forgecdn.net/files/9299/1/create-deep-diving-forge-1.20.1-1.0.0-beta2.jar",
+        "https://edge.forgecdn.net/files/9299/1/create-deep-diving-forge-1.20.1-1.0.0-beta2.jar"
+      ],
+      "page": "https://www.curseforge.com/projects/1743462/files/9299001",
+      "source_metadata": {
+        "curseforge": {
+          "project-id": 1743462,
+          "file-id": 9299001
+        }
+      },
+      "mods": [
+        {
+          "modId": "deepdiving",
+          "displayName": "Create: Deep Diving",
+          "version": "1.0.0-beta2",
+          "authors": "DiggyDwarff"
+        }
+      ],
+      "declared_license": "MIT",
+      "installed_path": "mods/create-deep-diving-forge-1.20.1-1.0.0-beta2.jar",
+      "curseforge": {
+        "projectID": 1743462,
+        "fileID": 9299001,
+        "required": true
+      },
+      "delivery": "manifest",
+      "sha1": "f7f60517ed56b5c359d2909ea9c99a54a389b0ef",
+      "sha512": "e0e0ef96f6291e7f070a5171ab17e9d16a0710d55b4081332c864c5206496c4011850b5279de0db82694ed43a2f34142ba1bc290214c8f21293afe758f35ad6a"
+    },
+    {
       "path": "mods/create_ad_astra_compat-forge-1.20.1-1.0.0.jar",
       "name": "Create Ad Atra Compat",
       "side": "both",
@@ -1838,6 +1910,78 @@
       "delivery": "manifest",
       "sha1": "a5427d5ff07eb044144ed0b54308370d88bce17e",
       "sha512": "433c890fc64b31f140cdb92c6f03f78400bcc105229d1026dbbecb027ff75a8e2f94af5b1eef083d7cf3d37a9afa176731bc59cfeb771d01738353f9f1c113bf"
+    },
+    {
+      "path": "mods/ftb-quests-forge-2001.4.22.jar",
+      "name": "FTB Quests",
+      "side": "both",
+      "size": 1255469,
+      "sha256": "9ea9d159a78a2724cfe0457b024680fdb52a2126eff9cfa5280a30578f647a68",
+      "sha1": "70f3bd771ab3b5921ce1ff5f14166fab694ca1aa",
+      "sha512": "7ffec667d4bb73e33e1815655361c93a7564d9040af937b26035bfa3cc26f6125962f173c623eb71cf949b0b0a49181a0459648007b3054e97150bd72fcc0bf8",
+      "urls": [
+        "https://mediafilez.forgecdn.net/files/8078/538/ftb-quests-forge-2001.4.22.jar",
+        "https://edge.forgecdn.net/files/8078/538/ftb-quests-forge-2001.4.22.jar"
+      ],
+      "page": "https://www.curseforge.com/minecraft/mc-mods/ftb-quests-forge/files/8078538",
+      "source_metadata": {
+        "curseforge": {
+          "project-id": 289412,
+          "file-id": 8078538
+        }
+      },
+      "mods": [
+        {
+          "modId": "ftbquests",
+          "displayName": "FTB Quests",
+          "version": "2001.4.22",
+          "authors": "FTB Team"
+        }
+      ],
+      "declared_license": "All Rights Reserved",
+      "installed_path": "mods/ftb-quests-forge-2001.4.22.jar",
+      "curseforge": {
+        "projectID": 289412,
+        "fileID": 8078538,
+        "required": true
+      },
+      "delivery": "manifest"
+    },
+    {
+      "path": "mods/ftb-teams-forge-2001.3.2.jar",
+      "name": "FTB Teams",
+      "side": "both",
+      "size": 252579,
+      "sha256": "b1cb4d82ea9f137a87e12a7aaf3329619294b56f7d70337dfd557a76e10b6e07",
+      "sha1": "c49023f5d471aa1ba7fc624d2565fe9e82b7117e",
+      "sha512": "45f8980fa1cfcb7cd772f6a03abb0ac680f7c502dc569839e325553dcaa9105148a2c27a214cd1f1131f6b06bca957f8dd01dfb4a1ccb8e13d49502513480cae",
+      "urls": [
+        "https://mediafilez.forgecdn.net/files/7499/810/ftb-teams-forge-2001.3.2.jar",
+        "https://edge.forgecdn.net/files/7499/810/ftb-teams-forge-2001.3.2.jar"
+      ],
+      "page": "https://www.curseforge.com/minecraft/mc-mods/ftb-teams-forge/files/7499810",
+      "source_metadata": {
+        "curseforge": {
+          "project-id": 404468,
+          "file-id": 7499810
+        }
+      },
+      "mods": [
+        {
+          "modId": "ftbteams",
+          "displayName": "FTB Teams",
+          "version": "2001.3.2",
+          "authors": "FTB Team"
+        }
+      ],
+      "declared_license": "All Rights Reserved",
+      "installed_path": "mods/ftb-teams-forge-2001.3.2.jar",
+      "curseforge": {
+        "projectID": 404468,
+        "fileID": 7499810,
+        "required": true
+      },
+      "delivery": "manifest"
     },
     {
       "path": "mods/ftb-ultimine-forge-2001.1.8.jar",
@@ -2767,6 +2911,42 @@
       "delivery": "manifest",
       "sha1": "98f60226aa17e609aa6877f8ba6f400f09787999",
       "sha512": "6d46136bda93aa3641035cc7d440be1abf2b65139f80aaec7ad75a126ecd097c7fbc7974ad205f4cb8dfc1207149bbede940ad9e787efbb57ec43e9021d35f5b"
+    },
+    {
+      "path": "mods/mining-farms-1.0.2.jar",
+      "name": "Mining Farms",
+      "side": "both",
+      "size": 171024,
+      "sha256": "6659ca421bc082ac434048f28fbbb0c108600519bc8a148bf50b3351e633b2fb",
+      "urls": [
+        "https://mediafilez.forgecdn.net/files/9337/29/mining-farms-1.0.2.jar",
+        "https://edge.forgecdn.net/files/9337/29/mining-farms-1.0.2.jar"
+      ],
+      "page": "https://www.curseforge.com/projects/1731157/files/9337029",
+      "source_metadata": {
+        "curseforge": {
+          "project-id": 1731157,
+          "file-id": 9337029
+        }
+      },
+      "mods": [
+        {
+          "modId": "miningfarms",
+          "displayName": "Mining Farms",
+          "version": "1.0.2",
+          "authors": "acessor"
+        }
+      ],
+      "declared_license": "MIT",
+      "installed_path": "mods/mining-farms-1.0.2.jar",
+      "curseforge": {
+        "projectID": 1731157,
+        "fileID": 9337029,
+        "required": true
+      },
+      "delivery": "manifest",
+      "sha1": "32b8a01694318d82fd0ec19a240532865bdb9941",
+      "sha512": "10ae3378ced1e85dd4f47827b6abbb8b5f9967e11e954196dd61fd3a285e0d361be40253cbe3f0f879b1a5478582cace94f42584331acdfcf48b425974da7758"
     },
     {
       "path": "mods/modern_structures-1.6.jar",
@@ -4803,6 +4983,30 @@
       "sha512": "a5f51956a62184ec276c1fb5aeab0709fe31fc48cb07e1a03c772019c4483b440a4d8b264344864fbf567691080793bcb2b073029b07cd289a2c0edf70dcd231"
     },
     {
+      "path": "tacz/Suffuse-GunSmoke-Pack1.0.8-hotfix.zip",
+      "sha256": "16d5ac1f5feaa1ee266463c3834e3b2cb598c3a674250b77c9e41e9d42a317c3",
+      "sha1": "11a97e2c7e54ea2706f99e417fb0b885302325e4",
+      "sha512": "cad4b2fed3f13d52551648d01eab20f4f475c4e5fea0b98044fad74cace591270ae60727dea7729886dc3bf504bff8ba6ecff0fbdd3fbdf604ec529dbb12816f",
+      "size": 47634152,
+      "urls": [
+        "https://mediafilez.forgecdn.net/files/8178/418/Suffuse-GunSmoke-Pack1.0.8-hotfix.zip",
+        "https://edge.forgecdn.net/files/8178/418/Suffuse-GunSmoke-Pack1.0.8-hotfix.zip"
+      ],
+      "page": "https://www.curseforge.com/minecraft/customization/suffuse-gunsmoke/files/8178418",
+      "source_metadata": {
+        "curseforge": {
+          "project-id": 1061140,
+          "file-id": 8178418
+        }
+      },
+      "name": "[TaCZ] Suffuse GunSmoke 1.0.8 beta hotfix",
+      "side": "both",
+      "declared_license": "CC-BY-NC-ND-4.0",
+      "authors": "m200_y",
+      "installed_path": "tacz/Suffuse-GunSmoke-Pack1.0.8-hotfix.zip",
+      "delivery": "override-original"
+    },
+    {
       "path": "mods/guccivuitton-1.20.1-0.2.2.jar",
       "installed_path": "mods/guccivuitton-1.20.1-0.2.2.jar",
       "name": "Gucci & Vuitton Attachments",
@@ -4984,6 +5188,151 @@
       "curseforge": {
         "projectID": 1610389,
         "fileID": 9387498,
+        "required": true
+      },
+      "delivery": "manifest"
+    },
+    {
+      "path": "mods/jackseconomy-forked-1.2.2-1.6.1-all.jar",
+      "name": "Jack's Economy (Forked)",
+      "side": "both",
+      "size": 1390118,
+      "sha256": "aa57fdf0afce8b1d44a010051d8dc702b1f30f09f2f6de0bc432775645d57dad",
+      "sha1": "db8ad6435bca9e6e54f8de4148bc86063d43d49c",
+      "sha512": "75afc3b4d6c7c362fb76cd80a63d57808318f09510623e69df66acea434b62faa8942ce8849001a46e9a1e2418241ba61848cdea98175fad0de07844b544e293",
+      "urls": [
+        "https://mediafilez.forgecdn.net/files/7046/330/jackseconomy-forked-1.2.2-1.6.1-all.jar",
+        "https://edge.forgecdn.net/files/7046/330/jackseconomy-forked-1.2.2-1.6.1-all.jar"
+      ],
+      "page": "https://www.curseforge.com/minecraft/mc-mods/flapjacks-economy-forked/files/7046330",
+      "source_metadata": {
+        "curseforge": {
+          "project-id": 1177343,
+          "file-id": 7046330
+        }
+      },
+      "mods": [
+        {
+          "modId": "jackseconomy",
+          "displayName": "Jack's Economy (Forked)",
+          "version": "1.2.2-1.6.1",
+          "authors": "Khajiitos, Flapjack24, SCsupercraft"
+        }
+      ],
+      "declared_license": "All-Rights-Reserved",
+      "installed_path": "mods/jackseconomy-forked-1.2.2-1.6.1-all.jar",
+      "curseforge": {
+        "projectID": 1177343,
+        "fileID": 7046330,
+        "required": true
+      },
+      "delivery": "manifest",
+      "project_page_license": "GNU Affero General Public License version 3 (AGPLv3)"
+    },
+    {
+      "path": "mods/immersivelanterns-forge-1.0.6-1.20.1.jar",
+      "name": "Immersive Lanterns",
+      "side": "both",
+      "size": 367298,
+      "sha256": "a05339dde22dbb188ee79f634c4737667a983474580208010cf14ea9a74a414d",
+      "sha1": "9d24f9e23742f962864aefc96d817f12b6382a5e",
+      "sha512": "b6828aadd8570cdef43275fd527731c365110dabc6a6b797d2165f8db9c0173b1bad188b824b87aeb35ad7fe763ffb07eef4f60cbc434308b183430039546133",
+      "urls": [
+        "https://mediafilez.forgecdn.net/files/6052/952/immersivelanterns-forge-1.0.6-1.20.1.jar",
+        "https://edge.forgecdn.net/files/6052/952/immersivelanterns-forge-1.0.6-1.20.1.jar"
+      ],
+      "page": "https://www.curseforge.com/minecraft/mc-mods/immersive-lanterns/files/6052952",
+      "source_metadata": {
+        "curseforge": {
+          "project-id": 1116812,
+          "file-id": 6052952
+        }
+      },
+      "mods": [
+        {
+          "modId": "immersivelanterns",
+          "displayName": "Immersive Lanterns",
+          "version": "1.0.6",
+          "authors": "Toni"
+        }
+      ],
+      "declared_license": "Toni's MMC License",
+      "installed_path": "mods/immersivelanterns-forge-1.0.6-1.20.1.jar",
+      "curseforge": {
+        "projectID": 1116812,
+        "fileID": 6052952,
+        "required": true
+      },
+      "delivery": "manifest"
+    },
+    {
+      "path": "mods/sodiumdynamiclights-forge-1.0.10-1.20.1.jar",
+      "name": "Sodium Dynamic Lights",
+      "side": "client",
+      "size": 511601,
+      "sha256": "dff5325abb58c0c8526dffb80e764188bde045fd02ca6ed5e2bb76f0897d46f4",
+      "sha1": "d27524e85bed0f0af83c03be46f9ca3eb02a1be9",
+      "sha512": "b8527199be5a8b4bc758a4f320586b5886e6ff657718f52d464386b1e3c695d7bfe644e2ef9487a869c93c0866818995ecd47b9e1a19054929242682e37f58b7",
+      "urls": [
+        "https://mediafilez.forgecdn.net/files/6044/481/sodiumdynamiclights-forge-1.0.10-1.20.1.jar",
+        "https://edge.forgecdn.net/files/6044/481/sodiumdynamiclights-forge-1.0.10-1.20.1.jar"
+      ],
+      "page": "https://www.curseforge.com/minecraft/mc-mods/dynamiclights-reforged/files/6044481",
+      "source_metadata": {
+        "curseforge": {
+          "project-id": 551736,
+          "file-id": 6044481
+        }
+      },
+      "mods": [
+        {
+          "modId": "sodiumdynamiclights",
+          "displayName": "Sodium Dynamic Lights",
+          "version": "1.0.9",
+          "authors": "toni, LambdAurora"
+        }
+      ],
+      "declared_license": "MIT",
+      "installed_path": "mods/sodiumdynamiclights-forge-1.0.10-1.20.1.jar",
+      "curseforge": {
+        "projectID": 551736,
+        "fileID": 6044481,
+        "required": true
+      },
+      "delivery": "manifest"
+    },
+    {
+      "path": "mods/txnilib-forge-1.0.24-1.20.1.jar",
+      "name": "TxniLib",
+      "side": "both",
+      "size": 3743339,
+      "sha256": "71ca69345ef763903213e0b0db3c9c07d2a090ad311d1de66c31798a813a9d0e",
+      "sha1": "a1e16b7d61f0f16a162d429ee1eab9b4e3eeb9ef",
+      "sha512": "06881ae202d9903909c34a1742f38308f7a04e4ed9c5eb3bd09441920d2666c6f4ee54b38ed3688b612ade5a06d2a35b45fad8a232c4e8f7f6bf527f082f6bc9",
+      "urls": [
+        "https://mediafilez.forgecdn.net/files/6533/724/txnilib-forge-1.0.24-1.20.1.jar",
+        "https://edge.forgecdn.net/files/6533/724/txnilib-forge-1.0.24-1.20.1.jar"
+      ],
+      "page": "https://www.curseforge.com/minecraft/mc-mods/txnilib/files/6533724",
+      "source_metadata": {
+        "curseforge": {
+          "project-id": 1104882,
+          "file-id": 6533724
+        }
+      },
+      "mods": [
+        {
+          "modId": "txnilib",
+          "displayName": "TxniLib",
+          "version": "1.0.24",
+          "authors": "Toni"
+        }
+      ],
+      "declared_license": "MIT",
+      "installed_path": "mods/txnilib-forge-1.0.24-1.20.1.jar",
+      "curseforge": {
+        "projectID": 1104882,
+        "fileID": 6533724,
         "required": true
       },
       "delivery": "manifest"

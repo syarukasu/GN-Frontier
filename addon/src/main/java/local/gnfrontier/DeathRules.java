@@ -1,6 +1,10 @@
 package local.gnfrontier;
 
+import java.util.ArrayList;
+import java.util.UUID;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
@@ -13,7 +17,10 @@ import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.event.DropRulesEvent;
 import top.theillusivec4.curios.api.type.capability.ICurio;
 
+// GN-025: Clear carried items and the player's loose inventory drops on death.
 public final class DeathRules {
+    private static final String DROP_OWNER = "gnfrontier:death_drop_owner";
+
     private static boolean enabled(ServerPlayer p) {
         return WorldState.get(p.serverLevel()).enabled && PrototypeConfig.DELETE_ON_DEATH.get();
     }
@@ -29,7 +36,32 @@ public final class DeathRules {
     }
     @SubscribeEvent(priority=EventPriority.LOWEST)
     public void death(LivingDeathEvent e) {
-        if (!e.isCanceled() && e.getEntity() instanceof ServerPlayer p && enabled(p)) clearCarried(p);
+        if (!e.isCanceled() && e.getEntity() instanceof ServerPlayer p && enabled(p)) {
+            clearCarried(p);
+            clearLooseDrops(p);
+        }
+    }
+
+    // GN-025: Record inventory tosses on the entity, without changing the item in storage.
+    public static void markLooseDrop(ServerPlayer player, ItemEntity item) {
+        if (item != null && player.isAlive() && enabled(player)) {
+            item.getPersistentData().putUUID(DROP_OWNER, player.getUUID());
+        }
+    }
+
+    public static UUID looseDropOwner(ItemEntity item) {
+        var data = item.getPersistentData();
+        return data.hasUUID(DROP_OWNER) ? data.getUUID(DROP_OWNER) : null;
+    }
+
+    private static void clearLooseDrops(ServerPlayer player) {
+        var drops = new ArrayList<ItemEntity>();
+        for (Entity entity : player.serverLevel().getAllEntities()) {
+            if (entity instanceof ItemEntity item && player.getUUID().equals(looseDropOwner(item))) {
+                drops.add(item);
+            }
+        }
+        drops.forEach(ItemEntity::discard);
     }
     private static void clearCarried(ServerPlayer p) {
         p.containerMenu.setCarried(ItemStack.EMPTY);

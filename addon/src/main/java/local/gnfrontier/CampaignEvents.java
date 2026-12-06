@@ -47,6 +47,14 @@ public final class CampaignEvents {
         }catch(ReflectiveOperationException e){throw new IllegalStateException("Vehicle attribution API changed",e);}
         if(!military)return;
         String id=Objects.toString(ForgeRegistries.ENTITY_TYPES.getKey(vehicle.getType()),"");
+        // GN-063: Credit each hostile M1A2 only once after accepting the contract.
+        if (BlueprintContract.TARGET.equals(id)) {
+            WorldState world = WorldState.get(level);
+            if (world.refreshCampaign(p.getUUID(), level).blueprint.credit(vehicle.getUUID())) {
+                world.setDirty();
+                p.sendSystemMessage(Component.translatable("message.gnfrontier.blueprint.progress"));
+            }
+        }
         Campaign.Kind kind=null;
         if(id.contains("boat") || id.contains("ship") || id.endsWith(":type_22"))kind=Campaign.Kind.SHIP;
         if(id.contains("ah_6") || id.contains("ah_64") || id.contains("mi_24") || id.contains("mi_28") || id.contains("helicopter") || id.contains("uh_60"))kind=Campaign.Kind.HELICOPTER;

@@ -78,6 +78,8 @@ public final class Campaign {
         public final Set<UUID> targets=new HashSet<>();
         public final Set<String> milestones=new TreeSet<>();
         public final Set<String> merchantAccepted=new TreeSet<>(),merchantCompleted=new TreeSet<>();
+        // GN-063: Save the current day's blueprint contract apart from the rotating delivery board.
+        public BlueprintContract blueprint = new BlueprintContract();
         public boolean dailyInitialized;
         public List<Mission> dailyMissions=List.of();
         public final Set<String> issuedMissions=new HashSet<>(),issuedAppearances=new HashSet<>(),issuedContents=new HashSet<>();
@@ -113,6 +115,7 @@ public final class Campaign {
             ListTag acceptedQuests=new ListTag(),completedQuests=new ListTag();
             merchantAccepted.forEach(x->acceptedQuests.add(StringTag.valueOf(x)));merchantCompleted.forEach(x->completedQuests.add(StringTag.valueOf(x)));
             n.put("merchantAccepted",acceptedQuests);n.put("merchantCompleted",completedQuests);
+            n.put("blueprintContract", blueprint.save());
             if(dailyInitialized) {
                 ListTag board=new ListTag();dailyMissions.forEach(m->board.add(m.save()));n.put("dailyMissions",board);
             }
@@ -138,6 +141,7 @@ public final class Campaign {
             for(Tag t:n.getList("milestones",Tag.TAG_STRING))s.milestones.add(t.getAsString());
             for(Tag t:n.getList("merchantAccepted",Tag.TAG_STRING))s.merchantAccepted.add(t.getAsString());
             for(Tag t:n.getList("merchantCompleted",Tag.TAG_STRING))s.merchantCompleted.add(t.getAsString());
+            s.blueprint = BlueprintContract.load(n.getCompound("blueprintContract"));
             s.dailyInitialized=n.contains("dailyMissions",Tag.TAG_LIST);List<Mission> board=new ArrayList<>();for(Tag t:n.getList("dailyMissions",Tag.TAG_COMPOUND))board.add(Mission.load((CompoundTag)t));s.dailyMissions=List.copyOf(board);
             for(Tag t:n.getList("issuedMissions",Tag.TAG_STRING))s.issuedMissions.add(t.getAsString());
             for(Tag t:n.getList("issuedAppearances",Tag.TAG_STRING))s.issuedAppearances.add(t.getAsString());
@@ -155,6 +159,7 @@ public final class Campaign {
         if(day>s.day) {
             if(DailyMissions.catalog()!=null){s.dailyMissions=DailyMissions.draw(s,player,day);s.dailyInitialized=true;}
             s.day=day;s.rotation=Math.floorMod(player.hashCode()+Long.hashCode(day),MISSIONS.size());s.accepted=0;s.claimed=0;
+            s.blueprint = new BlueprintContract();
             Arrays.fill(s.progress,0);s.targets.clear();}
     }
     public static int missionCount(State s){return s.day<0?0:s.dailyInitialized?s.dailyMissions.size():3;}

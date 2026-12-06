@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.*;
 
 @Pseudo
+// GN-046, GN-099: Use STALKER PDA's screen, case and map for the GN pages.
 @Mixin(targets="com.kltyton.campchat.client.gui.CampChatScreen",remap=false)
 public abstract class NativePdaPagesMixin {
     @Shadow private int bgX;

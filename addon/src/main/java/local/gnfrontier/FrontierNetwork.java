@@ -4,6 +4,7 @@ import local.gnfrontier.core.Economy;
 import local.gnfrontier.core.Campaign;
 import local.gnfrontier.core.FactionStanding;
 import local.gnfrontier.core.MerchantQuests;
+import local.gnfrontier.core.BlueprintContract;
 import net.minecraft.nbt.*;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -42,7 +43,13 @@ public final class FrontierNetwork {
                     else if(m.action.equals("quest_claim")&&m.quantity==0)TradeService.claimSpecial(player,m.id);
                     else if (!m.action.equals("refresh") && !m.action.equals("open")) return;
                 } catch (IllegalArgumentException ex) { message = ex.getMessage(); }
-                send(player, message, m.action.equals("open"));
+                // GN-030, GN-031: Keep a rejected operation's message on its PDA tab.
+                String messageTab = switch (m.action) {
+                    case "buy", "sell" -> "CONTACTS";
+                    case "claim", "accept", "quest_accept", "quest_claim" -> "TASKS";
+                    default -> "";
+                };
+                send(player, message, m.action.equals("open"), messageTab);
             });
             context.setPacketHandled(true);
         }
@@ -92,18 +99,21 @@ public final class FrontierNetwork {
     }
     public static void forget(UUID player) { LAST_REQUEST.remove(player); LAST_REFRESH.remove(player); }
     public static void send(ServerPlayer player, String message) {
-        send(player, message, true);
+        send(player, message, true, "");
     }
-    private static void send(ServerPlayer player, String message, boolean open) {
+    private static void send(ServerPlayer player, String message, boolean open, String messageTab) {
         WorldState world = WorldState.get(player.serverLevel());
         long tick = player.serverLevel().getServer().overworld().getGameTime();
         world.refresh(player.serverLevel());
         Economy.State account = world.account(player.getUUID());
-        Economy.refreshTasks(account, player.getUUID(), tick); world.setDirty();
         Campaign.State campaign=world.refreshCampaign(player.getUUID(),player.serverLevel());
         CompoundTag n = WorldState.encode(account);
+        // GN-030: Publish the wallet amount alongside the existing account balance.
+        var wallet = PdaWallet.equipped(player);
+        if (wallet != null) n.putString("walletBalance", wallet.balance().setScale(2, java.math.RoundingMode.DOWN).toPlainString());
         n.putBoolean("open", open);
         n.putBoolean("enabled", world.enabled); n.putBoolean("signalLost", Campaign.signalLost(campaign,account,tick)); n.putString("message", message);
+        if (!message.isBlank() && !messageTab.isEmpty()) n.putString("messageTab", messageTab);
         n.put("campaign",campaign.clientSnapshot());n.putLong("taskTicksRemaining",world.dailyCycle.remaining());
         n.putBoolean("daylightCycle",player.getServer().overworld().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DAYLIGHT));
         n.putInt("militaryRank",Campaign.militaryRank(account));n.putBoolean("satelliteOnline",Campaign.satelliteOnline(campaign,tick));n.putBoolean("deterrenceOnline",Campaign.deterrenceOnline(campaign,tick));
@@ -128,14 +138,32 @@ public final class FrontierNetwork {
             Campaign.Mission task = Campaign.mission(campaign, i); CompoundTag row = new CompoundTag();
             row.putString("id", task.id()); row.putString("item", task.item()); row.putString("merchant", task.merchant().name());
             row.putString("title",task.title());row.putString("description",task.description());row.putString("kind",task.kind().name());row.putString("claimToken", Campaign.token(campaign, i));
-            row.putInt("count", task.count()); row.putLong("reward", task.reward()); row.putInt("have", task.kind()==Campaign.Kind.DELIVERY?TradeService.missionCount(player,task):campaign.progress[i]);
+            row.putInt("count", task.count()); row.putLong("reward", task.reward());
+            // GN-031: Use the same inventory count for the ingredient row and submission status.
             ListTag required=new ListTag();boolean ready=true;
             for(var ingredient:task.requirements()){
                 CompoundTag entry=ingredient.save();int have=TradeService.requirementCount(player,ingredient);entry.putInt("have",have);required.add(entry);ready&=have>=ingredient.count();
             }
+            if(task.kind()!=Campaign.Kind.DELIVERY)row.putInt("have",campaign.progress[i]);
             row.put("items",required);row.putBoolean("ready",task.kind()==Campaign.Kind.DELIVERY?ready:campaign.progress[i]>=task.count());
             row.putBoolean("accepted",(campaign.accepted&(1<<i))!=0);row.putBoolean("claimed", (campaign.claimed & (1 << i)) != 0); tasks.add(row);
         }
+        // GN-063: Show the timed blueprint contract alongside the rotating daily board.
+        CompoundTag blueprint = new CompoundTag();
+        blueprint.putString("id", BlueprintContract.ID);
+        blueprint.putString("token", BlueprintContract.token(campaign.day));
+        blueprint.putString("title", "quest.gnfrontier.land_king.title");
+        blueprint.putString("description", "quest.gnfrontier.land_king.description");
+        blueprint.putString("itemReward", "item.gnfrontier.aks74u_blueprint");
+        blueprint.putLong("reward", BlueprintContract.REWARD);
+        blueprint.putInt("count", BlueprintContract.REQUIRED);
+        blueprint.putInt("have", campaign.blueprint.progress());
+        blueprint.putBoolean("unlocked", true);
+        blueprint.putBoolean("timedCombat", true);
+        blueprint.putBoolean("accepted", campaign.blueprint.accepted());
+        blueprint.putBoolean("completed", campaign.blueprint.claimed());
+        blueprint.putBoolean("ready", campaign.blueprint.ready());
+        tasks.add(blueprint);
         n.put("tasks", tasks);
         ListTag quests=new ListTag();
         for(var quest:MerchantQuestData.catalog()) {

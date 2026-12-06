@@ -11,6 +11,7 @@ import net.minecraftforge.common.loot.*;
 import java.util.List;
 
 /** Routes only named, natural chest tables; never refills a container or rewrites its inventory. */
+// GN-012: Replace configured natural container loot tables.
 public final class ChestLoot extends LootModifier {
     public static final Codec<ChestLoot> CODEC = RecordCodecBuilder.create(instance -> codecStart(instance).and(instance.group(
             ResourceLocation.CODEC.listOf().fieldOf("sources").forGetter(m -> m.sources),

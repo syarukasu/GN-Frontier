@@ -59,6 +59,8 @@ public final class Frontier {
     public static final RegistryObject<Item> PERMIT_I = item("military_permit_i");
     public static final RegistryObject<Item> PERMIT_II = item("military_permit_ii");
     public static final RegistryObject<Item> PERMIT_III = item("military_permit_iii");
+    // GN-063: The blueprint is a physical crafting input awarded by the PDA.
+    public static final RegistryObject<Item> AKS74U_BLUEPRINT = item("aks74u_blueprint");
     public static final RegistryObject<Item> SATELLITE = ITEMS.register("satellite_uplink", () -> new CampaignDevice("satellite"));
     public static final RegistryObject<Item> DETERRENCE = ITEMS.register("deterrence_controller", () -> new CampaignDevice("deterrence"));
     public static final RegistryObject<Item> NOAH = ITEMS.register("noah_seed", () -> new CampaignDevice("noah"));

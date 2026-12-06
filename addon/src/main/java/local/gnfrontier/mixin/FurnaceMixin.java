@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Halt processing before fuel/input consumption, including hopper-driven naturally generated furnaces. */
+// GN-007: Enforce the pack's restrictions on vanilla furnace processing.
 @Mixin(AbstractFurnaceBlockEntity.class)
 public abstract class FurnaceMixin {
     @Inject(method = "m_155013_", at = @At("HEAD"), cancellable = true, remap = false)

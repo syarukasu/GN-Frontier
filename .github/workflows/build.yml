@@ -35,11 +35,11 @@ jobs:
         run: bash gradlew --no-daemon --max-workers=2 verifyServerCompatibility
       - name: Verify weapon repair amounts and boundaries
         working-directory: addon
-        run: bash gradlew --no-daemon --max-workers=2 verifyWeaponRepair
+        run: bash gradlew --no-daemon --max-workers=2 verifyWeaponRepair verifyCore compileCombatReviewJava
       - name: Build JAR-free client and server distributions
-        run: python tools/build_release.py
+        run: python tools/build_release.py --output dist/release
       - name: Verify package coverage and archive contents
-        run: python tools/test_distribution.py --release "dist/GN-Frontier-$(cat VERSION)"
+        run: python tools/test_distribution.py --release dist/release
       - uses: actions/upload-artifact@v4
         with:
           name: gn-frontier-core
@@ -49,8 +49,57 @@ jobs:
         with:
           name: gn-frontier-distributions
           path: |
-            dist/GN-Frontier-*/*.zip
-            dist/GN-Frontier-*/*.mrpack
-            dist/GN-Frontier-*/downloads.lock.json
-            dist/GN-Frontier-*/SHA256SUMS.txt
+            dist/release/*.zip
+            dist/release/*.mrpack
+            dist/release/gn-frontier-*.jar
+            dist/release/downloads.lock.json
+            dist/release/SHA256SUMS.txt
           if-no-files-found: error
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-${{ github.ref }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: gn-frontier-distributions
+          path: release-assets
+      - name: Check tag and prepare release notes
+        run: |
+          test "$TAG" = "v$(cat VERSION)"
+          git merge-base --is-ancestor HEAD origin/main
+          python3 tools/project.py release-notes > "$RUNNER_TEMP/gn-release.md"
+      - name: Publish the verified assets
+        working-directory: release-assets
+        run: |
+          sha256sum --check SHA256SUMS.txt
+          mapfile -t files < <(awk '{print $2}' SHA256SUMS.txt)
+          files+=(SHA256SUMS.txt)
+          if ! gh release view "$TAG" --json isDraft > /dev/null; then
+            gh release create "$TAG" --verify-tag --draft --prerelease \
+              --title "GN Frontier ${TAG#v}" --notes-file "$RUNNER_TEMP/gn-release.md"
+          fi
+          release=$(gh release view "$TAG" --json isDraft,assets)
+          draft=$(jq -r '.isDraft' <<< "$release")
+          for file in "${files[@]}"; do
+            expected="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+            digest=$(jq -r --arg name "$file" '.assets[] | select(.name == $name) | .digest' <<< "$release")
+            if [[ -z "$digest" && "$draft" == true ]]; then
+              gh release upload "$TAG" "$file"
+              digest=$(gh release view "$TAG" --json assets --jq ".assets[] | select(.name == \"$file\") | .digest")
+            fi
+            test "$digest" = "$expected" || { echo "Asset digest mismatch: $file" >&2; exit 1; }
+          done
+          if [[ "$draft" == true ]]; then gh release edit "$TAG" --draft=false; fi

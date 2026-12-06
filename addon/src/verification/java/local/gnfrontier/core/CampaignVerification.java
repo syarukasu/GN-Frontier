@@ -51,6 +51,29 @@ public final class CampaignVerification {
         CompoundTag legacy=saved.copy();legacy.remove("terraformedPlanets");legacy.remove("emission");legacy.getList("players",Tag.TAG_COMPOUND).getCompound(0).remove("campaign");
         WorldState old=WorldState.load(legacy);check(old.players.get(player).balance==1000 && old.campaign(player).day==-1,"dev2 accounts migrate without reset");
         check(Campaign.raidTier(29)==0 && Campaign.raidTier(30)==1 && Campaign.raidTier(60)==2 && Campaign.raidTier(85)==3,"Raid boundaries");
+        // GN-063: Older saves gain the contract, and a claim is eligible only once per day.
+        CompoundTag beforeContract = s.save();
+        beforeContract.remove("blueprintContract");
+        Campaign.State research = Campaign.State.load(beforeContract);
+        UUID firstTank = new UUID(1, 1);
+        String researchToken = BlueprintContract.token(research.day);
+        check(!research.blueprint.credit(firstTank), "No credit before acceptance");
+        research.blueprint.verify(research.day, researchToken);
+        research.blueprint.accept();
+        check(research.blueprint.credit(firstTank) && !research.blueprint.credit(firstTank), "Tank credit is unique");
+        research = Campaign.State.load(research.save());
+        var restoredContract = research.blueprint;
+        reject(() -> restoredContract.reward(a));
+        check(restoredContract.credit(new UUID(1, 2)) && restoredContract.credit(new UUID(1, 3)), "Progress survives the save");
+        check(restoredContract.reward(a).balance == a.balance + 3000 && restoredContract.ready(), "Item delivery may be retried before committing the claim");
+        restoredContract.markClaimed();
+        reject(() -> restoredContract.reward(a));
+        check(Campaign.State.load(research.save()).blueprint.claimed(), "Claim survives the save");
+        Campaign.refresh(research, player, Economy.DAY_TICKS);
+        final long nextDay = research.day;
+        final BlueprintContract nextContract = research.blueprint;
+        reject(() -> nextContract.verify(nextDay, researchToken));
+        check(!nextContract.accepted() && nextContract.progress() == 0, "Next day's contract starts clean");
         System.out.println("GN_CAMPAIGN_LOGIC_PASS checks="+checks+" runtimeServer=false");
     }
 }

@@ -13,6 +13,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 /** KubeJS/data packs own all daily wording, target choices, quantities and prices. */
 @Mod.EventBusSubscriber(modid=Frontier.ID)
+// GN-031: Load the daily missions displayed in the PDA.
 public final class DailyMissionData extends SimpleJsonResourceReloadListener {
     public DailyMissionData(){super(new Gson(),"daily_missions");}
     @SubscribeEvent public static void reload(AddReloadListenerEvent event){event.addListener(new DailyMissionData());}

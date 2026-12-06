@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -98,16 +99,44 @@ def check(jar=None):
     print('VERSION_OK', value, 'pack = core' + (' = built JAR' if jar else ''))
 
 
+def release_notes():
+    value = version()
+    project = json.loads((ROOT / 'pack/project.json').read_text('utf-8'))
+    previous = subprocess.run(['git', 'describe', '--tags', '--abbrev=0', '--match', 'v[0-9]*', 'HEAD^'],
+                              cwd=ROOT, capture_output=True, text=True).stdout.strip().removeprefix('v')
+    changelog = (ROOT / 'CHANGELOG.md').read_text('utf-8')
+    sections = re.split(r'(?m)^## (?=\d+\.\d+\.\d+\b)', changelog)[1:]
+    changes = []
+    for section in sections:
+        tag_version = section.split(maxsplit=1)[0]
+        if tag_version == previous:
+            break
+        if tuple(map(int, tag_version.split('.'))) <= tuple(map(int, value.split('.'))):
+            changes.append('## ' + section.strip())
+    if not changes or not changes[0].startswith(f'## {value} '):
+        raise ValueError(f'Missing changelog section for {value}')
+    source = f'https://github.com/{project["github_repository"]}/blob/v{value}'
+    print(f'GN Frontier {value} · Minecraft {project["minecraft"]} · Forge {project["forge"]} · Java {project["java"]}\n')
+    print(f'- Prism Launcherでは `GN-Frontier-{value}.mrpack` をインポートします。')
+    print(f'- CurseForge形式は `GN-Frontier-{value}-CurseForge.zip` をインポート後、付属の `Install-Extras.bat` を実行します。')
+    print(f'- 専用サーバーは `GN-Frontier-{value}-Server.zip` を使います。')
+    print(f'\n[導入ガイド]({source}/docs/CURSEFORGE.md) · [確認した動作と未確定要素]({source}/docs/STATUS.md)\n')
+    print('\n\n'.join(changes))
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest='action', required=True)
     sub.add_parser('deps')
     sub.add_parser('version').add_argument('value')
     sub.add_parser('check').add_argument('--jar', type=Path)
+    sub.add_parser('release-notes')
     args = parser.parse_args()
     if args.action == 'deps':
         dependencies()
     elif args.action == 'version':
         change_version(args.value)
+    elif args.action == 'release-notes':
+        release_notes()
     else:
         check(args.jar)

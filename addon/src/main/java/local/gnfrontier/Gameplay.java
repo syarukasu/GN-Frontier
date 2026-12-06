@@ -47,6 +47,7 @@ public final class Gameplay {
             event.setCanHarvest(SalvageLoot.canDismantle(event.getEntity().getMainHandItem()));
         }
     }
+    // GN-022: Restrict damage to blocks inside a registered safe area.
     public static boolean protectedAt(ServerLevel level, BlockPos pos) {
         if (!level.hasChunkAt(pos)) return false;
         if (level.getBlockState(pos).getBlock() instanceof BedBlock) return false;
@@ -106,6 +107,7 @@ public final class Gameplay {
     @SubscribeEvent(priority = EventPriority.LOWEST) public void interact(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || !active(p.level()) || event.getHand() != InteractionHand.MAIN_HAND || event.isCanceled()) return;
         ServerLevel level = p.serverLevel(); BlockPos pos = event.getPos(); BlockState state = level.getBlockState(pos);
+        // GN-024: Refuse natural and unhygienic beds.
         if (state.is(Frontier.UNHYGIENIC_BEDS)) {
             event.setCanceled(true); event.setCancellationResult(InteractionResult.FAIL);
             p.displayClientMessage(Component.translatable("message.gnfrontier.unhygienic_bed"), true);

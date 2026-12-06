@@ -4,6 +4,14 @@
 
 `main`を基準に、専用MODは`addon/`、設定・日本語・レシピ・loot・生成データは`overlay/`で管理します。パックとコアの共通番号は`VERSION`です。第三者MODのJARは変更しません。
 
+<a id="implementation-records"></a>
+
+MOD導入、設定、KubeJS、専用MODの変更は[改変ID台帳](../pack/modification-id-register.json)で追跡します。同じ改変の続きには既存の`GN-xxx`を使い、独立した改変は`next_sequence`から採番します。
+
+改変ごとに、配布原版や既存設定で賄う機能、KubeJS・データで加える内容、専用MODで補う処理を確認します。レシピ、翻訳、タグ、loot、生成定義は既存のKubeJSやデータの配置先に合わせます。既存MODと設定で対応できない状態保存、取引、権限判定、独自画面、互換処理は専用MODが担当します。調査段階の `implementation_plan` は実装候補への参照です。複数の実装先を使う場合は、各箇所に共通のGN番号を記録します。[分担の例とPart 4の実装候補](STATUS.md#implementation-ownership)
+
+JavaとKubeJSの変更では、該当する処理や設定の直前に `// GN-xxx: 変更内容` を記載します。変更履歴と検証記録にも同じIDを記載し、[未確定要素の一覧](STATUS.md#video-uncertainties)から実装箇所の行へリンクします。言語ファイルなどのJSONは、変更履歴や検証記録から対象のファイルやキーにリンクします。
+
 Java 17、Python 3.11以上を用意し、リポジトリのルートで次を実行します。
 
 ```powershell
@@ -19,7 +27,7 @@ Linuxでは`addon`内から`bash gradlew --no-daemon --max-workers=2 jar`を使�
 
 GitHub Actionsは同じ手順でコアをビルドし、番号と内包ライブラリの原版一致、配布用ダウンローダー、生成した3種類のアーカイブを検査します。このCIはゲーム起動や映像一致の検証ではありません。Gradleの古い`verify*`タスクはローカルの過去revisionの資料を必要とするため、クローン直後のCIでは実行しません。
 
-リリース時は変更履歴を更新し、ビルド・必要な隔離起動確認を行ってから`v0.2.1`のようなタグを付けます。配布物の生成はバージョンを共通ファイルから読み、CurseForgeの実在するprojectID/fileIDを使います。未取得のIDを仮の数字で埋めて公開しません。
+リリース時は `VERSION` と同じ番号の節を変更履歴に用意し、`main` の対象コミットに `v<version>` タグを付けてプッシュします。GitHub Actionsがビルド、配布3形式の生成・検証、前回タグ以降の変更履歴からの告知文作成、プレリリースの公開まで実行します。`main` のプッシュやPRでは配布物の検証まで行います。
 
 セーブ、アカウント、ログ、取得済み第三者JAR、生成された配布ZIP、画面検証データ、過去revisionはGitに入れません。動画の原画像・抽出テクスチャもリポジトリに入れません。公開可否が未確認の派生データは[CurseForgeの残件](CURSEFORGE.md)で管理します。
 
@@ -54,4 +62,4 @@ python tools/test_distribution.py --release "dist/GN-Frontier-$(Get-Content VERS
 
 出力先は`dist/GN-Frontier-<version>/`です。既存成果物の上書きは拒否するため、検討用には`--output <別の出力先>`を指定します。取得済み原版も検査する場合だけ`--cache <原版ファイルのフォルダー>`を追加します。`pack/source-paths.json`が各設定の正規ソースを示し、新規導入用の値は`pack/defaults/`から取得します。サーバー用の除外規則は`pack/server-profile.json`、起動処理は`pack/bootstrap/`です。
 
-Releaseには生成したCurseForge ZIP・mrpack・サーバーZIP・単独コアJAR・`downloads.lock.json`・`SHA256SUMS.txt`をアップロードします。専用コアのURLは`v<version>`タグのReleaseへ固定されます。全成果物を揃えてから公開し、公開URLとハッシュを再確認します。第三者JARをReleaseへ転載しません。CurseForgeサイトへ投稿する条件は[配布ガイド](CURSEFORGE.md)で別途管理します。
+ReleaseにはCurseForge ZIP・mrpack・サーバーZIP・単独コアJAR・`downloads.lock.json`・`SHA256SUMS.txt`が付きます。専用コアのURLは `v<version>` に固定されます。Actionsは下書きに全6ファイルを揃え、GitHub上のダイジェストが一致した時点で公開します。途中で止まった場合は同じタグの実行を再試行できます。CurseForgeサイトへ投稿する条件は[配布ガイド](CURSEFORGE.md)を参照してください。

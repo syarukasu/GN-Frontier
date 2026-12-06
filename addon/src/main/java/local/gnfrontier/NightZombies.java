@@ -9,6 +9,7 @@ import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.level.Level;
 
 /** Apply once at birth; persistent attributes preserve the profile through dawn and reloads. */
+// GN-096: Adjust health, damage and movement for zombies spawned at night.
 public final class NightZombies {
     public static final String MARKER="gnfrontier_night_zombie_v1";
     public static final UUID SPEED_ID=UUID.fromString("7f149e12-2ecf-4b08-9042-cde85f41553b");

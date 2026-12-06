@@ -7,6 +7,7 @@ import java.nio.file.*;
 import java.util.*;
 import local.gnfrontier.Frontier;
 import net.minecraft.client.*;
+import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.settings.KeyModifier;
@@ -18,6 +19,7 @@ import org.lwjgl.glfw.GLFW;
 /** Migrate only untouched V assignments, once per installation. Custom assignments stay intact. */
 @Mod.EventBusSubscriber(modid=Frontier.ID,value=Dist.CLIENT)
 public final class FrontierKeyBindings {
+    private static final String MAP_KEY="gui.xaero_open_map", PDA_KEY="key.campchat.open_chat";
     private record Binding(int code,KeyModifier modifier){}
     private static final Map<String,Binding> REPLACEMENTS=Map.of(
             "key.tacz.melee.desc",new Binding(GLFW.GLFW_KEY_V,KeyModifier.CONTROL),
@@ -43,15 +45,12 @@ public final class FrontierKeyBindings {
         catch(java.io.IOException error){LogUtils.getLogger().warn("GN Frontier: could not record key migration",error);}
     }
 
+    // GN-107: Use the map key to open the PDA with its integrated map.
     private static void bindPdaToMapKey() {
         var options = Minecraft.getInstance().options;
-        KeyMapping map = null, pda = null;
-        for (KeyMapping mapping : options.keyMappings) {
-            if (mapping.getName().equals("gui.xaero_open_map")) map = mapping;
-            if (mapping.getName().equals("key.campchat.open_chat")) pda = mapping;
-        }
+        KeyMapping map = binding(MAP_KEY), pda = binding(PDA_KEY);
         if (pda == null) return;
-        boolean oldPdaDefault = pda.getKey().getValue() == GLFW.GLFW_KEY_INSERT && pda.getKeyModifier() == KeyModifier.NONE;
+        boolean oldPdaDefault = usesOldPdaDefault(pda);
         boolean mapAssigned = map != null && !map.isUnbound();
         if (!oldPdaDefault && !mapAssigned) return;
         if (oldPdaDefault || mapAssigned && pda.isDefault()) {
@@ -61,5 +60,25 @@ public final class FrontierKeyBindings {
         if (mapAssigned) map.setKeyModifierAndCode(KeyModifier.NONE, InputConstants.UNKNOWN);
         KeyMapping.resetMapping();
         options.save();
+    }
+
+    // GN-060, GN-107: Preview the same binding that will open the PDA on login.
+    public static Component pdaGuideKey() {
+        KeyMapping pda = binding(PDA_KEY), map = binding(MAP_KEY);
+        if (pda == null || pda.isUnbound()) return Component.translatable("gui.gnfrontier.guide.pda_key_unbound");
+        if (map != null && !map.isUnbound() && (pda.isDefault() || usesOldPdaDefault(pda)))
+            return Component.translatable("gui.gnfrontier.guide.pda_key",map.getTranslatedKeyMessage());
+        var label = usesOldPdaDefault(pda) ? InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_M).getDisplayName() : pda.getTranslatedKeyMessage();
+        return Component.translatable("gui.gnfrontier.guide.pda_key",label);
+    }
+
+    private static KeyMapping binding(String name) {
+        for (KeyMapping mapping : Minecraft.getInstance().options.keyMappings)
+            if (mapping.getName().equals(name)) return mapping;
+        return null;
+    }
+
+    private static boolean usesOldPdaDefault(KeyMapping pda) {
+        return pda.getKey().getValue() == GLFW.GLFW_KEY_INSERT && pda.getKeyModifier() == KeyModifier.NONE;
     }
 }

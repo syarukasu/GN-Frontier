@@ -18,6 +18,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.ForgeEventFactory;
 
 /** Approach a registered bed, clear only the selected route, then break it in reach. */
+// GN-023: Allow eligible enemies to target a registered bed.
 public final class RegisteredBedGoal extends Goal {
     private record Permission(Entity actor,BlockPos pos){}
     private static final ThreadLocal<Permission> BREAK_CHECK=new ThreadLocal<>();

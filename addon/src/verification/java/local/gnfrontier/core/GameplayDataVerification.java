@@ -16,29 +16,28 @@ public final class GameplayDataVerification {
         try(var stream=Files.list(mods)){stream.filter(p->p.toString().endsWith(".jar")).forEach(upstream::add);}upstream.add(Path.of(args[2]));
         // Validate new optional targets against staged upstream JARs before deployment.
         for(int i=6;i<args.length;i++)upstream.add(Path.of(args[i]));
-        Map<String,byte[]> targets=new HashMap<>();List<ClassNode> mixins=new ArrayList<>();
+        Map<String,byte[]> targets=new HashMap<>();Map<ClassNode,List<String>> mixins=new LinkedHashMap<>();
         try(ZipFile z=new ZipFile(jar.toFile())) {
             for(var entries=z.entries();entries.hasMoreElements();) {
                 var e=entries.nextElement();if(!e.getName().contains("/mixin/")||!e.getName().endsWith(".class"))continue;
-                ClassNode c=read(z.getInputStream(e).readAllBytes());mixins.add(c);
+                ClassNode c=read(z.getInputStream(e).readAllBytes());
+                if(c.invisibleAnnotations==null)continue;
                 for(var ann:c.invisibleAnnotations)if(ann.desc.equals("Lorg/spongepowered/asm/mixin/Mixin;")) {
+                    List<String> targetNames=new ArrayList<>();
                     Object names=value(ann,"targets"),types=value(ann,"value");
-                    if(names instanceof List<?> list)for(Object name:list)targets.put(name.toString().replace('.','/')+".class",null);
-                    if(types instanceof List<?> list)for(Object type:list)targets.put(((Type)type).getInternalName()+".class",null);
+                    if(names instanceof List<?> list)for(Object name:list)targetNames.add(name.toString().replace('.','/')+".class");
+                    if(types instanceof List<?> list)for(Object type:list)targetNames.add(((Type)type).getInternalName()+".class");
+                    if(targetNames.isEmpty())throw new AssertionError("Mixin without target "+c.name);
+                    mixins.put(c,targetNames);
+                    for(String target:targetNames)targets.put(target,null);
                 }
             }
         }
         for(Path path:upstream)try(ZipFile z=new ZipFile(path.toFile())){for(String name:targets.keySet()){var e=z.getEntry(name);if(e!=null)targets.put(name,z.getInputStream(e).readAllBytes());}}
         int injections=0;
-        for(ClassNode mixin:mixins) {
-            List<String> targetNames=new ArrayList<>();
-            for(var ann:mixin.invisibleAnnotations)if(ann.desc.equals("Lorg/spongepowered/asm/mixin/Mixin;")) {
-                Object names=value(ann,"targets"),types=value(ann,"value");
-                if(names instanceof List<?> list)for(Object name:list)targetNames.add(name.toString().replace('.','/')+".class");
-                if(types instanceof List<?> list)for(Object type:list)targetNames.add(((Type)type).getInternalName()+".class");
-            }
-            if(targetNames.isEmpty())throw new AssertionError("Mixin without target "+mixin.name);
-            for(String target:targetNames){
+        for(var entry:mixins.entrySet()) {
+            ClassNode mixin=entry.getKey();
+            for(String target:entry.getValue()){
             if(targets.get(target)==null)throw new AssertionError("Missing mixin target "+target);
             ClassNode runtime=read(targets.get(target));
             for(MethodNode method:mixin.methods)if(method.visibleAnnotations!=null)for(var ann:method.visibleAnnotations)if(ann.desc.equals("Lorg/spongepowered/asm/mixin/injection/Inject;")) {

@@ -14,6 +14,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /** City extent remains native. The strongest actual city centre owns a continuous district. */
+// GN-094: Select and place the pack's city districts.
 @Mod.EventBusSubscriber(modid=Frontier.ID)
 public final class CityDistricts {
     public record Centre(int x,int z,float radius){}

@@ -4,6 +4,7 @@ import local.gnfrontier.core.Economy;
 import local.gnfrontier.core.GridTradePlanner;
 import local.gnfrontier.core.Campaign;
 import local.gnfrontier.core.MerchantQuests;
+import local.gnfrontier.core.BlueprintContract;
 import com.sighs.petiteinventory.init.Area;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -11,6 +12,7 @@ import net.minecraft.world.item.*;
 import net.minecraftforge.registries.ForgeRegistries;
 import java.util.*;
 
+// GN-030: Use the GN account for PDA transactions.
 public final class TradeService {
     public static boolean exists(String id) { return ForgeRegistries.ITEMS.containsKey(new ResourceLocation(id)); }
     public static Item item(String id) {
@@ -22,7 +24,7 @@ public final class TradeService {
         return player!=null;
     }
     static boolean receivePreserved(ServerPlayer player,ItemStack stack){
-        try{mutateInventory(player,stack,0,stack.getCount());return true;}
+        try{mutateInventory(player,stack,0,stack.getCount(), () -> {});return true;}
         catch(IllegalArgumentException full){return false;}
     }
     // Grid placeholders are reserved cells, not empty slots. Armor/offhand/disabled hotbar stay outside trades.
@@ -51,10 +53,18 @@ public final class TradeService {
         if(direction==Economy.Direction.BUY && !IndustrialProgress.canBuy(player,id))
             throw new IllegalArgumentException("STEEL REQUIRED");
         if(Campaign.militaryRank(world.account(player.getUUID()))<VehicleMarket.rank(id))throw new IllegalArgumentException("必要な軍需Rankに達していません");
-        Economy.Trade plan = Economy.prepareTrade(world.account(player.getUUID()), offer, direction, units,
-                world.stock(offer, direction), GridTradePlanner.count(describe(player.getInventory().items,template)), direction == Economy.Direction.BUY ? capacity(player, template) : 0,
-                Campaign.satelliteOnline(world.campaign(player.getUUID()),player.getServer().overworld().getGameTime()));
-        mutateInventory(player, template, plan.remove(), plan.add());
+        // GN-030: Spend the equipped wallet first. Preserve PDA account balances and sales.
+        Economy.State account = world.account(player.getUUID());
+        var wallet = direction == Economy.Direction.BUY ? PdaWallet.equipped(player) : null;
+        long walletFunds = wallet == null ? 0 : wallet.wholeDollars();
+        int available = direction == Economy.Direction.SELL ? GridTradePlanner.count(describe(player.getInventory().items,template)) : 0;
+        Economy.Trade plan = Economy.prepareTrade(account, offer, direction, units,
+                world.stock(offer, direction), available, direction == Economy.Direction.BUY ? capacity(player, template) : 0,
+                Campaign.satelliteOnline(world.campaign(player.getUUID()),player.getServer().overworld().getGameTime()), walletFunds);
+        ItemStack walletAfter = plan.walletDebit() == 0 ? ItemStack.EMPTY : wallet.afterDebit(plan.walletDebit());
+        mutateInventory(player, template, plan.remove(), plan.add(), () -> {
+            if (!walletAfter.isEmpty()) wallet.commitDebit(walletAfter);
+        });
         world.players.put(player.getUUID(), plan.after()); world.consumeStock(offer, direction, units); world.setDirty();
         DiplomacyBridge.sync(player, plan.after());
     }
@@ -90,12 +100,34 @@ public final class TradeService {
     }
     public static void acceptSpecial(ServerPlayer player,String token) {
         if(!player.getServer().isSameThread())throw new IllegalStateException("Quest must run on server thread");
-        WorldState world=active(player);var quest=MerchantQuests.resolve(MerchantQuestData.catalog(),token);
+        WorldState world=active(player);
+        if (BlueprintContract.identifies(token)) {
+            var campaign = world.refreshCampaign(player.getUUID(), player.serverLevel());
+            campaign.blueprint.verify(campaign.day, token);
+            campaign.blueprint.accept();
+            world.setDirty();
+            return;
+        }
+        var quest=MerchantQuests.resolve(MerchantQuestData.catalog(),token);
         world.campaigns.put(player.getUUID(),MerchantQuests.accept(world.campaign(player.getUUID()),world.account(player.getUUID()),quest));world.setDirty();
     }
     public static void claimSpecial(ServerPlayer player,String token) {
         if(!player.getServer().isSameThread())throw new IllegalStateException("Quest must run on server thread");
-        WorldState world=active(player);var quest=MerchantQuests.resolve(MerchantQuestData.catalog(),token);
+        WorldState world=active(player);
+        // GN-063: Deliver the design and cash together, leaving a full-inventory claim retryable.
+        if (BlueprintContract.identifies(token)) {
+            var campaign = world.refreshCampaign(player.getUUID(), player.serverLevel());
+            campaign.blueprint.verify(campaign.day, token);
+            var account = campaign.blueprint.reward(world.account(player.getUUID()));
+            if (!receivePreserved(player, new ItemStack(Frontier.AKS74U_BLUEPRINT.get()))) {
+                throw new IllegalArgumentException("message.gnfrontier.blueprint.inventory_full");
+            }
+            campaign.blueprint.markClaimed();
+            world.players.put(player.getUUID(), account);
+            world.setDirty();
+            return;
+        }
+        var quest=MerchantQuests.resolve(MerchantQuestData.catalog(),token);
         Map<String,Integer> available=new HashMap<>();for(var required:quest.items())available.put(required.item(),count(player,required.item()));
         var beforeCampaign=world.campaign(player.getUUID());var beforeAccount=world.account(player.getUUID());
         var claim=MerchantQuests.claim(beforeCampaign,beforeAccount,quest,available);
@@ -141,7 +173,7 @@ public final class TradeService {
         }
         p.getInventory().setChanged();p.containerMenu.broadcastChanges();
     }
-    private static void mutateInventory(ServerPlayer player, ItemStack template, int remove, int add) {
+    private static void mutateInventory(ServerPlayer player, ItemStack template, int remove, int add, Runnable commitPayment) {
         if (!player.getServer().isSameThread()) throw new IllegalStateException("Trade must run on server thread");
         List<ItemStack> old = player.getInventory().items.stream().map(ItemStack::copy).toList();
         int[] counts = GridTradePlanner.plan(describe(old, template), Area.of(template), template.getMaxStackSize(), remove, add);
@@ -155,6 +187,7 @@ public final class TradeService {
         try {
             // Apply the already validated whole layout on the server thread. Per-slot hooks would see an intermediate layout.
             for (int i = 0; i < 36; i++) if (GridTradePlanner.usable(i)) player.getInventory().items.set(i, next.get(i));
+            commitPayment.run();
         } catch (RuntimeException ex) {
             for (int i = 0; i < 36; i++) if (GridTradePlanner.usable(i)) player.getInventory().items.set(i, old.get(i));
             throw ex;

@@ -304,6 +304,10 @@
     "source": "pack/defaults/config/invmove_plus-client.toml"
   },
   {
+    "path": "config/jackseconomy-client.toml",
+    "source": "overlay/config/jackseconomy-client.toml"
+  },
+  {
     "path": "config/jade/hide-blocks.json",
     "source": "pack/defaults/config/jade/hide-blocks.json"
   },
@@ -868,6 +872,10 @@
     "source": "overlay/kubejs/assets/curios/lang/ja_jp.json"
   },
   {
+    "path": "kubejs/assets/deepdiving/lang/ja_jp.json",
+    "source": "overlay/kubejs/assets/deepdiving/lang/ja_jp.json"
+  },
+  {
     "path": "kubejs/assets/doomsday_decoration/lang/ja_jp.json",
     "source": "overlay/kubejs/assets/doomsday_decoration/lang/ja_jp.json"
   },
@@ -1122,6 +1130,10 @@
   {
     "path": "kubejs/assets/minetraps/lang/ja_jp.json",
     "source": "overlay/kubejs/assets/minetraps/lang/ja_jp.json"
+  },
+  {
+    "path": "kubejs/assets/miningfarms/lang/ja_jp.json",
+    "source": "overlay/kubejs/assets/miningfarms/lang/ja_jp.json"
   },
   {
     "path": "kubejs/assets/modern_structures/lang/ja_jp.json",
@@ -9280,6 +9292,10 @@
     "source": "overlay/kubejs/gnfrontier/worldgen_sources_r16.json"
   },
   {
+    "path": "kubejs/server_scripts/gn_frontier_mining_farms.js",
+    "source": "overlay/kubejs/server_scripts/gn_frontier_mining_farms.js"
+  },
+  {
     "path": "kubejs/server_scripts/gn_frontier_progression.js",
     "source": "overlay/kubejs/server_scripts/gn_frontier_progression.js"
   },
@@ -9874,5 +9890,53 @@
   {
     "path": "config/c2me.toml",
     "source": "overlay/config/c2me.toml"
+  },
+  {
+    "path": "kubejs/server_scripts/gn_frontier_part3.js",
+    "source": "overlay/kubejs/server_scripts/gn_frontier_part3.js"
+  },
+  {
+    "path": "kubejs/assets/jackseconomy/lang/ja_jp.json",
+    "source": "overlay/kubejs/assets/jackseconomy/lang/ja_jp.json"
+  },
+  {
+    "path": "kubejs/assets/immersivelanterns/lang/ja_jp.json",
+    "source": "overlay/kubejs/assets/immersivelanterns/lang/ja_jp.json"
+  },
+  {
+    "path": "kubejs/assets/suffuse/lang/ja_jp.json",
+    "source": "overlay/kubejs/assets/suffuse/lang/ja_jp.json"
+  },
+  {
+    "path": "kubejs/assets/ftbquests/lang/ja_jp.json",
+    "source": "overlay/kubejs/assets/ftbquests/lang/ja_jp.json"
+  },
+  {
+    "path": "kubejs/assets/ftbteams/lang/ja_jp.json",
+    "source": "overlay/kubejs/assets/ftbteams/lang/ja_jp.json"
+  },
+  {
+    "path": "kubejs/server_scripts/gn_frontier_part4.js",
+    "source": "overlay/kubejs/server_scripts/gn_frontier_part4.js"
+  },
+  {
+    "path": "kubejs/startup_scripts/gn_frontier_part4.js",
+    "source": "overlay/kubejs/startup_scripts/gn_frontier_part4.js"
+  },
+  {
+    "path": "kubejs/assets/create_biotech/lang/ja_jp.json",
+    "source": "overlay/kubejs/assets/create_biotech/lang/ja_jp.json"
+  },
+  {
+    "path": "kubejs/data/lostcities/lostcities/conditions/bigbuildingsloot.json",
+    "source": "overlay/kubejs/data/lostcities/lostcities/conditions/bigbuildingsloot.json"
+  },
+  {
+    "path": "kubejs/data/gnfrontier/loot_tables/chests/gn119_mall_kitchen.json",
+    "source": "overlay/kubejs/data/gnfrontier/loot_tables/chests/gn119_mall_kitchen.json"
+  },
+  {
+    "path": "kubejs/data/doomsday_decoration/loot_tables/blocks/cashregister.json",
+    "source": "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/cashregister.json"
   }
 ]

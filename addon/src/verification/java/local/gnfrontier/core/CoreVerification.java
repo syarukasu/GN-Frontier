@@ -20,6 +20,13 @@ public final class CoreVerification {
         State s = new State(); s.balance = 1000;
         Offer scrap = offer("scrap");
         Trade buy = prepareTrade(s, scrap, Direction.BUY, 2, 96, 0, 8);
+        // GN-030: Confirm both full wallet payment and split payment without altering the input account.
+        Trade walletBuy = prepareTrade(s, scrap, Direction.BUY, 2, 96, 0, 8, false, 160);
+        check(walletBuy.walletDebit() == 160 && walletBuy.after().balance == s.balance, "Wallet covers the purchase");
+        Trade splitBuy = prepareTrade(s, scrap, Direction.BUY, 2, 96, 0, 8, false, 35);
+        check(splitBuy.walletDebit() == 35 && splitBuy.after().balance == s.balance - 125, "Bank covers the wallet shortfall");
+        Trade walletSell = prepareTrade(s, scrap, Direction.SELL, 1, 96, 4, 0, false, 50);
+        check(walletSell.walletDebit() == 0 && walletSell.after().balance == s.balance + walletSell.delta(), "Sale credits bank only");
         check(buy.after().balance == 840 && buy.add() == 8 && buy.remove() == 0, "Buy quantity and exact cost");
         check(s.balance == 1000 && s.unlocked.isEmpty(), "Planning does not mutate input");
         Trade sell = prepareTrade(buy.after(), scrap, Direction.SELL, 2, 96, 8, 0);

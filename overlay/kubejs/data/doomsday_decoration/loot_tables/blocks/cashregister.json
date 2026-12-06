@@ -1,0 +1,40 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "doomsday_decoration:blocks/cashregister",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [
+        { "condition": "minecraft:survives_explosion" }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:group",
+          "children": [
+            {
+              "type": "minecraft:item",
+              "name": "jackseconomy:dollar_bill",
+              "functions": [
+                { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 3, "max": 9 } }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "jackseconomy:five_dollar_bill",
+              "functions": [
+                { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 0, "max": 2 } }
+              ]
+            },
+            {
+              "type": "minecraft:item",
+              "name": "jackseconomy:ten_dollar_bill",
+              "functions": [
+                { "function": "minecraft:set_count", "count": { "type": "minecraft:uniform", "min": 0, "max": 1 } }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

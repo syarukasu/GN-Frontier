@@ -5,6 +5,8 @@ import java.util.*;
 /** No Minecraft dependency: all prices, authority and bounds live on the server. */
 public final class Economy {
     public static final long MAX_MONEY = 1_000_000_000_000L;
+    // GN-030: The PDA quantity selector and server use the same order limit.
+    public static final int MAX_TRADE_UNITS = 16;
     public static final long DAY_TICKS = 24_000L;
     public static final int JAM_ALERT = 60;
     public enum Faction { EAST, WEST }
@@ -20,7 +22,7 @@ public final class Economy {
         }
     }
     public record Task(String id, String item, int count, long reward, Merchant merchant) {}
-    public record Trade(State after, String item, int remove, int add, long delta) {}
+    public record Trade(State after, String item, int remove, int add, long delta, long walletDebit) {}
 
     public static final List<Offer> OFFERS = List.of(
         new Offer("market_meat",Merchant.BLACK,"survival_instinct:meat_can",1,6,0,0,24),
@@ -124,20 +126,27 @@ public final class Economy {
         return prepareTrade(before,offer,direction,units,stock,available,capacity,false);
     }
     public static Trade prepareTrade(State before, Offer offer, Direction direction, int units, int stock, int available, int capacity, boolean satellite) {
+        return prepareTrade(before, offer, direction, units, stock, available, capacity, satellite, 0);
+    }
+    // GN-030: Charge the wallet before the PDA account while leaving sales in the account.
+    public static Trade prepareTrade(State before, Offer offer, Direction direction, int units, int stock,
+                                     int available, int capacity, boolean satellite, long walletFunds) {
         before.validate();
+        if (walletFunds < 0 || walletFunds > MAX_MONEY) throw new IllegalArgumentException("Invalid wallet funds");
         if (before.jammed() && !satellite) throw new IllegalArgumentException("SIGNAL LOST");
-        if (units < 1 || units > 16) throw new IllegalArgumentException("取引数量が範囲外です");
+        if (units < 1 || units > MAX_TRADE_UNITS) throw new IllegalArgumentException("取引数量が範囲外です");
         if (standing(before, offer.merchant) < offer.requiredReputation) throw new IllegalArgumentException("評判が不足しています");
         if (stock < units) throw new IllegalArgumentException("本日の取引枠がありません");
         int count = Math.multiplyExact(offer.count, units);
         long unitPrice = direction == Direction.BUY ? offer.buy : offer.sell;
         if (unitPrice == 0) throw new IllegalArgumentException("この取引方向には対応していません");
         long price = Math.multiplyExact(unitPrice, units);
+        long walletDebit = direction == Direction.BUY ? Math.min(price, walletFunds) : 0;
         State after = before.copy();
         if (direction == Direction.BUY) {
-            if (before.balance < price) throw new IllegalArgumentException("残高が不足しています");
+            if (before.balance < price - walletDebit) throw new IllegalArgumentException("残高が不足しています");
             if (capacity < count) throw new IllegalArgumentException("インベントリに空きがありません");
-            after.balance -= price;
+            after.balance -= price - walletDebit;
         } else {
             if (available < count) throw new IllegalArgumentException("納品素材が不足しています");
             if (before.balance > MAX_MONEY - price) throw new IllegalArgumentException("残高上限です");
@@ -145,7 +154,7 @@ public final class Economy {
             rewardStanding(after, offer.merchant, units);
         }
         return new Trade(after, offer.item, direction == Direction.SELL ? count : 0,
-                direction == Direction.BUY ? count : 0, direction == Direction.BUY ? -price : price);
+                direction == Direction.BUY ? count : 0, direction == Direction.BUY ? -price : price, walletDebit);
     }
     public static void refreshTasks(State s, UUID player, long elapsedTicks) {
         long day = Math.max(0, elapsedTicks / DAY_TICKS);

@@ -1,12 +1,13 @@
 {
   "schema_version": 1,
   "created_at": "2026-11-12T23:34:24.310863+09:00",
-  "next_sequence": 114,
+  "next_sequence": 124,
   "rules": [
     "IDは登録時に固定し、名称・分類・実装状態が変わっても変更しない。",
     "新規項目には未使用の次番号を登録する。削除・統合したIDは廃止記録を残して再利用しない。",
     "項目を分割するときは元IDを残し、新しいIDとの関係を記録する。",
-    "一覧の並び順から毎回採番しない。関連IDは関連事項を示し、依存関係や実装完了を意味しない。"
+    "一覧の並び順から毎回採番しない。関連IDは関連事項を示し、依存関係や実装完了を意味しない。",
+    "investigating は調査項目を示す。実装時は同じIDを使用し、コード・設定と検証記録に対応を残す。"
   ],
   "entries": [
     {
@@ -245,6 +246,7 @@
       "initial_title": "死亡時の持ち物全消失",
       "first_recorded_revision": "car-integrity-r17",
       "state": "active",
+      "current_change": "死亡時、携行品に加えて、同じディメンションで読み込まれている本人の投棄品を消去する。保管済みの品は対象外。",
       "related_ids": []
     },
     {
@@ -266,6 +268,10 @@
       "initial_title": "窓蹴り",
       "first_recorded_revision": "car-integrity-r17",
       "state": "active",
+      "current_change": "Vキーの蹴りで、視線方向2ブロック以内のガラス窓と木製トラップドアを破壊する。ハシゴの上にある木製トラップドアも視線を向けて蹴破れる。木製の扉は映像での破壊が未確認。",
+      "source_evidence": "docs/STATUS.md#kick-targets",
+      "implementation": ["addon/src/main/java/local/gnfrontier/WindowKick.java#L57", "addon/src/main/resources/data/gnfrontier/tags/blocks/kickable_windows.json"],
+      "verification": "docs/STATUS.md#kick-targets",
       "related_ids": [
         "GN-047"
       ]
@@ -293,6 +299,8 @@
       "initial_title": "PDAの売買・財布",
       "first_recorded_revision": "car-integrity-r17",
       "state": "active",
+      "current_change": "布切れ5枚で作る上限$1,000の簡易財布を導入。PDAは装備中の財布から先に引き落とし、差額を既存の口座から支払う。Jack’s Economyの静的残高更新に財布アイテムを渡すよう修正した。PDAの数量は在庫とサーバー共通の上限を表示する。財布の残高表示はFTBのアイコンの下へ移動した（PdaWallet.java、TradeService.java、core/Economy.java、client/PdaScreen.java、overlay/config/jackseconomy-client.toml）。",
+      "source_evidence": "docs/STATUS.md#pda-linkage-evidence",
       "related_ids": [
         "GN-031",
         "GN-032",
@@ -305,6 +313,8 @@
       "initial_title": "PDA依頼",
       "first_recorded_revision": "car-integrity-r17",
       "state": "active",
+      "current_change": "PDAの日替わりと専用依頼を表示。選択中の一覧を枠と背景色で強調し、残り時間は応答受信からカウントする。操作エラーは発生元のタブに表示する。納品確認は品目ごとに1回行い、旧依頼の更新をPDA通信経路から外した（FrontierNetwork.java、client/PdaScreen.java）。",
+      "source_evidence": "docs/STATUS.md#pda-linkage-evidence",
       "related_ids": [
         "GN-030",
         "GN-032",
@@ -331,7 +341,8 @@
       "initial_title": "PC部品とマイニング",
       "first_recorded_revision": "car-integrity-r17",
       "state": "active",
-      "related_ids": []
+      "current_change": "新規生成の廃監視塔で端末を解体するとPC部品が入手でき、Q6600はGNのリグにも装着できる。",
+      "related_ids": ["GN-114"]
     },
     {
       "id": "GN-034",
@@ -445,6 +456,8 @@
       "initial_title": "PDA・地図の完全再現",
       "first_recorded_revision": "car-integrity-r17",
       "state": "active",
+      "current_change": "公式配布の[Zcraft] STALKER PDA（CampChat 1.0.0）のPDA筐体・タブ・Xaero連携を使用。取引と依頼はGN側のページで処理する。",
+      "source_evidence": "docs/STATUS.md#pda-linkage-evidence",
       "related_ids": [
         "GN-030",
         "GN-031",
@@ -605,6 +618,7 @@
       "initial_title": "GN Frontierのタイトル画面とガイド",
       "first_recorded_revision": "pack-interface-r18",
       "state": "active",
+      "current_change": "タイトルの『はじめに』で表示中のPDAキーを案内する（client/ui/FrontierGuideScreen.java、client/FrontierKeyBindings.java）。",
       "related_ids": [
         "GN-061"
       ]
@@ -634,6 +648,8 @@
       "initial_title": "専用任務の原仕様",
       "first_recorded_revision": "pack-interface-r18",
       "state": "active",
+      "current_change": "PDAの期限付き依頼『陸の王者』で敵M1A2を3両破壊すると、AKS-74Uの設計図と$3,000を獲得。第3話の弾薬アイコンと照合したSuffuse GunSmoke版AKS-74Uを製作するには設計図が必要。",
+      "source_evidence": "docs/STATUS.md#pda-linkage-evidence",
       "related_ids": [
         "GN-062",
         "GN-056"
@@ -963,6 +979,7 @@
       "initial_title": "細部仕様監査の是正・共通陣営判定と朝の依頼更新",
       "first_recorded_revision": "0.2.7",
       "state": "active",
+      "current_change": "PDAの期限表示は応答受信時を起点に数え、更新リクエストの送信時に残り時間が戻る事象を解消する（client/PdaScreen.java）。",
       "related_ids": [
         "GN-023",
         "GN-027",
@@ -993,6 +1010,7 @@
       "initial_title": "PDA取引・依頼の動画準拠レイアウトと原版商品の個別ID保持",
       "first_recorded_revision": "0.2.8",
       "state": "active",
+      "current_change": "PDAの取引に選択上限を表示し、依頼の一覧切替で選択中の区分を枠と背景色で強調する（client/PdaScreen.java）。",
       "related_ids": [
         "GN-038",
         "GN-069",
@@ -1055,6 +1073,10 @@
       "initial_title": "窓蹴りの打点と伏せ・リーンの姿勢",
       "first_recorded_revision": "0.2.13",
       "state": "active",
+      "current_change": "窓蹴りの打点を蹴り足の動きに合わせる。木製トラップドアにも同じ打点を使い、当たった1枚を破壊する。ハシゴでの上向きの蹴りに前進は付けない。",
+      "source_evidence": "docs/STATUS.md#kick-targets",
+      "implementation": ["addon/src/main/java/local/gnfrontier/WindowKick.java#L57", "addon/src/main/resources/assets/gnfrontier/lang/ja_jp.json#L34", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L85"],
+      "verification": "docs/STATUS.md#kick-targets",
       "related_ids": [
         "GN-027",
         "GN-028",
@@ -1066,6 +1088,7 @@
       "initial_title": "地図キーのPDA統合と陣営評価による反応・警戒の変化",
       "first_recorded_revision": "0.2.13",
       "state": "active",
+      "current_change": "地図キーのPDA統合を維持し、『はじめに』が移行後に使われるキーを表示する（client/FrontierKeyBindings.java、client/ui/FrontierGuideScreen.java）。",
       "related_ids": [
         "GN-046",
         "GN-075",
@@ -1131,6 +1154,105 @@
       "related_ids": [
         "GN-112"
       ]
+    },
+    {
+      "id": "GN-114",
+      "initial_title": "Mining Farmsの導入とPC部品の互換・日本語化",
+      "first_recorded_revision": "0.3.1",
+      "state": "active",
+      "related_ids": [
+        "GN-033"
+      ]
+    },
+    {
+      "id": "GN-115",
+      "initial_title": "大型病院の研究区画に実験体ブレイズを配置",
+      "first_recorded_revision": "0.3.1",
+      "state": "active",
+      "current_change": "新規生成時にLab Room 4Aの区画にある空スポナーをブレイズ用に設定する。",
+      "related_ids": ["GN-012", "GN-056", "GN-094"]
+    },
+    {
+      "id": "GN-116",
+      "initial_title": "ベルト装着式ランタンと動的照明",
+      "first_recorded_revision": "0.3.1",
+      "state": "active",
+      "current_change": "鉄インゴットと松明を縦に並べるランタンのレシピを追加。Immersive LanternsのCuriosベルトに装着すると周囲を照らす。",
+      "related_ids": ["GN-041", "GN-058"]
+    },
+    {
+      "id": "GN-117",
+      "initial_title": "FTB QuestsとFTB Teamsの導入",
+      "first_recorded_revision": "0.3.1",
+      "state": "active",
+      "current_change": "第2話6:00のクエスト本・チームのアイコンを配布原版と照合して両MODを導入し、主要ラベルを日本語化。Jack’s Economyの残高表示はアイコンの下へ移動した（overlay/config/jackseconomy-client.toml）。PDAとの連携の出所は未確定。",
+      "source_evidence": "docs/STATUS.md#pda-linkage-evidence",
+      "related_ids": ["GN-031", "GN-046", "GN-063"]
+    },
+    {
+      "id": "GN-118",
+      "initial_title": "走行で動力を出すパワーベルトとモード変換",
+      "first_recorded_revision": "ep04-investigation",
+      "state": "active",
+      "current_change": "Create: Biotech 1.3.0のForge原版（CurseForge 1553210/8675155）を固定。パワーベルトの動力は原版を使用し、KubeJSで通常ベルト1個の変換とパワーベルト関連の日本語を追加。",
+      "source_evidence": "docs/STATUS.md#ep04-industry",
+      "implementation": ["pack/runtime.lock.json", "overlay/kubejs/server_scripts/gn_frontier_part4.js#L2", "overlay/kubejs/assets/create_biotech/lang/ja_jp.json"],
+      "verification": "docs/STATUS.md#ep04-recipe-verification",
+      "related_ids": ["GN-004", "GN-005", "GN-006"]
+    },
+    {
+      "id": "GN-119",
+      "initial_title": "モールの完成部品回収と製鋼設備の初期レシピ",
+      "first_recorded_revision": "ep04-investigation",
+      "state": "active",
+      "current_change": "KubeJSで粗悪な鉄ブロックを登録し、工業レシピ5件を追加・差し替え。石臼の道路材は深層岩の丸石を暫定採用。大型モールの厨房に隣接する原版区画 bigmall_4_2_3 のチェストでは、Lost Citiesの区画条件が戦利品表の割り当て時に50%で gnfrontier:chests/gn119_mall_kitchen を選ぶ。このルートテーブルは住宅の戦利品に鋼鉄歯車1個を加える。対象の収納と選択率はGNによる暫定設定。小型モールの鋼鉄部品、牛乳と酸の混合、製鋼全体は調査中。",
+      "source_evidence": "docs/STATUS.md#ep04-industry",
+      "implementation": ["overlay/kubejs/startup_scripts/gn_frontier_part4.js#L1", "overlay/kubejs/server_scripts/gn_frontier_part4.js#L8", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L6", "overlay/kubejs/data/lostcities/lostcities/conditions/bigbuildingsloot.json#L12", "overlay/kubejs/data/gnfrontier/loot_tables/chests/gn119_mall_kitchen.json"],
+      "implementation_plan": "docs/STATUS.md#gn-119-plan",
+      "verification": "docs/STATUS.md#ep04-mall-followup",
+      "related_ids": ["GN-006", "GN-009", "GN-010", "GN-011", "GN-012", "GN-015", "GN-021", "GN-094"]
+    },
+    {
+      "id": "GN-120",
+      "initial_title": "消防斧の原版と消防設備からの回収・破壊挙動",
+      "first_recorded_revision": "ep04-investigation",
+      "state": "active",
+      "current_change": "Suffuse GunSmoke 1.0.8 beta hotfix の公式ZIPを固定し、suffuse:fire_axe を日本語化。LesRaisins Tacticalの攻撃処理と配布データから基礎状態の強攻撃は38.4と見積もった。消防設備からの回収とブロック破壊条件は調査中。",
+      "source_evidence": "docs/STATUS.md#ep04-mall",
+      "implementation": ["pack/runtime.lock.json", "overlay/kubejs/assets/suffuse/lang/ja_jp.json#L4"],
+      "verification": "docs/STATUS.md#ep04-mall-followup",
+      "implementation_plan": "docs/STATUS.md#gn-120-plan",
+      "related_ids": ["GN-012", "GN-027", "GN-059", "GN-063", "GN-079"]
+    },
+    {
+      "id": "GN-121",
+      "initial_title": "モールのレジ・ATMの現金と財布への接続",
+      "first_recorded_revision": "ep04-investigation",
+      "state": "active",
+      "current_change": "Doomsday Decorationのレジ本体のドロップをJack’s Economyの1・5・10ドル札に差し替え。額面は映像と原版で照合し、1ドル札3〜9枚、5ドル札0〜2枚、10ドル札0〜1枚の抽選はGNの暫定設定。ATMの払い出しは調査中。",
+      "source_evidence": "docs/STATUS.md#ep04-mall",
+      "implementation": ["overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/cashregister.json"],
+      "implementation_plan": "docs/STATUS.md#gn-121-plan",
+      "verification": "docs/STATUS.md#ep04-mall-followup",
+      "related_ids": ["GN-012", "GN-030", "GN-056"]
+    },
+    {
+      "id": "GN-122",
+      "initial_title": "敵のFPVドローンの出現・鹵獲と操作装備の解放",
+      "first_recorded_revision": "ep04-investigation",
+      "state": "investigating",
+      "source_evidence": "docs/STATUS.md#ep04-drone",
+      "implementation_plan": "docs/STATUS.md#gn-122-plan",
+      "related_ids": ["GN-010", "GN-032", "GN-034", "GN-073", "GN-107"]
+    },
+    {
+      "id": "GN-123",
+      "initial_title": "モールの歩兵スポナーごとの累計出現上限",
+      "first_recorded_revision": "ep04-investigation",
+      "state": "investigating",
+      "source_evidence": "docs/STATUS.md#ep04-mall",
+      "implementation_plan": "docs/STATUS.md#gn-123-plan",
+      "related_ids": ["GN-073", "GN-088", "GN-094"]
     }
   ]
 }

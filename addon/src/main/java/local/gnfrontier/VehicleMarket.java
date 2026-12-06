@@ -7,6 +7,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /** Use the manufacturer's real factory containers, with exact NBT matching for sales. */
+// GN-032: Build the configured Superb Warfare vehicle offers.
 public final class VehicleMarket {
     public record Vehicle(String entity,String title,int rank){}
     public static final Map<String,Vehicle> CATALOG=Map.of(

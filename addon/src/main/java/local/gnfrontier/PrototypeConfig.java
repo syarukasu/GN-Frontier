@@ -28,7 +28,8 @@ public final class PrototypeConfig {
         GAS_BELOW_Y = b.defineInRange("gasBelowY", 40, -64, 320);
         DAY_ZOMBIES = b.define("dayZombies", true);
         BREAK_BLOCKS = b.comment("Allow only pickaxe zombies and tagged weak blocks; always obeys safe-area and Forge protection events.").define("pickaxeZombieBreaking", true);
-        HYPOXIA=b.define("underwaterHypoxia",true);
+        // GN-036: This setting controls the standalone fallback.
+        HYPOXIA=b.comment("GN Frontier fallback hypoxia when Create: Deep Diving is absent.").define("underwaterHypoxia",true);
         RAIDS=b.define("factionReinforcements",true);
         RAID_INTERVAL=b.defineInRange("raidIntervalTicks",12000,1200,1200000);
         RAID_CAP=b.defineInRange("nearbyRaidEntityCap",16,1,64);

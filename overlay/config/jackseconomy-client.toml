@@ -1,0 +1,6 @@
+hidePriceTooltips = false
+alternativeTooltipFormat = true
+balanceChangePopupTime = 6.0
+walletHudPositionRight = false
+# GN-030, GN-117: Keep the wallet balance clear of the FTB inventory buttons.
+walletHudPositionYOffset = 32

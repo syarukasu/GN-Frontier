@@ -9,6 +9,7 @@ public final class DailyCycle {
     public long day(){return day;}
     public boolean initialized(){return initialized;}
     public long remaining(){return Economy.DAY_TICKS-Math.floorMod(dayTime,Economy.DAY_TICKS);}
+    // GN-097: Refresh contracts at natural dawns without rerolls from time commands.
     public void observe(long game,long sun,long legacyDay){
         if(!initialized){initialized=true;day=Math.max(0,legacyDay);}
         else{

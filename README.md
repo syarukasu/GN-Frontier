@@ -6,11 +6,11 @@
 ![Forge 47.4.20](https://img.shields.io/badge/Forge-47.4.20-6D6D6D)
 [![Core build](https://github.com/syarukasu/GN-Frontier/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/syarukasu/GN-Frontier/actions/workflows/build.yml)
 
-**[ダウンロード](https://github.com/syarukasu/GN-Frontier/releases/tag/v0.2.13)** · [専用コアMOD](addon/README.md) · [サーバーの導入](docs/SERVER.md) · [更新履歴](CHANGELOG.md) · [不具合の報告](https://github.com/syarukasu/GN-Frontier/issues/new/choose)
+**[ダウンロード](https://github.com/syarukasu/GN-Frontier/releases)** · [専用コアMOD](addon/README.md) · [サーバーの導入](docs/SERVER.md) · [更新履歴](CHANGELOG.md) · [不具合の報告](https://github.com/syarukasu/GN-Frontier/issues/new/choose)
 
 GN Frontierは、動画の世界観とゲーム体験の再現を目指す、Minecraft Forge 1.20.1向けのMODパックです。広い廃都市と自然地形を舞台に、銃器を使った戦闘、勢力間の衝突、物資の回収、取引、工業設備の整備を組み合わせます。
 
-このリポジトリでMODパックの設定・データ・専用MODと、不具合や再現上の課題を管理しています。現在の公開プレリリースは**0.2.13**です。
+このリポジトリでMODパックの設定・データ・専用MODと、不具合や再現上の課題を管理しています。プレリリースの一覧はGitHub Releasesで確認できます。
 
 ## 遊びの特徴
 
@@ -27,11 +27,11 @@ GN Frontierは、動画の世界観とゲーム体験の再現を目指す、Min
 
 | 項目 | 現在の状態 |
 | --- | --- |
-| MODパック / 専用コアMOD | 開発版 **0.2.16** ／ 公開プレリリース **0.2.13** |
+| MODパック / 専用コアMOD | [共通バージョン](VERSION) |
 | Minecraft / Forge | **1.20.1 / 47.4.20** |
 | Java | **17** |
 | 開発版の既定シェーダー | [GN Frontier Shaders](https://github.com/syarukasu/GN-Frontier-Shaders) |
-| ダウンロード | [GitHub Releases](https://github.com/syarukasu/GN-Frontier/releases/tag/v0.2.13) |
+| ダウンロード | [GitHub Releases](https://github.com/syarukasu/GN-Frontier/releases) |
 | CurseForgeサイトへの掲載 | 準備中。公開IDと一部依存物の掲載対応が残っています |
 | ソース・設定 | このGitHubリポジトリで公開 |
 | 開発用コアMODのビルド | [GitHub Actions](https://github.com/syarukasu/GN-Frontier/actions/workflows/build.yml)の成功した実行から確認できます |
@@ -40,13 +40,13 @@ Releaseから、利用するランチャーに合うファイルを選んでく�
 
 | ファイル | 導入方法 |
 | --- | --- |
-| `GN-Frontier-0.2.13-CurseForge.zip` | ランチャーでインポート後、ゲームフォルダーの`Install-Extras.bat`を一度実行。Linuxは`bash install-extras.sh` |
-| `GN-Frontier-0.2.13.mrpack` | Prism Launcherでインポート。外部URLの確認が出た場合は取得元を確認して続行すると、コア・ガンパックまで自動取得 |
-| `GN-Frontier-0.2.13-Server.zip` | 新しいフォルダーへ解凍し、`startserver.bat`または`bash startserver.sh`を実行。[詳しい手順](docs/SERVER.md) |
+| `GN-Frontier-<version>-CurseForge.zip` | ランチャーでインポート後、ゲームフォルダーの`Install-Extras.bat`を一度実行。Linuxは`bash install-extras.sh` |
+| `GN-Frontier-<version>.mrpack` | Prism Launcherでインポート。外部URLの確認が出た場合は取得元を確認して続行すると、コア・ガンパックまで自動取得 |
+| `GN-Frontier-<version>-Server.zip` | 新しいフォルダーへ解凍し、`startserver.bat`または`bash startserver.sh`を実行。[詳しい手順](docs/SERVER.md) |
 
 CurseForge標準のインポートは外部URLのメタデータを処理しないため、CurseForge形式には上記の補完手順が必要です。`.mrpack`はPrism向けの直接配布で、Modrinthサイトへの掲載用ではありません。配布方式とCurseForgeの公開ID・更新管理の残件は[配布ガイド](docs/CURSEFORGE.md)を参照してください。
 
-Releaseの`gn-frontier-0.2.13.jar`はメタデータが参照する専用コアの取得先です。パックを導入すれば取得されるため、通常は手作業で追加する必要はありません。GitHubが自動生成する「Source code」のZIPは導入用ではありません。
+Releaseの`gn-frontier-<version>.jar`はメタデータが参照する専用コアの取得先です。パックを導入すれば取得されるため、通常は手作業で追加する必要はありません。GitHubが自動生成する「Source code」のZIPは導入用ではありません。
 
 動画の生成MODやseedには未特定の部分があり、現在の構成には代替実装も含まれます。実装済み・検証済みの範囲と残件は[確認状況](docs/STATUS.md)を参照してください。
 
@@ -70,6 +70,7 @@ Releaseの`gn-frontier-0.2.13.jar`はメタデータが参照する専用コア�
 | [開発・ビルド手順](docs/DEVELOPMENT.md) | 依存物の取得、ビルド、検証、配布物の作成 |
 | [更新履歴](CHANGELOG.md) | バージョンごとの変更点 |
 | [確認状況](docs/STATUS.md) | 実施した検証と残っている課題 |
+| [Part 1〜4の実装と未確定要素](docs/STATUS.md#ep01-04-status) | 動画の時刻、根拠、候補MOD、関連する改変ID |
 | [改変ID台帳](pack/modification-id-register.json) | 改変内容を追跡する固定ID |
 | [MOD・ガンパックの依存リスト](pack/runtime.lock.json) | 配布元、固定バージョン、ファイルID、ハッシュ |
 

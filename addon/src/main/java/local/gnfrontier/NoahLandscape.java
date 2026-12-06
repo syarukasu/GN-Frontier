@@ -10,6 +10,7 @@ import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /** Resumable local biosphere, four columns/tick; never load a chunk or replace a building. */
+// GN-045: Apply the pack's current terrain-greening rules for Project Noah.
 public final class NoahLandscape {
     public static int column(ServerLevel l,BlockPos anchor,UUID owner,int cursor) {
         int dx=cursor%129-64,dz=cursor/129-64;if(dx*dx+dz*dz>4096)return 0;

@@ -86,6 +86,7 @@ public final class RespawnRules {
         reconcile(p);
     }
 
+    // GN-021: Register a bed and enforce the relocation cooldown.
     public static boolean registerBed(ServerPlayer p, ServerLevel level, BlockPos pos) {
         BlockPos head = bedHead(level, pos);
         if (!level.dimensionType().bedWorks() || head == null || !intactBed(level, head)) {
@@ -146,6 +147,7 @@ public final class RespawnRules {
     }
 
     /** Called only for a real death respawn, never for login or return from the End. */
+    // GN-020, GN-022: Restore the initial spawn when needed and grant respawn protection.
     public static void respawn(ServerPlayer p) {
         if (!enabled(p.level())) return;
         initialize(p, false);

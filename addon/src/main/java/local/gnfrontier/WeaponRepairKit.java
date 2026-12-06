@@ -18,6 +18,7 @@ import net.minecraftforge.network.NetworkHooks;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /** Pack-owned repair behavior for the already sold kit. Third-party items and JARs stay original. */
+// GN-101: Repair the selected TaCZ gun while preserving its other item data.
 public final class WeaponRepairKit {
     public static final ResourceLocation KIT=new ResourceLocation("hbm_m","gun_kit_2");
     public enum Status{READY,REPAIRED,NO_KIT,FULL,UNSUPPORTED,CHANGED,DISABLED}

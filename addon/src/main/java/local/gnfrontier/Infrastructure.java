@@ -24,9 +24,14 @@ import net.minecraftforge.registries.*;
 public final class Infrastructure {
     public static final DeferredRegister<Block> BLOCKS=DeferredRegister.create(ForgeRegistries.BLOCKS,Frontier.ID);
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES=DeferredRegister.create(ForgeRegistries.BLOCK_ENTITY_TYPES,Frontier.ID);
+    // GN-033: The watch tower's dismantlable terminals are generated-only blocks.
+    public static final RegistryObject<Block> ABANDONED_TERMINAL = BLOCKS.register("abandoned_terminal",
+            () -> new Block(BlockBehaviour.Properties.copy(Blocks.SMOOTH_QUARTZ)));
+    // GN-033: Register the GN mining rig and its machine block entity.
     public static final RegistryObject<Block> MINING=BLOCKS.register("mining_rig",()->new MachineBlock(0));
     public static final RegistryObject<Block> TERRAFORMER=BLOCKS.register("terraformer",()->new MachineBlock(1));
     public static final RegistryObject<Block> LAUNCHER=BLOCKS.register("orbital_launcher",()->new MachineBlock(2));
+    // GN-038: Register the ground station for the pack's satellite communication.
     public static final RegistryObject<Block> RELAY=BLOCKS.register("ground_uplink",()->new MachineBlock(3));
     public static final RegistryObject<Block> DETERRENCE=BLOCKS.register("deterrence_station",()->new MachineBlock(4));
     public static final RegistryObject<Item> MINING_ITEM=Frontier.ITEMS.register("mining_rig",()->new BlockItem(MINING.get(),new Item.Properties()));
@@ -107,8 +112,24 @@ public final class Infrastructure {
             }
         }
         private static boolean isPlanet(ServerLevel l){return l.dimension().location().equals(new net.minecraft.resources.ResourceLocation("ad_astra:mars")) || l.dimension().location().equals(new net.minecraft.resources.ResourceLocation("ad_astra:glacio"));}
-        private static int cpuScore(String id){return switch(id){case "gnfrontier:cpu_pentium_g4560"->1;case "gnfrontier:cpu_i3_6100"->2;case "gnfrontier:cpu_i5_2500k"->3;default->0;};}
-        private static int gpuScore(String id){return switch(id){case "gnfrontier:gpu_8800_gtx"->1;case "gnfrontier:gpu_gtx_480"->2;default->0;};}
+        // GN-114: Accept both the saved GN part IDs and their Mining Farms equivalents.
+        private static int cpuScore(String id) {
+            return switch (id) {
+                case "gnfrontier:cpu_pentium_g4560", "miningfarms:pentium_g4560" -> 1;
+                case "gnfrontier:cpu_i3_6100", "miningfarms:core_i3_6100" -> 2;
+                case "gnfrontier:cpu_i5_2500k", "miningfarms:core_i5_2500k" -> 3;
+                // GN-033: Accept the Q6600 recovered from the watch tower in existing rigs.
+                case "miningfarms:core_2_quad_q6600" -> 2;
+                default -> 0;
+            };
+        }
+        private static int gpuScore(String id) {
+            return switch (id) {
+                case "gnfrontier:gpu_8800_gtx", "miningfarms:geforce_8800_gtx" -> 1;
+                case "gnfrontier:gpu_gtx_480", "miningfarms:gtx_480" -> 2;
+                default -> 0;
+            };
+        }
         private static void tick(Level level,BlockPos pos,BlockState state,Machine m){
             if(!(level instanceof ServerLevel l) || m.owner==null)return;WorldState w=WorldState.get(l);if(!w.enabled)return;
             int kind=((MachineBlock)state.getBlock()).kind;long now=l.getServer().overworld().getGameTime();Campaign.State campaign=w.campaign(m.owner);
@@ -123,6 +144,7 @@ public final class Infrastructure {
             }
             if(kind==3||kind==4){int cost=kind==3?20:80;if(m.energy.getEnergyStored()<cost || (kind==3?!campaign.satellite:!m.seeded))return;
                 m.consume(cost);if(kind==3)campaign.uplinkUntil=now+40;else{campaign.deterrence=true;campaign.deterrenceUntil=now+40;}m.setChanged();w.setDirty();return;}
+            // GN-039: Apply the GN implementation of the Noah terraforming cycle.
             if(state.is(TERRAFORMER.get())) {
                 if(!m.seeded||!isPlanet(l))return;
                 if(m.finished){for(int i=0;i<4 && m.terrainCursor<16641 && m.energy.getEnergyStored()>=100;i++){

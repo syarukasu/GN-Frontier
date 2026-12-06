@@ -23,6 +23,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 public final class VehicleAssemblies {
     public record Model(String template,String front,String rear,boolean large) {}
     public static final List<Model> MODELS=load();
+    // GN-110: Use a 56-tick baseline when dismantling a complete wreck.
     private static final float DISMANTLE_TICKS = 56;
     private static List<Model> load() {
         try(InputStream in=Objects.requireNonNull(VehicleAssemblies.class.getResourceAsStream("/data/gnfrontier/vehicle_assemblies.json"));

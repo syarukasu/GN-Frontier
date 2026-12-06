@@ -63,14 +63,19 @@ ServerEvents.recipes(event => {
   event.remove({"output": "minecraft:black_bed"});
   event.custom({"type":"minecraft:crafting_shaped","pattern":[" F","SS"],"key":{"F":{"item":"minecraft:flint"},"S":{"item":"minecraft:stick"}},"result":{"item":"gnfrontier:prybar","count":1}}).id("gnfrontier:prybar");
   // r11: no hand-crafted rough iron; the observed route uses lava fan processing.
+  // GN-002: Craft the workbench with rough iron and planks.
   // Ep.01 05:52: rough iron x2 above planks x2, in the player's 2x2 crafting grid.
   event.custom({"type":"minecraft:crafting_shaped","pattern":["RR","PP"],"key":{"P":{"tag":"minecraft:planks"},"R":{"item":"gnfrontier:rough_iron_ingot"}},"result":{"item":"minecraft:crafting_table","count":1}}).id("gnfrontier:crafting_table");
   event.custom({"type":"minecraft:crafting_shaped","pattern":["SSS","SSS","SSS"],"key":{"S":{"item":"gnfrontier:metal_scrap"}},"result":{"item":"gnfrontier:scrap_bundle","count":1}}).id("gnfrontier:scrap_bundle");
+  // GN-006: Process bundled scrap through the fan-blasting recipe.
   event.custom({"type":"minecraft:blasting","ingredient":{"item":"gnfrontier:scrap_bundle"},"result":"gnfrontier:rough_iron_ingot","experience":0.0,"cookingtime":100}).id("gnfrontier:rough_iron_fan");
   event.custom({"type":"minecraft:blasting","ingredient":{"item":"minecraft:raw_iron"},"result":"gnfrontier:rough_iron_ingot","experience":0.0,"cookingtime":100}).id("gnfrontier:rough_iron_from_ore");
+  // GN-005: Replace the propeller and encased fan recipes.
   event.custom({"type":"minecraft:crafting_shaped","pattern":[" A ","ARA"," A "],"key":{"A":{"item":"gnfrontier:aluminum_scrap"},"R":{"item":"gnfrontier:rough_iron_ingot"}},"result":{"item":"create:propeller","count":1}}).id("gnfrontier:propeller");
   event.custom({"type":"minecraft:crafting_shaped","pattern":["RRR","RPR","RRR"],"key":{"R":{"item":"gnfrontier:rough_iron_ingot"},"P":{"item":"create:propeller"}},"result":{"item":"create:encased_fan","count":1}}).id("gnfrontier:encased_fan");
+  // GN-004: Craft the crank from rough iron and copper wire.
   event.custom({"type":"minecraft:crafting_shaped","pattern":["RRR","  W"],"key":{"R":{"item":"gnfrontier:rough_iron_ingot"},"W":{"item":"tfmg:copper_wire"}},"result":{"item":"create:hand_crank","count":1}}).id("gnfrontier:hand_crank");
+  // GN-003: Craft the rough iron pickaxe used in the early progression.
   event.custom({"type":"minecraft:crafting_shaped","pattern":["RRR"," W "," S "],"key":{"R":{"item":"gnfrontier:rough_iron_ingot"},"W":{"item":"tfmg:copper_wire"},"S":{"item":"minecraft:stick"}},"result":{"item":"gnfrontier:rough_iron_pickaxe","count":1}}).id("gnfrontier:rough_pickaxe");
   event.custom({"type":"minecraft:crafting_shaped","pattern":["RR","RW"," W"],"key":{"R":{"item":"gnfrontier:rough_iron_ingot"},"W":{"item":"tfmg:copper_wire"}},"result":{"item":"gnfrontier:rough_iron_axe","count":1}}).id("gnfrontier:rough_axe");
   event.custom({"type":"minecraft:crafting_shaped","pattern":["R","R"],"key":{"R":{"item":"gnfrontier:rough_iron_ingot"}},"result":{"item":"create:shaft","count":8}}).id("gnfrontier:shaft");

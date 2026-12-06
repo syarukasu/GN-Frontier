@@ -115,7 +115,9 @@ ServerEvents.recipes(event => {
   event.remove({"id": "superbwarfare:wheel_chair"});
   event.remove({"id": "superbwarfare:yx_100"});
   event.remove({"id": "superbwarfare:ztz_99a"});
+  // GN-035: Craft replacement filters for the underground gas system.
   event.custom({"type":"minecraft:crafting_shaped","pattern":["CCC","PAP","CCC"],"key":{"C":{"item":"minecraft:charcoal"},"P":{"item":"minecraft:paper"},"A":{"item":"gnfrontier:aluminum_scrap"}},"result":{"item":"gnfrontier:gas_filter","count":2}}).id("gnfrontier:gas_filter");
+  // GN-033: Craft GN mining hardware before converting it to Mining Farms parts.
   event.custom({"type":"minecraft:crafting_shaped","pattern":["GSG","CEC","GWG"],"key":{"G":{"item":"minecraft:gold_nugget"},"S":{"item":"minecraft:quartz"},"C":{"item":"tfmg:circuit_board"},"E":{"item":"survival_instinct:electronic_scrap"},"W":{"item":"tfmg:copper_wire"}},"result":{"item":"gnfrontier:cpu_pentium_g4560","count":1}}).id("gnfrontier:cpu_pentium");
   event.custom({"type":"minecraft:crafting_shaped","pattern":["CGC","GPG","CGC"],"key":{"C":{"item":"tfmg:circuit_board"},"G":{"item":"minecraft:gold_ingot"},"P":{"item":"gnfrontier:cpu_pentium_g4560"}},"result":{"item":"gnfrontier:cpu_i3_6100","count":1}}).id("gnfrontier:cpu_i3");
   event.custom({"type":"minecraft:crafting_shaped","pattern":["CAC","APA","CAC"],"key":{"C":{"item":"tfmg:circuit_board"},"A":{"item":"hbm_m:advanced_circuit"},"P":{"item":"gnfrontier:cpu_i3_6100"}},"result":{"item":"gnfrontier:cpu_i5_2500k","count":1}}).id("gnfrontier:cpu_i5");

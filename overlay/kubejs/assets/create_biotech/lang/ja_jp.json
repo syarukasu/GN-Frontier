@@ -1,0 +1,15 @@
+{
+  "block.create_biotech.power_belt": "パワーベルト",
+  "item.create_biotech.power_belt_connector": "パワーベルト",
+  "block.create_biotech.fixed_carrot_fishing_rod": "固定式誘引竿",
+  "block.create_biotech.fixed_carrot_fishing_rod.tooltip.summary": "_釣り竿_を壁に固定し、餌で動物を誘導する装置。",
+  "block.create_biotech.fixed_carrot_fishing_rod.tooltip.condition1": "手に餌を持って右クリックしたとき",
+  "block.create_biotech.fixed_carrot_fishing_rod.tooltip.behaviour1": "手に持った品を_餌_にして、その餌を好む_動物_を引き寄せる。",
+  "advancement.create_biotech.power_belt": "走れ、動力のために",
+  "advancement.create_biotech.power_belt.desc": "安山岩合金を使ってベルトをパワーベルトに変える",
+  "create_biotech.ponder.power_belt_connector.header": "パワーベルト",
+  "create_biotech.ponder.power_belt_connector.text_1": "パワーベルトの上を生き物が走ると、回転動力が生まれます。",
+  "create_biotech.ponder.power_belt_connector.text_2": "速く走るほど、回転速度と応力容量が上がります。",
+  "create_biotech.ponder.power_belt_connector.text_3": "複数で走ると応力容量が加算されます。回転速度は加算されません。",
+  "create_biotech.ponder.power_belt_connector.text_4": "固定式誘引竿で動物を誘導して、動力に利用できます。"
+}

@@ -7,6 +7,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.*;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
@@ -19,6 +20,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.network.PacketDistributor;
 
 /** A request contains no coordinates. Reach, line of sight and protection are server-owned. */
+// GN-027, GN-106: Resolve window kicks and their animation on the server.
 public final class WindowKick {
     public static final int IMPACT_TICK = 3;
     public static final int RECOVERY_TICKS = 11;
@@ -59,22 +61,34 @@ public final class WindowKick {
         p.serverLevel().playSound(null,p.blockPosition(),SoundEvents.PLAYER_ATTACK_SWEEP,SoundSource.PLAYERS,.6f,.8f);
         if(!p.isCreative())p.causeFoodExhaustion(.3f);
         if(hit.getType()!=HitResult.Type.BLOCK)return;
-        if(!p.serverLevel().getBlockState(hit.getBlockPos()).is(WINDOWS))return;
+        BlockPos target = hit.getBlockPos();
+        var state = p.serverLevel().getBlockState(target);
+        // GN-027, GN-106: The aimed block can be a wooden trapdoor above a ladder.
+        if (state.is(BlockTags.WOODEN_TRAPDOORS)) {
+            breakKickedBlock(p, target);
+            return;
+        }
+        if(!state.is(WINDOWS))return;
         // Clear the two-block-high passage in this same window plane, never a block behind it.
-        BlockPos base=new BlockPos(hit.getBlockPos().getX(),p.getBlockY(),hit.getBlockPos().getZ());
+        BlockPos base=new BlockPos(target.getX(),p.getBlockY(),target.getZ());
         boolean opened=false;
         for(BlockPos pos:List.of(base,base.above())){
-            if(!p.serverLevel().hasChunkAt(pos)||!p.serverLevel().getBlockState(pos).is(WINDOWS)
-                ||p.serverLevel().getBlockEntity(pos)!=null||!p.serverLevel().mayInteract(p,pos)
-                ||Gameplay.protectedAt(p.serverLevel(),pos))continue;
-            if(ForgeHooks.onBlockBreakEvent(p.serverLevel(),p.gameMode.getGameModeForPlayer(),p,pos)==-1)continue;
-            opened|=p.serverLevel().destroyBlock(pos,false,p);
+            if(p.serverLevel().hasChunkAt(pos)&&p.serverLevel().getBlockState(pos).is(WINDOWS)){
+                opened |= breakKickedBlock(p, pos);
+            }
         }
         if(opened){
             Vec3 forward=new Vec3(p.getLookAngle().x,0,p.getLookAngle().z).normalize().scale(.2);
             p.push(forward.x,0,forward.z);
             p.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket(p));
         }
+    }
+
+    private static boolean breakKickedBlock(ServerPlayer player, BlockPos pos) {
+        ServerLevel level = player.serverLevel();
+        if (level.getBlockEntity(pos) != null || !level.mayInteract(player, pos) || Gameplay.protectedAt(level, pos)) return false;
+        if (ForgeHooks.onBlockBreakEvent(level, player.gameMode.getGameModeForPlayer(), player, pos) == -1) return false;
+        return level.destroyBlock(pos, false, player);
     }
     @SubscribeEvent public void logout(PlayerEvent.PlayerLoggedOutEvent e){
         UUID player = e.getEntity().getUUID();

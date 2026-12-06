@@ -43,13 +43,15 @@ public final class EnvironmentEvents {
         if(!WorldState.get(e.getServer().overworld()).enabled)return;
         for(ServerPlayer p:e.getServer().getPlayerList().getPlayers()) {
             if(!p.isAlive() || p.isCreative() || p.isSpectator())continue;
+            // GN-035: Consume mask filters below the configured gas height.
             if(PrototypeConfig.GAS.get() && p.level().dimension()==Level.OVERWORLD && p.getY()<PrototypeConfig.GAS_BELOW_Y.get()) {
                 ItemStack m=mask(p);int left=m.isEmpty()?0:m.getOrCreateTag().getInt(FILTER);
                 if(left>=20){m.getOrCreateTag().putInt(FILTER,left-20);if(left==20)p.sendSystemMessage(Component.literal("防毒フィルターが消耗しました"));}
                 else {p.addEffect(new MobEffectInstance(MobEffects.POISON,60,0));p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,60,0));
                     p.displayClientMessage(Component.literal(m.isEmpty()?"有毒ガス：防毒マスクが必要です":"有毒ガス：フィルターを交換してください"),true);}
             }
-            if(PrototypeConfig.HYPOXIA.get() && p.isUnderWater() && p.getAirSupply()<=80
+            // GN-036: Leave hypoxia damage and debuffs to Deep Diving when it is present.
+            if(Hypoxia.legacyEnabled() && p.isUnderWater() && p.getAirSupply()<=80
                 && !p.hasEffect(MobEffects.WATER_BREATHING) && !p.hasEffect(MobEffects.CONDUIT_POWER)) {
                 p.addEffect(new MobEffectInstance(MobEffects.DARKNESS,60,0));
                 p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,60,p.getAirSupply()<=0?3:1));
@@ -63,6 +65,7 @@ public final class EnvironmentEvents {
     @SubscribeEvent public void started(ServerStartedEvent e) {
         activate(e.getServer());
     }
+    // GN-037: Restore the native Anomaly Zone emission cycle from world data.
     public static void activate(net.minecraft.server.MinecraftServer server) {
         WorldState data=WorldState.get(server.overworld());if(!data.enabled || running)return;
         try {

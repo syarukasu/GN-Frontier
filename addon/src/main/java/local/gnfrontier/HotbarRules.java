@@ -11,6 +11,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /** Five usable quick slots. Existing items are retained while migrating out of the other four. */
+// GN-093: Apply hotbar limits and handle inventory overflow.
 @Mod.EventBusSubscriber(modid=Frontier.ID)
 public final class HotbarRules {
     private static final String PENDING="gnfrontier_hotbar_return";

@@ -1,0 +1,17 @@
+{
+  "values": [
+    {
+      "factor": 30,
+      "value": "chaoszpack_lc_loot:chests/bigbuildings"
+    },
+    {
+      "factor": 5,
+      "value": "chaoszpack_lc_loot:chests/ammo"
+    },
+    {
+      "factor": 35,
+      "inpart": "bigmall_4_2_3",
+      "value": "gnfrontier:chests/gn119_mall_kitchen"
+    }
+  ]
+}

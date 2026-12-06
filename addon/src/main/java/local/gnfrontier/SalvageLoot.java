@@ -15,6 +15,7 @@ import net.minecraftforge.common.ToolActions;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /** Normal mining also salvages a model; helper collision blocks never yield materials. */
+// GN-015, GN-092, GN-111: Resolve vehicle salvage and share the same drops between tools.
 public final class SalvageLoot extends LootModifier {
     private static final ResourceLocation CREATE_WRENCH=new ResourceLocation("create","wrench");
     public static final Codec<SalvageLoot> CODEC=RecordCodecBuilder.create(i->codecStart(i).apply(i,SalvageLoot::new));
@@ -23,6 +24,7 @@ public final class SalvageLoot extends LootModifier {
         return tool!=null && !tool.isEmpty() && CREATE_WRENCH.equals(ForgeRegistries.ITEMS.getKey(tool.getItem()));
     }
 
+    // GN-110: Permit pickaxes and Create wrenches to dismantle wrecks.
     public static boolean canDismantle(ItemStack tool) {
         return tool != null && !tool.isEmpty() && (isCreateWrench(tool)
                 || tool.getItem() instanceof PickaxeItem || tool.canPerformAction(ToolActions.PICKAXE_DIG));

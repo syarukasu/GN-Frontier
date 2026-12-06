@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "name": "gnfrontier_gn033_terminal_hardware",
+      "rolls": 1,
+      "entries": [
+        { "type": "minecraft:item", "name": "miningfarms:core_2_quad_q6600", "weight": 4 },
+        { "type": "minecraft:item", "name": "miningfarms:core_i5_2500k", "weight": 2 },
+        { "type": "minecraft:item", "name": "miningfarms:gtx_480", "weight": 2 },
+        { "type": "minecraft:item", "name": "gnfrontier:metal_scrap", "weight": 4 }
+      ],
+      "functions": [{ "function": "minecraft:explosion_decay" }]
+    }
+  ]
+}

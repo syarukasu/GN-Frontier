@@ -1,0 +1,11 @@
+{
+  "sidebar_button.ftbteams.my_team": "自分のチーム",
+  "ftbteams.info.owner": "リーダー：%s",
+  "ftbteams.info.members": "メンバー",
+  "ftbteams.gui.add_members": "メンバーを追加",
+  "ftbteams.gui.invite": "プレイヤーを招待",
+  "ftbteams.gui.send_invite": "招待",
+  "ftbteams.gui.party_name": "パーティー名",
+  "ftbteams.gui.leave": "パーティーを離脱",
+  "ftbteams.gui.disband": "パーティーを解散"
+}

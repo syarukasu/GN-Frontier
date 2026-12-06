@@ -1,6 +1,7 @@
 package local.gnfrontier.client;
 
 import local.gnfrontier.FrontierNetwork;
+import local.gnfrontier.core.Economy;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
@@ -18,7 +19,7 @@ public final class PdaScreen {
     private static CompoundTag snapshot=new CompoundTag();
     private static java.lang.reflect.Field tabField;
     private static String currentTab="MAP";
-    private static int updateTick, category, selected, listScroll, textScroll, quantity=1, guidePage;
+    private static int updateTick, snapshotAge, category, selected, listScroll, textScroll, quantity=1, guidePage;
     private static int standingPage;
     private static boolean special, selling;
     private static final String[] STANDING_PAGES = {"EAST", "WEST", "BLACK"};
@@ -33,7 +34,7 @@ public final class PdaScreen {
     public static boolean isNative(Screen screen){return screen!=null&&screen.getClass().getName().equals(NATIVE);}
     public static boolean signalLost(){return snapshot.getBoolean("enabled")&&snapshot.getBoolean("signalLost");}
     public static void signal(boolean enabled,boolean lost){snapshot.putBoolean("enabled",enabled);snapshot.putBoolean("signalLost",lost);hits.clear();}
-    public static void reset(){snapshot=new CompoundTag();standingPage=0;hits.clear();}
+    public static void reset(){snapshot=new CompoundTag();snapshotAge=0;standingPage=0;hits.clear();}
     public static String tab(Screen screen){
         if(!isNative(screen))return "MAP";
         try {if(tabField==null){tabField=screen.getClass().getDeclaredField("activeTab");tabField.setAccessible(true);}return ((Enum<?>)tabField.get(screen)).name();}
@@ -41,11 +42,11 @@ public final class PdaScreen {
     }
     public static void opened(){updateTick=0;hits.clear();request("refresh","",0);}
     public static void accept(CompoundTag data){
-        snapshot=data;Minecraft mc=Minecraft.getInstance();
+        snapshot=data;snapshotAge=0;Minecraft mc=Minecraft.getInstance();
         if(data.getBoolean("open")&&!isNative(mc.screen))try {mc.setScreen((Screen)Class.forName(NATIVE).getConstructor().newInstance());}
         catch(ReflectiveOperationException e){throw new IllegalStateException("Installed PDA unavailable",e);}
     }
-    public static void tick(){if(++updateTick>=40){updateTick=0;request("refresh","",0);}}
+    public static void tick(){snapshotAge++;if(++updateTick>=40){updateTick=0;request("refresh","",0);}}
     private static void request(String action,String id,int count){FrontierNetwork.CHANNEL.sendToServer(new FrontierNetwork.Action(action,id,count));}
     public static boolean clicked(double x,double y,int button){
         if(button!=0)return false;
@@ -58,9 +59,10 @@ public final class PdaScreen {
         if(currentTab.equals("CONTACTS")||x>=side)listScroll=clamp(listScroll+amount,0,Math.max(0,totalRows-visibleRows));
         else textScroll=clamp(textScroll+amount,0,Math.max(0,textLines-textVisible));
     }
+    // GN-046, GN-099: Draw the PDA pages, including signal loss, trade and tasks.
     public static void renderPage(GuiGraphics g,Screen screen,int x,int y,float s,int mx,int my){
         String active=tab(screen);
-        if(!active.equals(currentTab)){currentTab=active;selected=listScroll=textScroll=0;hits.clear();}
+        if(!active.equals(currentTab)){currentTab=active;selected=listScroll=textScroll=0;quantity=1;hits.clear();}
         bx=x;by=y;scale=s;textScale=s*2.6f;
         left=px(200);top=py(255);right=px(1398);bottom=py(925);side=px(1465);sideRight=px(1764);
         rowHeight=Math.max(15,Math.round(22*textScale));hits.clear();
@@ -81,12 +83,18 @@ public final class PdaScreen {
         if(message.equals("SIGNAL LOST"))message=tr("gui.gnfrontier.signal_lost");
         if(message.equals("STEEL REQUIRED"))message=tr("message.gnfrontier.steel_required");
         if(message.startsWith("message.gnfrontier."))message=tr(message);
-        if(!message.isBlank())text(g,message,left,py(953),right-left,WARN);
+        // GN-030, GN-031: An error from the last tab should not describe the current tab.
+        if(!message.isBlank()&&(!snapshot.contains("messageTab")||active.equals(snapshot.getString("messageTab"))))
+            text(g,message,left,py(953),right-left,WARN);
     }
     // Design coordinates follow Ep.01 07:53-08:05, before the video's editorial zoom.
     private static void shop(GuiGraphics g,int mx,int my){
         text(g,tr("gui.gnfrontier.market.title",tr("gui.gnfrontier.category."+CATEGORIES[category])),left,top,px(1000)-left,INK);
-        rightText(g,tr("gui.gnfrontier.balance",snapshot.getLong("balance")),px(1380),top,px(1380)-px(980),MUTED);
+        // GN-030: Show the wallet and PDA account separately when a wallet is equipped.
+        String balance = snapshot.contains("walletBalance")
+                ? tr("gui.gnfrontier.balance_with_wallet", snapshot.getLong("balance"), snapshot.getString("walletBalance"))
+                : tr("gui.gnfrontier.balance", snapshot.getLong("balance"));
+        rightText(g,balance,px(1380),top,px(1380)-px(820),MUTED);
         text(g,tr("gui.gnfrontier.market.categories"),side,py(265),sideRight-side,INK);
         for(int i=0;i<CATEGORIES.length;i++){final int n=i;centerButton(g,tr("gui.gnfrontier.category."+CATEGORIES[i]),side,py(295+i*33),sideRight-side,py(327+i*33)-py(295+i*33),true,category==i,mx,my,()->{category=n;selected=listScroll=0;quantity=1;});}
         List<CompoundTag> offers=new ArrayList<>();
@@ -107,6 +115,10 @@ public final class PdaScreen {
         }
         if(offers.isEmpty()){text(g,tr("gui.gnfrontier.market.no_stock"),left,py(320),right-left,MUTED);return;}
         CompoundTag o=offers.get(selected);long price=o.getLong(selling?"sell":"buy");
+        // GN-030, GN-099: Keep the selection within the order limit and current stock.
+        int stock=o.getInt(selling?"sellStock":"buyStock");
+        int limit=Math.min(Economy.MAX_TRADE_UNITS,stock);
+        quantity=clamp(quantity,1,Math.max(1,limit));
         text(g,offerName(o),left,py(750),right-left,INK);
         String key="gui.gnfrontier.market.description."+o.getString("id");
         String description=net.minecraft.locale.Language.getInstance().has(key)?tr(key):o.getString("id").equals("mining_rig")?tr("gui.gnfrontier.market.mining_desc"):tr("gui.gnfrontier.market.supplier",merchant(o.getString("merchant")),o.getInt(selling?"sellStock":"buyStock"));
@@ -115,12 +127,13 @@ public final class PdaScreen {
         g.fill(px(285),py(820),px(333),py(858),0xff484c42);g.fill(px(427),py(820),px(475),py(858),0xff484c42);
         centerButton(g,"−",px(285),py(820),px(333)-px(285),py(858)-py(820),quantity>1,false,mx,my,()->quantity=Math.max(1,quantity-1));
         centerButton(g,Integer.toString(quantity),px(340),py(820),px(418)-px(340),py(858)-py(820),false,false,mx,my,()->{});
-        centerButton(g,"+",px(427),py(820),px(475)-px(427),py(858)-py(820),quantity<64,false,mx,my,()->quantity=Math.min(64,quantity+1));
+        centerButton(g,"+",px(427),py(820),px(475)-px(427),py(858)-py(820),quantity<limit,false,mx,my,()->quantity=Math.min(limit,quantity+1));
         text(g,tr("gui.gnfrontier.market.total",price*quantity),px(502),py(825),right-px(502),0x96ce8a);
         text(g,tr("gui.gnfrontier.market.unit",price,o.getInt("count")),left,py(865),right-left,0x96ce8a);
+        text(g,tr("gui.gnfrontier.market.order_limit",limit),px(805),py(865),right-px(805),MUTED);
         if(!o.getBoolean("progressUnlocked")&&!selling)text(g,tr("message.gnfrontier.steel_required"),left,py(953),right-left,WARN);
         centerButton(g,tr(selling?"gui.gnfrontier.market.switch_buy":"gui.gnfrontier.market.switch_sell"),side,py(884),sideRight-side,py(918)-py(884),true,false,mx,my,()->{selling=!selling;quantity=1;});
-        boolean ready=o.getBoolean("available")&&o.getBoolean("unlocked")&&(selling||o.getBoolean("progressUnlocked"))&&price>0&&o.getInt(selling?"sellStock":"buyStock")>=quantity;
+        boolean ready=o.getBoolean("available")&&o.getBoolean("unlocked")&&(selling||o.getBoolean("progressUnlocked"))&&price>0&&stock>=quantity;
         centerButton(g,tr(selling?"gui.gnfrontier.market.sell":"gui.gnfrontier.market.buy"),px(1529),py(950),px(1702)-px(1529),py(983)-py(950),ready,false,mx,my,()->request(selling?"sell":"buy",o.getString("id"),quantity));
         if(totalRows>visibleRows)text(g,(listScroll+1)+"–"+Math.min(totalRows,listScroll+visibleRows)+" / "+totalRows,side,py(842),sideRight-side,MUTED);
         if(!hovered.isEmpty())g.renderTooltip(Minecraft.getInstance().font,hovered,mx,my);
@@ -160,6 +173,7 @@ public final class PdaScreen {
     }
     private static void taskChoice(GuiGraphics g,String label,int x,int y,int w,int h,boolean selected,int mx,int my,Runnable action){
         Hit hit=new Hit(x,y,w,h,true,action);hits.add(hit);int r=Math.max(1,Math.round(9*scale)),c=selected?0xffa5a58a:0xff67675e;
+        if(selected)g.fill(x+r,y+1,x+w-r,y+h-1,0xff3a4634);
         if(hit.contains(mx,my))g.fill(x+r,y+1,x+w-r,y+h-1,0x403f5037);
         g.fill(x+r,y,x+w-r,y+1,c);g.fill(x+r,y+h-1,x+w-r,y+h,c);g.fill(x,y+r,x+1,y+h-r,c);g.fill(x+w-1,y+r,x+w,y+h-r,c);
         for(int a=0;a<r;a++){g.fill(x+r-a-1,y+a,x+r-a,y+a+1,c);g.fill(x+w-r+a,y+a,x+w-r+a+1,y+a+1,c);g.fill(x+r-a-1,y+h-a-1,x+r-a,y+h-a,c);g.fill(x+w-r+a,y+h-a-1,x+w-r+a+1,y+h-a,c);}
@@ -169,29 +183,39 @@ public final class PdaScreen {
     private static void tasks(GuiGraphics g,int mx,int my){
         text(g,tr("gui.gnfrontier.task.list"),side,py(265),sideRight-side,INK);
         int half=(sideRight-side)/2;
-        centerButton(g,tr("gui.gnfrontier.daily_short"),side,py(884),half,py(918)-py(884),true,!special,mx,my,()->{special=false;selected=listScroll=textScroll=0;});
-        centerButton(g,tr("gui.gnfrontier.special_short"),side+half,py(884),half,py(918)-py(884),true,special,mx,my,()->{special=true;selected=listScroll=textScroll=0;});
+        // GN-031, GN-099: Show which board the list belongs to with the same selection treatment as its rows.
+        taskChoice(g,tr("gui.gnfrontier.daily_short"),side,py(884),half-2,py(918)-py(884),!special,mx,my,()->{special=false;selected=listScroll=textScroll=0;});
+        taskChoice(g,tr("gui.gnfrontier.special_short"),side+half,py(884),half-2,py(918)-py(884),special,mx,my,()->{special=true;selected=listScroll=textScroll=0;});
         ListTag tasks=snapshot.getList(special?"specialQuests":"tasks",Tag.TAG_COMPOUND);
         selected=clamp(selected,0,Math.max(0,tasks.size()-1));totalRows=tasks.size();visibleRows=16;
         listScroll=clamp(listScroll,0,Math.max(0,totalRows-visibleRows));
         for(int i=listScroll;i<tasks.size()&&i<listScroll+visibleRows;i++){
-            final int index=i;CompoundTag task=tasks.getCompound(i);String label=special?tr(task.getString("title")):task.getString("title");
+            final int index=i;CompoundTag task=tasks.getCompound(i);
+            String label=special||task.getBoolean("timedCombat")?tr(task.getString("title")):task.getString("title");
             taskChoice(g,label,side+Math.round(4*scale),py(300+(i-listScroll)*34),sideRight-side-Math.round(8*scale),Math.max(1,Math.round(28*scale)),i==selected,mx,my,()->{selected=index;textScroll=0;});
         }
         if(tasks.isEmpty()){text(g,tr("gui.gnfrontier.daily.empty"),left,top,right-left,MUTED);return;}
-        CompoundTag q=tasks.getCompound(selected);boolean accepted=q.getBoolean("accepted"),done=q.getBoolean(special?"completed":"claimed");
-        text(g,special?tr(q.getString("title")):q.getString("title"),left,top,right-left,INK);
-        String description=special?tr(q.getString("description")):q.getString("description");
+        // GN-063: Show a blueprint reward, combat progress and the daily deadline.
+        CompoundTag q=tasks.getCompound(selected);
+        boolean blueprintContract = q.getBoolean("timedCombat");
+        boolean namedQuest = special || blueprintContract;
+        boolean accepted=q.getBoolean("accepted"),done=q.getBoolean(namedQuest?"completed":"claimed");
+        text(g,namedQuest?tr(q.getString("title")):q.getString("title"),left,top,right-left,INK);
+        String description=namedQuest?tr(q.getString("description")):q.getString("description");
         if(special)for(Tag prior:q.getList("prerequisites",Tag.TAG_STRING))description+="\n"+tr("gui.gnfrontier.quest.prerequisite",tr(prior.getAsString()));
         var font=Minecraft.getInstance().font;var lines=font.split(Component.literal(description),Math.max(1,(int)((right-left)/textScale)));
         int step=Math.max(1,Math.round(29*scale));textLines=lines.size();textVisible=3;textScroll=clamp(textScroll,0,Math.max(0,textLines-textVisible));
         g.enableScissor(left,py(355),right,py(441));
         for(int i=0;i<textVisible&&i+textScroll<lines.size();i++){g.pose().pushPose();g.pose().translate(left,py(355)+i*step,0);g.pose().scale(textScale,textScale,1);g.drawString(font,lines.get(i+textScroll),0,0,INK,false);g.pose().popPose();}
         g.disableScissor();if(textLines>textVisible)text(g,"↕",right-Math.round(24*scale),py(420),Math.round(24*scale),MUTED);
-        text(g,tr("gui.gnfrontier.task.reward",q.getLong("reward")),left,py(455),right-left,0x96ce8a);
+        String reward = blueprintContract
+                ? tr("gui.gnfrontier.task.item_reward", tr(q.getString("itemReward")), q.getLong("reward"))
+                : tr("gui.gnfrontier.task.reward", q.getLong("reward"));
+        text(g,reward,left,py(455),right-left,0x96ce8a);
         String state=done?"completed":special&&!q.getBoolean("unlocked")?"locked":accepted?"accepted":"available";
         text(g,tr("gui.gnfrontier.task.state",tr("gui.gnfrontier.task.state."+state)),left,py(555),right-left,INK);
-        long seconds=Math.max(0,(snapshot.getLong("taskTicksRemaining")-updateTick)/20);
+        // GN-031, GN-097: The countdown restarts its elapsed-tick counter only on a server update.
+        long seconds=Math.max(0,(snapshot.getLong("taskTicksRemaining")-snapshotAge)/20);
         text(g,special?tr("gui.gnfrontier.task.permanent"):snapshot.getBoolean("daylightCycle")?tr("gui.gnfrontier.task.limit",String.format(Locale.ROOT,"%02d:%02d",seconds/60,seconds%60)):tr("gui.gnfrontier.time_paused"),left,py(605),right-left,WARN);
         ItemStack hovered=ItemStack.EMPTY;ListTag items=q.getList("items",Tag.TAG_COMPOUND);
         for(int i=0;i<Math.min(4,items.size());i++){
@@ -201,12 +225,12 @@ public final class PdaScreen {
             int have=done?item.getInt("count"):item.getInt("have");
             text(g,tr("gui.gnfrontier.quest.item",name,have,item.getInt("count")),px(248),py(y+5),right-px(248),have>=item.getInt("count")?0x96ce8a:INK);
         }
-        if(!special&&!q.getString("kind").equals("DELIVERY"))text(g,tr("gui.gnfrontier.daily.progress",done?q.getInt("count"):q.getInt("have"),q.getInt("count")),left,py(670),right-left,MUTED);
+        if(blueprintContract||!special&&!q.getString("kind").equals("DELIVERY"))text(g,tr("gui.gnfrontier.daily.progress",done?q.getInt("count"):q.getInt("have"),q.getInt("count")),left,py(670),right-left,MUTED);
         if(special&&!q.getBoolean("unlocked"))text(g,tr("gui.gnfrontier.quest.standing",q.getInt("standing"),q.getInt("reputation")),left,py(850),right-left,WARN);
         text(g,tr("gui.gnfrontier.task.hint."+(done?"completed":accepted?"accepted":"available")),left,py(890),right-left,INK);
         String label=done?"gui.gnfrontier.claimed":!accepted?"gui.gnfrontier.accept":special||q.getString("kind").equals("DELIVERY")?"gui.gnfrontier.quest.deliver":"gui.gnfrontier.claim";
         int index=selected;boolean enabled=!done&&(!special||q.getBoolean("unlocked"))&&(!accepted||q.getBoolean("ready"));
-        centerButton(g,tr(label),px(1529),py(950),px(1702)-px(1529),py(983)-py(950),enabled,false,mx,my,()->request(special?(accepted?"quest_claim":"quest_accept"):(accepted?"claim":"accept"),q.getString(special?"token":"claimToken"),special?0:index));
+        centerButton(g,tr(label),px(1529),py(950),px(1702)-px(1529),py(983)-py(950),enabled,false,mx,my,()->request(namedQuest?(accepted?"quest_claim":"quest_accept"):(accepted?"claim":"accept"),q.getString(namedQuest?"token":"claimToken"),namedQuest?0:index));
         if(!hovered.isEmpty())g.renderTooltip(Minecraft.getInstance().font,hovered,mx,my);
     }
     private static void stats(GuiGraphics g,int mx,int my){

@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
 
+// GN-112: Use the shared eye-relief effect.
 @Pseudo
 @Mixin(targets = "com.ori.taczplus.client.pip.LensOverlay", remap = false)
 public abstract class ExpertScopeEyeReliefMixin {

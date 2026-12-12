@@ -5,6 +5,7 @@ import net.minecraft.server.level.WorldGenRegion;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.state.BlockState;
 /** Random-walk worldgen features may leave the writable region; reject writes before the native error path. */
+// GN-065, GN-066: Check the world's current generation write radius.
 public final class WorldgenBounds {
     private WorldgenBounds() {}
     public static boolean within(int x,int z,int centerX,int centerZ,int radius) {

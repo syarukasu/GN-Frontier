@@ -5,6 +5,7 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.*;
 
 /** Prevents verification of client screen constructors on a dedicated server. */
+// GN-084: Keep the dedicated server independent of client-only classes.
 public final class AnomalyDialogServerGuard {
     private static final Set<String> TARGETS = Set.of(
             "com/anomalyzone/quest/OpenQuestDialogPacket",

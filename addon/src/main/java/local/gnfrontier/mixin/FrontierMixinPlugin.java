@@ -10,6 +10,7 @@ import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
+// GN-078, GN-084: Select compatible mixins for the installed mods and distribution.
 public final class FrontierMixinPlugin implements IMixinConfigPlugin {
     private static final String EXFIL = "local.gnfrontier.mixin.ExfilDedicatedServerMixin";
     private static final String DIALOG = "local.gnfrontier.mixin.AnomalyDialogServerMixin";

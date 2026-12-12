@@ -4209,6 +4209,42 @@
       "sha512": "a6c0746127571f5ea4fdbe0385e27f80812134e9de8ac83d2ceb9aa7a601b98939935363d44b9afc9d16bd2e0a5708fee7bde76ec60c8230792715c7082ef0f5"
     },
     {
+      "path": "mods/tacz_bandits-1.2.5.jar",
+      "name": "TACZ Bandits",
+      "side": "both",
+      "size": 337436,
+      "sha256": "348f00909187fc4df69e9f49b07dbf0bc26f028523b9bce117aa1a50a54dcbf1",
+      "sha1": "15d5e9c9bb17394beeb65435f34f3bb6df095df2",
+      "sha512": "6d8b2cb8031f3003d93f65816e2fd7dffffa0e7a31249874100048a9b468a3c5dea81e7f491d6df9dd010013f222314437a6fcb5bcb9aede113f6fc414a72328",
+      "urls": [
+        "https://mediafilez.forgecdn.net/files/9005/690/tacz_bandits-1.2.5.jar",
+        "https://edge.forgecdn.net/files/9005/690/tacz_bandits-1.2.5.jar"
+      ],
+      "page": "https://www.curseforge.com/minecraft/mc-mods/tacz-bandits/files/9005690",
+      "source_metadata": {
+        "curseforge": {
+          "project-id": 1547429,
+          "file-id": 9005690
+        }
+      },
+      "mods": [
+        {
+          "modId": "tacz_bandits",
+          "displayName": "TACZ Bandits",
+          "version": "1.2.5",
+          "authors": "Stoshka"
+        }
+      ],
+      "declared_license": "All Rights Reserved",
+      "installed_path": "mods/tacz_bandits-1.2.5.jar",
+      "curseforge": {
+        "projectID": 1547429,
+        "fileID": 9005690,
+        "required": true
+      },
+      "delivery": "manifest"
+    },
+    {
       "path": "mods/tacz_sewv-0.1.7.jar",
       "name": "[TaCZ/SBW] Combined Arms",
       "side": "both",

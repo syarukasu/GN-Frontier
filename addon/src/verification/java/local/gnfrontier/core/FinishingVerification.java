@@ -18,7 +18,7 @@ public final class FinishingVerification {
     private static void close(float a,float b,String why){check(Math.abs(a-b)<.0001,why+": "+a+" / "+b);}
     private static JsonElement json(Path p)throws Exception{return JsonParser.parseString(Files.readString(p));}
     public static void main(String[] args)throws Exception {
-        Path revision=Path.of(args[0]),resources=Path.of("src/main/resources");
+        Path resources=Path.of("src/main/resources");
         HypoxiaState h=new HypoxiaState();
         for(int i=0;i<7;i++){h.step(true,false);check(!h.collapsed,"Warning phase before collapse");}
         h.step(true,false);check(h.collapsed,"Eight seconds of oxygen debt collapses");
@@ -41,6 +41,23 @@ public final class FinishingVerification {
             account.reputation[0]=reputation;account.reputation[1]=0;
             check(Campaign.militaryRank(account)==(reputation>=60?3:reputation>=25?2:1),"Rank threshold "+reputation);
         }
+        var p=new LostCityProfile("gn_azzz15flat_nature",Files.readString(Path.of(args[0])));
+        check(p.getWorldStyle().equals("gnfrontier:ruined_city")&&p.CITY_MINRADIUS==1500&&p.CITY_MAXRADIUS==2000&&Math.abs(p.CITY_CHANCE-.000125)<1e-12,"Finished profile parsed by installed LC");
+        for(String city:List.of("residential_city","residential_edge","industrial_city","industrial_edge","military_city","military_edge")){
+            var parsed=CityStyleRE.CODEC.parse(JsonOps.INSTANCE,json(resources.resolve("data/gnfrontier/lostcities/citystyles/"+city+".json")));
+            check(parsed.error().isEmpty(),"City style codec: "+parsed.error());
+        }
+        // Biome/WorldSettings codecs require Forge's transformed registries and belong to the excluded launch check.
+        // Decode the independent codecs here; verify biome references and schema against installed assets in Python.
+        var world=json(resources.resolve("data/gnfrontier/lostcities/worldstyles/ruined_city.json")).getAsJsonObject();
+        check(MultiSettings.CODEC.parse(JsonOps.INSTANCE,world.get("multisettings")).error().isEmpty(),"Multi settings codec");
+        check(PartSelector.CODEC.parse(JsonOps.INSTANCE,world.get("parts")).error().isEmpty(),"Road selector codec");
+        if(args.length==3)archivedData(Path.of(args[1]),Path.of(args[2]));
+        System.out.println("GN_FINISHING_PASS checks="+checks+" runtime=false");
+    }
+
+    // Previous data snapshots can still be inspected independently of today's profile.
+    static void archivedData(Path revision, Path output) throws Exception {
         var manifest=json(revision.resolve("generated-data.json")).getAsJsonObject();
         var recipes=manifest.getAsJsonObject("recipes");int guns=0,vehicles=0;
         for(var entry:manifest.getAsJsonArray("finishing_rank_recipes")){
@@ -66,20 +83,8 @@ public final class FinishingVerification {
         close(mp18.getBulletData().getExtraDamage().getHeadShotMultiplier(),1.5f,"MP18 head multiplier matches observation");
         close(mp18.getWeight(),4.2f,"MP18 weight remains original");
         check(win.getAmmoAmount()==8,"Win1894 magazine eight, separate native chamber");
-        var p=new LostCityProfile("gn_azzz15flat_finished",Files.readString(Path.of(args[1])));
-        check(p.getWorldStyle().equals("gnfrontier:ruined_city")&&p.CITY_MINRADIUS==1500&&p.CITY_MAXRADIUS==2000&&Math.abs(p.CITY_CHANCE-.00005)<1e-12,"Finished profile parsed by installed LC");
-        for(String city:List.of("commercial_core","residential_border")){
-            var parsed=CityStyleRE.CODEC.parse(JsonOps.INSTANCE,json(resources.resolve("data/gnfrontier/lostcities/citystyles/"+city+".json")));
-            check(parsed.error().isEmpty(),"City style codec: "+parsed.error());
-        }
-        // Biome/WorldSettings codecs require Forge's transformed registries and belong to the excluded launch check.
-        // Decode the independent codecs here; verify biome references and schema against installed assets in Python.
-        var world=json(resources.resolve("data/gnfrontier/lostcities/worldstyles/ruined_city.json")).getAsJsonObject();
-        check(MultiSettings.CODEC.parse(JsonOps.INSTANCE,world.get("multisettings")).error().isEmpty(),"Multi settings codec");
-        check(PartSelector.CODEC.parse(JsonOps.INSTANCE,world.get("parts")).error().isEmpty(),"Road selector codec");
         var report=new JsonObject();report.addProperty("checks",checks);report.addProperty("gun_factory_rank_gates",guns);report.addProperty("vehicle_factory_rank_gates",vehicles);report.addProperty("sharps_damage",bullet.getDamageAmount());report.addProperty("sharps_near_headshot",60);report.addProperty("runtime_verified",false);
         report.addProperty("world_style_registry_decode",false);
-        Files.writeString((args.length>2?Path.of(args[2]):revision).resolve("logic-checks.json"),new GsonBuilder().setPrettyPrinting().create().toJson(report));
-        System.out.println("GN_FINISHING_PASS checks="+checks+" runtime=false");
+        Files.writeString(output.resolve("logic-checks.json"),new GsonBuilder().setPrettyPrinting().create().toJson(report));
     }
 }

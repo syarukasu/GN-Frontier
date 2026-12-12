@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.*;
 
+// GN-072: Require the correct tool for mining zombies.
 @Pseudo
 @Mixin(targets="insane96mcp.enhancedai.modules.mobs.miner.MineTowardsTargetGoal",remap=false)
 public abstract class EnhancedMinerGoalMixin {

@@ -1,4 +1,4 @@
-// GN r12: preserve the pack's overworld start and spawn protection.
+// GN-037: Do not create the welcome portal at the arrival point.
 // Anomaly Zone 2.1's welcome handler searches 48 chunks and puts a Valhalla
 // portal at the nearest red forest. If the spawn is already in that biome,
 // the portal appears directly on the arriving player and forces Adventure.

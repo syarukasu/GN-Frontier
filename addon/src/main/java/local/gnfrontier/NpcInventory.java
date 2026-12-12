@@ -12,6 +12,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.items.*;
 
 /** Equipment slots are live views, not duplicate copies. Only the backpack is serialized here. */
+// GN-086: Persist the real inventory of managed NPCs.
 @Mod.EventBusSubscriber(modid=Frontier.ID)
 public final class NpcInventory implements IItemHandlerModifiable, ICapabilitySerializable<CompoundTag> {
     public static final Capability<NpcInventory> CAPABILITY=CapabilityManager.get(new CapabilityToken<>(){});

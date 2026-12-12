@@ -9,6 +9,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+// GN-041, GN-113: Select the pack preset for the pinned shader archive.
 @Pseudo
 @Mixin(targets = "net.irisshaders.iris.Iris", remap = false)
 public abstract class OculusShaderPresetMixin {

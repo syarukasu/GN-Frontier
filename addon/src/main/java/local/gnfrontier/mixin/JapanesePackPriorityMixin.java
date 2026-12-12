@@ -21,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Pack-authored Japanese wins over general translation and generated mod packs. */
+// GN-040: Prefer the pack's Japanese strings.
 @Mixin(value=ClientLanguage.class,remap=false)
 public abstract class JapanesePackPriorityMixin {
     @Shadow @Final @Mutable private Map<String,String> f_118910_;

@@ -19,6 +19,7 @@ import net.minecraftforge.entity.IEntityAdditionalSpawnData;
 import net.minecraftforge.network.NetworkHooks;
 
 /** A single shared, persistent inventory. No per-player regeneration and no death-time loot roll. */
+// GN-086, GN-087: Shared, persistent body inventory with live equipment updates.
 public final class FallenSoldier extends Entity implements MenuProvider,IEntityAdditionalSpawnData {
     private static final List<EntityDataAccessor<ItemStack>> VISIBLE_EQUIPMENT=java.util.stream.IntStream.range(0,6)
         .mapToObj(i->SynchedEntityData.defineId(FallenSoldier.class,EntityDataSerializers.ITEM_STACK)).toList();

@@ -1,3 +1,4 @@
+# GN-029: Keep multi-slot inventory handling enabled.
 [Setting]
 whitelist = []
 enableInventory = true

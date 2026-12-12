@@ -4,6 +4,7 @@ import net.minecraft.nbt.*;
 import java.util.UUID;
 
 /** Repair only legacy rope-pulley encodings; valid vanilla NBT is left intact. */
+// GN-068: Repair invalid legacy pulley data.
 public final class LegacyPulleyNbt {
     private LegacyPulleyNbt() {}
     public static CompoundTag repair(CompoundTag input) {

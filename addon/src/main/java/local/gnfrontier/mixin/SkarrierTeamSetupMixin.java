@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.*;
 
 /** Keep original membership and team flags while avoiding duplicate registration and updates. */
+// GN-091: Reuse previous lookups to avoid duplicate work.
 @Mixin(targets={
     "net.mcreator.skarriermobs.procedures.MobTeamWroughtProcedure",
     "net.mcreator.skarriermobs.procedures.MobTeamHellamanderProcedure",

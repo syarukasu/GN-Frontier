@@ -15,6 +15,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.*;
 import net.minecraftforge.network.NetworkHooks;
 
+// GN-026: Fishing-rod pursuit and pull for eligible zombies.
 public final class ScavengerHook extends ThrowableProjectile {
     private static final EntityDataAccessor<Integer> OWNER=SynchedEntityData.defineId(ScavengerHook.class,EntityDataSerializers.INT);
     private ServerPlayer hooked;

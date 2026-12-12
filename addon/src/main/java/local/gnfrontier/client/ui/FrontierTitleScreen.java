@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 
 /** Reuses vanilla/Forge actions and account restrictions, with a pack-owned layout. */
+// GN-060: Pack title and menu.
 public final class FrontierTitleScreen extends TitleScreen {
     private boolean compact;
     private int left,menuWidth,menuY;

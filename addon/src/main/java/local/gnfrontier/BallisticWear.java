@@ -13,6 +13,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.LogicalSide;
 
 /** Bypassing vanilla armor must not make ballistic equipment indestructible. Expert plates manage their own wear. */
+// GN-085: Use the pack's durability rules for protective equipment.
 @Mod.EventBusSubscriber(modid=Frontier.ID)
 public final class BallisticWear {
     public static final TagKey<Item> ARMOR=TagKey.create(Registries.ITEM,Frontier.id("ballistic_armor"));

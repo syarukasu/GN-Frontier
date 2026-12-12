@@ -14,6 +14,7 @@ import net.minecraft.world.entity.LivingEntity;
 /** Native military skins bake a helmet/vest into the head and torso. Replace those surfaces
  * only when their real equipment slot is empty. Native animation, limbs and camouflage remain.
  * Resources are resolved from the installed mods; no third-party texture is copied or edited. */
+// GN-087: Hide removed gear from the body model.
 final class CorpseBodyLayers {
     private static final ModelPart BARE_HEAD=head();
     private static final ModelPart SHIRT=shirt();

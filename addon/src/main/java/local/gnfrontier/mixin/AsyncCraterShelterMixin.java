@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.*;
 
 /** The asynchronous crater applies section writes without Forge explosion events. */
+// GN-070: Apply shelter protection to explosion effects.
 @Mixin(targets="com.vinlanx.explosionoverhaul.AsyncCraterManager$Job",remap=false)
 public abstract class AsyncCraterShelterMixin {
     @Redirect(method="applyBatch",at=@At(value="INVOKE",target="Lnet/minecraft/world/level/block/state/BlockState;m_60800_(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)F"))

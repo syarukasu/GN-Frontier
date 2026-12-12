@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+// GN-104: Limit ruin cuts using actual part heights.
 @Mixin(value = LostCityTerrainFeature.class, remap = false)
 public abstract class LostCityRuinHeightMixin {
     @Unique private static final ThreadLocal<Integer> gnfrontier$ruinTop = new ThreadLocal<>();

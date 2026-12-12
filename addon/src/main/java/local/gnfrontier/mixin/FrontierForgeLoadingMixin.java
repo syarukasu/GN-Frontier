@@ -7,6 +7,7 @@ import net.minecraftforge.client.loading.ForgeLoadingOverlay;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+// GN-061: Share the pack's loading UI.
 @Mixin(value=ForgeLoadingOverlay.class,remap=false)
 public abstract class FrontierForgeLoadingMixin {
     @Shadow @Final private ReloadInstance reload;

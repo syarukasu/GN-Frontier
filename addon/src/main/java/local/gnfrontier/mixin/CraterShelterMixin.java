@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.*;
 
 /** Also protect beds if the pack owner disables asynchronous crater processing. */
+// GN-070: Apply shelter protection to explosion effects.
 @Mixin(targets="com.vinlanx.explosionoverhaul.CraterDeformer",remap=false)
 public abstract class CraterShelterMixin {
     @Redirect(method={"getCraterBlocks","applyLargeExplosionLogic","applySmallExplosionLogic"},at=@At(value="INVOKE",target="Lnet/minecraft/world/level/block/state/BlockState;m_60800_(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)F"))

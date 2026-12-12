@@ -13,6 +13,7 @@ import net.minecraft.world.entity.ai.memory.MemoryStatus;
 import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
 import net.minecraft.world.entity.monster.Giant;
+import net.minecraft.world.entity.monster.Pillager;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.living.LivingEvent;
@@ -23,6 +24,12 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 /** Completes vanilla -> armed-faction hostility; SEM supplies soldiers' combat goals. */
 public final class FactionHostility {
+    // GN-073, GN-125: Native TACZ Bandits coexist with ChaosZ's marked pillagers.
+    public static final ResourceLocation BANDIT = new ResourceLocation(CityContents.BANDIT_ID);
+    public static boolean bandit(Mob mob) {
+        return BANDIT.equals(ForgeRegistries.ENTITY_TYPES.getKey(mob.getType()))
+                || (mob instanceof Pillager && mob.getPersistentData().getBoolean("gnfrontier_bandit"));
+    }
     public static final TagKey<EntityType<?>> FORCES=TagKey.create(Registries.ENTITY_TYPE,Frontier.id("armed_factions"));
     private static final TagKey<EntityType<?>> EAST=TagKey.create(Registries.ENTITY_TYPE,new ResourceLocation("simpleenemymod","ru_units"));
     private static final TagKey<EntityType<?>> WEST=TagKey.create(Registries.ENTITY_TYPE,new ResourceLocation("simpleenemymod","us_units"));
@@ -38,7 +45,8 @@ public final class FactionHostility {
     public static boolean vanillaHostile(Entity entity){
         if(entity==null)return false;
         var id=ForgeRegistries.ENTITY_TYPES.getKey(entity.getType());
-        return entity instanceof Mob&&id!=null&&id.getNamespace().equals("minecraft")&&entity.getType().getCategory()==MobCategory.MONSTER;
+        return entity instanceof Mob && id != null && (BANDIT.equals(id)
+                || (id.getNamespace().equals("minecraft") && entity.getType().getCategory()==MobCategory.MONSTER));
     }
     public static boolean enemies(Entity a,Entity b){
         if(a==null||b==null||a==b||!RespawnRules.enabled(a.level()))return false;

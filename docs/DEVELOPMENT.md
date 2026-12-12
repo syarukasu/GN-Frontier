@@ -23,24 +23,55 @@ python tools/project.py lookup biotech
 
 `video_evidence.py` は確認状況に記録した時刻と該当行だけを返します。新しい回は `--url <YouTube動画URL>` で指定し、手元のVTT/SRTを `--captions <ファイル>` で渡すと、字幕中の候補時刻も抽出します。VTTを `local/video-evidence/<動画ID>.vtt` に置けば次回も使えます。`--media <手元の動画>` を付けると、該当時刻の静止画をFFmpegで切り出し、次回の照合にも使えるよう同じ `local/` 配下に保存します。字幕は候補の絞り込みに使い、アイコンや挙動を確かめた箇所の根拠を確認状況へ追記します。
 
-`project.py lookup` は改変IDで台帳、MOD名やIDで固定配布一覧を検索します。CIは台帳に記録した実装ファイル、参照行、確認状況のアンカーの存在を検査します。
+`project.py lookup` はGN番号で台帳、自由語で改変内容・未確定点と固定配布一覧を検索します。
+
+<a id="inventory"></a>
+
+## GN番号と一覧を更新する
+
+1. [台帳](../pack/modification-id-register.json)の該当行で `current_change` と `coverage` を更新します。`implemented` は記載した機能を実装、`partial` は一部・暫定、`research` は調査中、`maintenance` は環境・保守です。一部・暫定と調査中では `pending` に残る疑問を記録します。調査中だけ `state` を `investigating` にします。
+2. Java・KubeJSの変更箇所は直前のコメントにGN番号を入れます。JSONなどは `data_sources` に相対パスを記載し、必要なら末尾に `#` とファイル中で一意になる文字列を加えます。`source_evidence` は映像の時刻や原版の照合先、`verification` は検査範囲の記録です。
+3. 下のコマンドで台帳の `implementation` と[改変一覧](INVENTORY.md)を再生成します。行番号を手で更新する必要はありません。CIは更新漏れ、未登録ID、データの参照先、主要な製作経路とモールの候補を検査します。
+
+```sh
+python tools/project.py lookup 歯車
+python tools/inventory.py --write
+python tools/verify_repository.py
+node tools/test_progression.js
+```
+
+Lost Citiesの条件読み込みと対象外データの保持は `addon` 内で `gradlew verifyCityContents` を実行します。
+
+## 手元のPrism用ZIP
+
+GitHub公開前の専用MODを含む手元専用のインスタンスを作成できます。通常の配布物を作った後、`--cache` にダウンロード済み原版のあるゲームディレクトリを指定します。読み込むのは固定リストのファイルのみです。設定は配布用に作ったものを使い、セーブ、検証MOD、アカウントの情報をコピーしません。
+
+```sh
+python tools/prism_local.py --release dist/release --cache "<原版を保存したゲームディレクトリ>" --output dist/private
+```
+
+Prism Launcherの「起動構成を追加」→「インポート」で `GN-Frontier-<version>-Prism-Local.zip` を指定します。Java 17、最大メモリ8 GiBを想定しています。手元版は第三者の原版を含むため、再配布やGitHubへの添付に使わないでください。公開用の3形式は従来どおりJAR非同梱です。
 
 ## ビルドと配布
 
-Java 17、Python 3.11以上を用意し、リポジトリのルートで次を実行します。
+Java 17、Python 3.11以上、Node.js 22を用意し、リポジトリのルートで次を実行します。
 
 ```powershell
+python tools/verify_repository.py
+node tools/test_progression.js
 python tools/project.py deps
 python tools/project.py check
 cd addon
-.\gradlew.bat --no-daemon --max-workers=2 jar
+.\gradlew.bat --no-daemon --max-workers=2 jar check
 cd ..
 python tools/project.py check --jar "addon/build/libs/gn-frontier-$(Get-Content VERSION).jar"
 ```
 
-Linuxでは`addon`内から`bash gradlew --no-daemon --max-workers=2 jar`を使います。取得する依存物は`pack/build-dependencies.lock.json`のURLとSHA-256で固定し、既存Minecraftインスタンスをビルドに使う必要はありません。
+Linuxでは`addon`内から`bash gradlew --no-daemon --max-workers=2 jar check`を使います。取得する依存物は`pack/build-dependencies.lock.json`のURLとSHA-256で固定し、既存Minecraftインスタンスをビルドに使う必要はありません。
 
-GitHub Actionsは同じ手順でコアをビルドし、番号と内包ライブラリの原版一致、配布用ダウンローダー、生成した3種類のアーカイブを検査します。このCIはゲーム起動や映像一致の検証ではありません。Gradleの古い`verify*`タスクはローカルの過去revisionの資料を必要とするため、クローン直後のCIでは実行しません。
+GitHub Actionsは同じ手順でコアをビルドし、GN番号と実装の対応、レシピ、都市の割り当て、依頼・復帰・マルチプレイなどの処理、内包ライブラリの原版一致、配布用ダウンローダー、生成した3種類のアーカイブを検査します。ゲーム起動と映像との照合は別途行います。
+
+手元に全MODを揃えた場合は、`addon`で `gradlew check "-PgnRuntimeDir=<modsを含むゲームディレクトリの絶対パス>"` を実行すると、原版とのバイナリ互換性とMixinの適用先も検査します。過去の改変JARに依存する検査は通常の `check` から除外しています。
 
 リリース時は `VERSION` と同じ番号の節を変更履歴に用意し、`main` の対象コミットに `v<version>` タグを付けてプッシュします。GitHub Actionsがビルド、配布3形式の生成・検証、前回タグ以降の変更履歴からの告知文作成、公開まで実行します。`0.x.y` はプレリリースとして公開します。`main` のプッシュやPRでは配布物の検証まで行います。
 

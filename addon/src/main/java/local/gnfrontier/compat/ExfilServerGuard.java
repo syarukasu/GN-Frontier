@@ -6,6 +6,7 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.*;
 
 /** Side correction for the pinned ExfilZones 2.0 constructor, applied in memory. */
+// GN-084: Keep the dedicated server independent of client-only classes.
 public final class ExfilServerGuard {
     private static final String CLIENT_EVENTS = "com/example/examplemod/events/ClientEvents";
 

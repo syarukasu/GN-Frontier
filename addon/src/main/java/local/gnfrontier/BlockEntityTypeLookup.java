@@ -11,6 +11,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /** Same first matching registered type as Lost Cities, including cached absence. */
+// GN-091: Reuse previous lookups to avoid duplicate work.
 @Mod.EventBusSubscriber(modid=Frontier.ID)
 public final class BlockEntityTypeLookup {
     private static final Map<Block,Optional<BlockEntityType<?>>> TYPES=new ConcurrentHashMap<>();

@@ -4,6 +4,7 @@ import com.google.gson.*;
 import java.util.*;
 
 /** Permanent, player-owned black-market contracts. Definitions and rewards are server authoritative. */
+// GN-062: Merchant mission generation and progress.
 public final class MerchantQuests {
     private static final int ALERT_PER_COMPLETED_CONTRACT = 5;
     public record Requirement(String item,int count) {}

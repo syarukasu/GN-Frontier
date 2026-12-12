@@ -34,6 +34,9 @@
 !/tools/project.py
 !/tools/build_release.py
 !/tools/verify_repository.py
+!/tools/inventory.py
+!/tools/prism_local.py
+!/tools/test_progression.js
 !/tools/video_evidence.py
 !/tools/test_distribution.py
 !/tools/storage.py
@@ -43,6 +46,7 @@
 !/docs/VERSIONING.md
 !/docs/DEVELOPMENT.md
 !/docs/STATUS.md
+!/docs/INVENTORY.md
 !/docs/CURSEFORGE.md
 !/docs/SERVER.md
 !/docs/SPEC_AUDIT_0.2.6.md

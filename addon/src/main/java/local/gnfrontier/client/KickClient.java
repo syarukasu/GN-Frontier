@@ -22,6 +22,7 @@ import net.minecraftforge.eventbus.api.*;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
+// GN-027, GN-106: Animate a successful directional kick.
 @Mod.EventBusSubscriber(modid=Frontier.ID,value=Dist.CLIENT)
 public final class KickClient {
     private static final KeyMapping KEY=new KeyMapping("key.gnfrontier.kick",KeyConflictContext.IN_GAME,com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_V),"key.categories.gnfrontier");

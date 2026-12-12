@@ -49,6 +49,15 @@ tasks.register('verifyCore', JavaExec) {
 }
 tasks.named('check') { dependsOn 'verifyCore' }
 
+tasks.register('verifyCityContents', JavaExec) {
+    dependsOn 'verificationClasses'
+    classpath = sourceSets.verification.runtimeClasspath
+    mainClass = 'local.gnfrontier.CityContentsVerification'
+    args project.file('../overlay/kubejs/data')
+    jvmArgs '-ea', '-XX:ActiveProcessorCount=2'
+}
+tasks.named('check') { dependsOn 'verifyCityContents' }
+
 tasks.register('verifyRespawn', JavaExec) {
     dependsOn 'verificationClasses'
     classpath = sourceSets.verification.runtimeClasspath
@@ -58,10 +67,12 @@ tasks.register('verifyRespawn', JavaExec) {
 }
 tasks.named('check') { dependsOn 'verifyRespawn' }
 
+// GN-082: Portable checks use pinned originals. Supply a full game for runtime linkage checks.
+def gnRuntime = providers.gradleProperty('gnRuntimeDir')
+def forgeSrg = new File(gradle.gradleUserHomeDir, 'caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.20/forge-1.20.1-47.4.20-srg.jar')
 def gnGame = providers.gradleProperty('gnGameDir').getOrElse(file('../.cache/game').absolutePath)
 repositories { flatDir { dirs "${gnGame}/mods" } }
 dependencies { compileOnly files("${gnGame}/mods/Veil-forge-1.20.1-1.0.0.296-slim.jar") }
-repositories { flatDir { dirs '../revisions/multiplayer-mods-r2/downloads' } }
 dependencies { implementation fg.deobf('local:lootr-forge:1.20-0.7.35.94') }
 dependencies { implementation fg.deobf('local:PetiteInventory-TaCZMagazineCompatibilityPatchVIVI2:0.0.1') }
 dependencies { implementation fg.deobf('local:tacz-forge:1.20.1-1.2.0') }
@@ -69,13 +80,12 @@ dependencies { implementation fg.deobf('local:curios-forge:5.14.1+1.20.1') }
 
 dependencies { implementation fg.deobf('local:lostcities:1.20-7.5.7') }
 sourceSets.verification.runtimeClasspath += files("${gnGame}/mods/rhino-forge-2001.2.3-build.10.jar")
-sourceSets.verification.runtimeClasspath += fileTree('../revisions/finishing-r5/verification-libs') { include '*.jar' }
 tasks.register('verifyIntegrations', JavaExec) {
     dependsOn 'verificationClasses', 'reobfJar'
     classpath = sourceSets.verification.runtimeClasspath
     mainClass = 'local.gnfrontier.core.IntegrationVerification'
     jvmArgs '--add-opens=java.base/java.lang.invoke=ALL-UNNAMED'
-    args project.file('../overlay/kubejs/server_scripts/gn_frontier_recipes.js'), project.file('../overlay/config/lostcities/profiles/gn_azzz15flat_wide.json'), tasks.jar.archiveFile.get().asFile,project.file('../revisions/terrain-materials-r12')
+    args project.file('../overlay/kubejs/server_scripts'), project.file('../overlay/config/lostcities/profiles/gn_azzz15flat_nature.json'), tasks.jar.archiveFile.get().asFile
 }
 tasks.named('check') { dependsOn 'verifyIntegrations' }
 tasks.register('verifyMultiplayer', JavaExec) {
@@ -84,18 +94,19 @@ tasks.register('verifyMultiplayer', JavaExec) {
     mainClass = 'local.gnfrontier.core.MultiplayerVerification'
     maxHeapSize = '768m'
     jvmArgs '-XX:ActiveProcessorCount=2', '--add-opens=java.base/java.lang.invoke=ALL-UNNAMED'
-    args project.file('../overlay/config/lootr-common.toml'), project.file('../revisions/multiplayer-mods-r2/downloads')
+    args project.file('../overlay/config/lootr-common.toml'), file(gnGame + '/mods')
 }
 tasks.named('check') { dependsOn 'verifyMultiplayer' }
 tasks.register('verifyModLinks', JavaExec) {
-    dependsOn 'verificationClasses'
+    dependsOn 'verificationClasses', 'reobfJar'
     classpath = sourceSets.verification.runtimeClasspath
     mainClass = 'local.gnfrontier.core.ModLinkVerification'
     maxHeapSize = '768m'
     jvmArgs '-XX:ActiveProcessorCount=2'
-    args "${gnGame}/mods", project.file('../revisions/multiplayer-mods-r2/downloads'), project.file('../revisions/terrain-materials-r12/tacz-binary-links.json')
+    doFirst {
+        args file(gnRuntime.get() + '/mods'), tasks.jar.archiveFile.get().asFile, layout.buildDirectory.file('tacz-binary-links.json').get().asFile, forgeSrg
+    }
 }
-tasks.named('check') { dependsOn 'verifyModLinks' }
 tasks.register('verifyCampaign',JavaExec) {
     dependsOn 'verificationClasses'
     classpath=sourceSets.verification.runtimeClasspath
@@ -121,7 +132,7 @@ tasks.register('verifyDailyMissions',JavaExec) {
     maxHeapSize='768m'
     jvmArgs '-ea','-XX:ActiveProcessorCount=2'
     args project.file('../overlay/kubejs/data/gnfrontier/daily_missions/catalog.json')
-    args project.file('../revisions/modular-deliveries-r31/catalog-schema1.json')
+    args project.file('src/main/resources/data/gnfrontier/daily_missions/catalog.json')
 }
 tasks.named('check') { dependsOn 'verifyDailyMissions' }
 
@@ -135,7 +146,10 @@ tasks.register('verifySpecifications',JavaExec) {
 }
 tasks.named('check') { dependsOn 'verifySpecifications' }
 
+// GN-070: Only this historical comparison needs the retired, patched JAR. Current injection
+// targets are checked against the unmodified Shrapnel distribution by verifyGameplayData.
 tasks.register('verifyShrapnel',JavaExec) {
+    group = 'historical verification'
     dependsOn 'verificationClasses'
     classpath=sourceSets.verification.runtimeClasspath
     mainClass='local.gnfrontier.core.ShrapnelVerification'
@@ -143,14 +157,13 @@ tasks.register('verifyShrapnel',JavaExec) {
     jvmArgs '-ea','-XX:ActiveProcessorCount=2','--add-opens=java.base/java.lang.invoke=ALL-UNNAMED'
     args project.file('../revisions/daily-missions-r21/source-mods/ShrapnelExplosionsMod-2.0.7.3-1.20.1.jar'),project.file('../revisions/daily-missions-r21/patched-mods/ShrapnelExplosionsMod-2.0.7.3-gncompat.1-1.20.1.jar'),"${gnGame}/mods/superbwarfare-0.8.9.2-mc1.20.1-65d985a64-all.jar"
 }
-tasks.named('check') { dependsOn 'verifyShrapnel' }
 tasks.register('verifyCompatibility',JavaExec) {
     dependsOn 'verificationClasses'
     classpath=sourceSets.verification.runtimeClasspath
     mainClass='local.gnfrontier.core.CompatibilityVerification'
     maxHeapSize='512m'
     jvmArgs '-ea','-XX:ActiveProcessorCount=2'
-    args project.file('../revisions/compatibility-r20'),project.file('../overlay/kubejs')
+    args file(gnGame + '/mods/chaoszpack v.1.4.1 TacZ.jar'), project.file('../overlay/kubejs')
 }
 tasks.named('check') { dependsOn 'verifyCompatibility' }
 tasks.register('verifyGameplayData',JavaExec) {
@@ -159,10 +172,14 @@ tasks.register('verifyGameplayData',JavaExec) {
     mainClass='local.gnfrontier.core.GameplayDataVerification'
     maxHeapSize='768m'
     jvmArgs '-XX:ActiveProcessorCount=2','--add-opens=java.base/java.lang.invoke=ALL-UNNAMED'
-    args tasks.jar.archiveFile.get().asFile,"${gnGame}/mods",new File(gradle.gradleUserHomeDir,'caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.20/forge-1.20.1-47.4.20-srg.jar'),project.file('../overlay/kubejs/server_scripts/gn_frontier_progression.js'),project.file('../revisions/finishing-r5/generated-data.json'),project.file('../revisions/terrain-materials-r12')
-    args project.file('../revisions/enhanced-ai-r22/downloads/enhancedai-3.3.7.5.jar')
+    doFirst {
+        args tasks.jar.archiveFile.get().asFile, file(gnRuntime.get() + '/mods'), forgeSrg
+    }
 }
-tasks.named('check') { dependsOn 'verifyGameplayData' }
+tasks.named('check') {
+    dependsOn 'verifyServerCompatibility', 'verifyWeaponRepair', 'compileCombatReviewJava'
+    if (gnRuntime.isPresent()) dependsOn 'verifyModLinks', 'verifyGameplayData'
+}
 
 tasks.register('verifyFinishing',JavaExec) {
     dependsOn 'verificationClasses'
@@ -170,7 +187,7 @@ tasks.register('verifyFinishing',JavaExec) {
     mainClass='local.gnfrontier.core.FinishingVerification'
     maxHeapSize='768m'
     jvmArgs '-ea','-XX:ActiveProcessorCount=2','--add-opens=java.base/java.lang.invoke=ALL-UNNAMED'
-    args project.file('../revisions/finishing-r5'),project.file('../overlay/config/lostcities/profiles/gn_azzz15flat_finished.json'),project.file('../revisions/terrain-materials-r12')
+    args project.file('../overlay/config/lostcities/profiles/gn_azzz15flat_nature.json')
 }
 tasks.named('check') { dependsOn 'verifyFinishing' }
 

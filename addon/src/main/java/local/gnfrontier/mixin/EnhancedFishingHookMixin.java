@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+// GN-026, GN-071: Respect spawn protection during fishing-rod attacks.
 @Pseudo
 @Mixin(targets="insane96mcp.enhancedai.modules.mobs.fisher.FishingHook",remap=false)
 public abstract class EnhancedFishingHookMixin {

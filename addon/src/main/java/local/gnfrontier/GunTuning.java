@@ -5,6 +5,7 @@ import com.tacz.guns.resource.pojo.GunIndexPOJO;
 import com.tacz.guns.resource.pojo.data.gun.*;
 
 /** Base ammunition only: individual TaCZ rarity/attribute rolls remain intact. */
+// GN-028: Apply the pack's adjustments to selected items only.
 public final class GunTuning {
     private static void set(Object object,String field,float value){try{Field f=object.getClass().getDeclaredField(field);f.setAccessible(true);f.setFloat(object,value);}catch(ReflectiveOperationException error){throw new IllegalStateException("TaCZ 1.2 tuning field changed: "+field,error);}}
     public static void apply(GunIndexPOJO pojo,CommonGunIndex index){

@@ -1,6 +1,7 @@
 package local.gnfrontier.core;
 
 /** The installed normal-city draw, without allocating a Random and AtomicLong per coordinate. */
+// GN-094, GN-095: Compute the seeded city draw without allocating per candidate.
 public final class CityCentreDraw {
     private static final long MULTIPLIER=0x5DEECE66DL, MASK=(1L<<48)-1;
     private CityCentreDraw(){}

@@ -229,6 +229,14 @@
       {
         "factor": 0.03,
         "value": "lostcities:gianthospital"
+      },
+      {
+        "factor": 0.0125,
+        "value": "lostcities:bigmall"
+      },
+      {
+        "factor": 0.125,
+        "value": "lostcities:floodedmalll3ya"
       }
     ]
   }

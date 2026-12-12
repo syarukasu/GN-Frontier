@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /** Forge's built-in six equipment slots otherwise hide an attached backpack from TaCZ reloads. */
+// GN-086, GN-125: Attach a managed inventory to supported NPCs.
 @Mixin(LivingEntity.class)
 public abstract class NpcInventoryCapabilityMixin {
     @Inject(method="getCapability",at=@At("HEAD"),cancellable=true,remap=false)

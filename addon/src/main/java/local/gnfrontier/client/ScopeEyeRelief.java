@@ -26,6 +26,7 @@ import org.lwjgl.opengl.GL12;
 import org.lwjgl.opengl.GL13;
 import org.lwjgl.opengl.GL30;
 
+// GN-112: Use the shared eye-relief effect.
 @Mod.EventBusSubscriber(modid = Frontier.ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class ScopeEyeRelief {
     public enum Mask { STENCIL, DEPTH, CIRCLE }

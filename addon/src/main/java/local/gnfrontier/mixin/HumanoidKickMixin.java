@@ -10,6 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+// GN-027, GN-106: Animate a successful directional kick.
 @Mixin(value=HumanoidModel.class,remap=false)
 public abstract class HumanoidKickMixin {
     @Inject(method="m_6973_(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V",at=@At("TAIL"))

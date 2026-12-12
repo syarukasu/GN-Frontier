@@ -11,6 +11,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.*;
 
 /** A normal JEI-visible shapeless recipe whose lighter survives with one use of wear. */
+// GN-008: Keep the lighter and apply wear once per craft.
 public final class TorchLightingRecipe extends ShapelessRecipe {
     private TorchLightingRecipe(ShapelessRecipe source) {
         super(source.getId(), source.getGroup(), source.category(), source.getResultItem(RegistryAccess.EMPTY).copy(), source.getIngredients());

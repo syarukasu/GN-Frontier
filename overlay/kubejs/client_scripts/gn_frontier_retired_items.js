@@ -1,2 +1,2 @@
-// Registry retained for old saves. The PDA is now available directly through its hotkey.
+// GN-075: Keep the legacy registry entry out of JEI.
 JEIEvents.hideItems(event => event.hide('gnfrontier:pda'));

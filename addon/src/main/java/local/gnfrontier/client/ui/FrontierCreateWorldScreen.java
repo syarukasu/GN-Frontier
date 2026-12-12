@@ -12,6 +12,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 
 /** Keeps vanilla registry loading, world-folder validation and creation lifecycle. */
+// GN-080: Apply the GN defaults to newly created worlds.
 public final class FrontierCreateWorldScreen extends Screen {
     private final CreateWorldScreen delegate;
     private final WorldCreationUiState state;

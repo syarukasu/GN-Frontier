@@ -10,6 +10,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.*;
 
 /** Shrapnel's crater adapter bypasses the Forge bus before turning blocks into debris. */
+// GN-070: Apply shelter protection to explosion effects.
 @Mixin(targets="com.cyberbutcher.shrapnelexplosionsmod.logic.SecondaryDebrisHandler",remap=false)
 public abstract class DebrisShelterMixin {
     @Redirect(method="processExplosion",at=@At(value="INVOKE",target="Lnet/minecraft/world/level/block/state/BlockState;m_60800_(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;)F"))

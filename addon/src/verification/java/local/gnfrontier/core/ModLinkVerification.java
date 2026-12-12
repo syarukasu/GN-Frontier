@@ -50,20 +50,19 @@ public final class ModLinkVerification {
         if (!has(owner, name, desc, field, new HashSet<>())) issues.add(source + " -> " + key);
     }
     public static void main(String[] args) throws Exception {
-        Path revision = Path.of(args[1]).getParent(), root = revision.getParent().getParent();
-        List<Path> newJars = new ArrayList<>();
-        for (String filename : List.of("candidate-downloads.json", "note-downloads.json")) {
-            for (var entry : JsonParser.parseString(Files.readString(revision.resolve(filename))).getAsJsonArray()) {
-                var row = entry.getAsJsonObject();
-                if (row.has("jar") && !row.get("decision").getAsString().equals("superseded")) newJars.add(root.resolve(row.get("file").getAsString()));
-            }
+        // GN-078: The integration lives in a single core JAR. Audit the matching full runtime.
+        List<Path> coreJars = List.of(Path.of(args[1]));
+        List<Path> all = new ArrayList<>();
+        try (var files = Files.list(Path.of(args[0]))) {
+            files.filter(p -> p.toString().endsWith(".jar") && !p.getFileName().toString().startsWith("gn-frontier-"))
+                    .forEach(all::add);
         }
-        List<Path> all = new ArrayList<>(Files.list(Path.of(args[0])).filter(p -> p.toString().endsWith(".jar")).toList()); all.addAll(newJars);
-        all.add(Path.of(System.getProperty("user.home"), ".gradle/caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.20/forge-1.20.1-47.4.20-srg.jar"));
+        all.addAll(coreJars);
+        all.add(Path.of(args[3]));
         for (Path path : all) try (var jar = new ZipFile(path.toFile())) {
             for (var e : jar.stream().filter(e -> e.getName().endsWith(".class")).toList()) classes.put(e.getName().substring(0, e.getName().length() - 6), path);
         }
-        for (Path path : newJars) try (var jar = new ZipFile(path.toFile())) {
+        for (Path path : coreJars) try (var jar = new ZipFile(path.toFile())) {
             Map<String, JsonObject> remaps = new HashMap<>();
             for (var e : jar.stream().filter(e -> e.getName().endsWith("refmap.json")).toList()) {
                 var json = JsonParser.parseString(new String(jar.getInputStream(e).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();

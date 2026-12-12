@@ -9938,5 +9938,37 @@
   {
     "path": "kubejs/data/doomsday_decoration/loot_tables/blocks/cashregister.json",
     "source": "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/cashregister.json"
+  },
+  {
+    "path": "kubejs/server_scripts/gn_frontier_part5.js",
+    "source": "overlay/kubejs/server_scripts/gn_frontier_part5.js"
+  },
+  {
+    "path": "kubejs/startup_scripts/gn_frontier_part5.js",
+    "source": "overlay/kubejs/startup_scripts/gn_frontier_part5.js"
+  },
+  {
+    "path": "kubejs/data/doomsday_decoration/loot_tables/blocks/firehydrant_2.json",
+    "source": "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/firehydrant_2.json"
+  },
+  {
+    "path": "kubejs/data/gnfrontier/tags/blocks/fixture_drops.json",
+    "source": "overlay/kubejs/data/gnfrontier/tags/blocks/fixture_drops.json"
+  },
+  {
+    "path": "kubejs/data/gnfrontier/lostcities/conditions/gn119_mall.json",
+    "source": "overlay/kubejs/data/gnfrontier/lostcities/conditions/gn119_mall.json"
+  },
+  {
+    "path": "kubejs/data/gnfrontier/loot_tables/chests/gn119_mall_barrel.json",
+    "source": "overlay/kubejs/data/gnfrontier/loot_tables/chests/gn119_mall_barrel.json"
+  },
+  {
+    "path": "kubejs/data/gnfrontier/loot_tables/chests/gn119_mall_upper.json",
+    "source": "overlay/kubejs/data/gnfrontier/loot_tables/chests/gn119_mall_upper.json"
+  },
+  {
+    "path": "kubejs/assets/tacz_bandits/lang/ja_jp.json",
+    "source": "overlay/kubejs/assets/tacz_bandits/lang/ja_jp.json"
   }
 ]

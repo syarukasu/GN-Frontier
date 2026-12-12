@@ -1,0 +1,8 @@
+{
+  "values": [
+    { "inpart": "bigmall_4_2_2", "factor": 1, "value": "gnfrontier:chests/gn119_mall_barrel" },
+    { "inpart": "bigmall_4_2_2", "factor": 3, "value": "gnfrontier:chests/residential" },
+    { "inpart": "bigmall_4_3_3", "factor": 2, "value": "gnfrontier:chests/gn119_mall_upper" },
+    { "inpart": "bigmall_4_3_3", "factor": 1, "value": "gnfrontier:chests/drawer" }
+  ]
+}

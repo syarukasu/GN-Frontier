@@ -5,9 +5,9 @@ import local.gnfrontier.core.*;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.monster.Pillager;
 
 /** Player ownership is checked even when the owner is offline or the soldier changes targets. */
+// GN-073, GN-097, GN-107, GN-125: Apply the same relation and ownership rules to all requests.
 public final class FactionRelations {
     private static final ClassValue<java.util.Optional<java.lang.reflect.Method>> OWNER=new ClassValue<>(){
         @Override protected java.util.Optional<java.lang.reflect.Method> computeValue(Class<?> type){try{return java.util.Optional.of(type.getMethod("getOwnerUUID"));}catch(NoSuchMethodException absent){return java.util.Optional.empty();}}
@@ -27,7 +27,7 @@ public final class FactionRelations {
             // Hired companions are not autonomous bed raiders or generic hostile bounties.
             if(owned(mob))return false;
             return true;
-        }else if(mob instanceof Pillager&&mob.getPersistentData().getBoolean("gnfrontier_bandit"))return true;
+        }else if(FactionHostility.bandit(mob))return true; // GN-073, GN-125: Neither bandit type is a hired ally.
         else return false;
         var data=mob.getPersistentData();
         return data.hasUUID("gnfrontier_raid_target")&&data.getUUID("gnfrontier_raid_target").equals(owner)

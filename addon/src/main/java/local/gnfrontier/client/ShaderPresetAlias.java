@@ -12,6 +12,7 @@ import org.slf4j.Logger;
 
 import static java.nio.file.LinkOption.NOFOLLOW_LINKS;
 
+// GN-041, GN-113: Select the pack preset for the pinned shader archive.
 public final class ShaderPresetAlias {
     private static final Logger LOGGER = LogUtils.getLogger();
     private static final String PRESET = "GN Frontier Shaders.zip";

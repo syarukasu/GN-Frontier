@@ -97,6 +97,24 @@
         "https://edge.forgecdn.net/files/9481/457/Anomaly_Zone-2.1.jar"
       ],
       "page": "https://www.curseforge.com/projects/1604795/files/9481457"
+    },
+    {
+      "path": ".cache/game/mods/chaoszpack v.1.4.1 TacZ.jar",
+      "sha256": "62e8db0ab3748e3dec0cb65467b73e444b4d444ffea2fc9c6ba37442568b5c0b",
+      "urls": [
+        "https://mediafilez.forgecdn.net/files/7801/45/chaoszpack%20v.1.4.1%20TacZ.jar",
+        "https://edge.forgecdn.net/files/7801/45/chaoszpack%20v.1.4.1%20TacZ.jar"
+      ],
+      "page": "https://www.curseforge.com/projects/1222668/files/7801045"
+    },
+    {
+      "path": ".cache/game/mods/rhino-forge-2001.2.3-build.10.jar",
+      "sha256": "fed2211429301bf043864183cab9ab8e92d4cc4dbb9e488ce6c75217c54584a6",
+      "urls": [
+        "https://mediafilez.forgecdn.net/files/6186/971/rhino-forge-2001.2.3-build.10.jar",
+        "https://edge.forgecdn.net/files/6186/971/rhino-forge-2001.2.3-build.10.jar"
+      ],
+      "page": "https://www.curseforge.com/projects/416294/files/6186971"
     }
   ]
 }

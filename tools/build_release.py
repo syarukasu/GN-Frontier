@@ -167,6 +167,7 @@ def archive(path, content):
             raise ValueError('Invalid or non-JAR-free archive')
 
 
+# GN-081, GN-083, GN-084: Use the same pinned files for the three public formats.
 def build(output_dir, core_jar=None, cache=None):
     value = version()
     jar = (core_jar or ROOT / f'addon/build/libs/gn-frontier-{value}.jar').resolve()

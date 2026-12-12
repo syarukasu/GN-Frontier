@@ -21,6 +21,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import noobanidus.mods.lootr.api.LootrAPI;
 
 /** Personal natural furniture inventories without replacing the furniture block/model. */
+// GN-013: Individual contents for generated containers outside Lootr's normal coverage.
 public final class PersonalFurnitureLoot {
     public static boolean hasPersonalLoot(BlockEntity entity) {
         return entity != null && PersonalLootState.load(entity.getPersistentData()) != null;

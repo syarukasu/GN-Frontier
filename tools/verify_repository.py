@@ -4,8 +4,10 @@ import re
 import subprocess
 from pathlib import PurePosixPath
 from project import ROOT, check
+from inventory import inventory
 
 check()
+inventory()
 git = ['git', '-C', str(ROOT)]
 objects = {}
 files = []
@@ -72,5 +74,11 @@ for row in ledger['entries']:
                 assert int(fragment[1:]) <= len(body.splitlines()), (row['id'], reference)
             else:
                 assert f'id="{fragment}"' in body, (row['id'], reference)
+
+# Prevent old evidence tables from sending readers to a different GN change after an edit.
+links = {row['id']: set(row.get('implementation', [])) for row in ledger['entries']}
+status = (ROOT / 'docs/STATUS.md').read_text('utf-8')
+for key, target in re.findall(r'\[(GN-\d+)\]\(\.\./([^()]+#L\d+)\)', status):
+    assert target in links[key], (key, 'Update the source link in docs/STATUS.md', target)
 
 print('REPOSITORY_OK', len(files), 'tracked files;', blobs, 'historical blobs checked; no credential or personal-path pattern found')

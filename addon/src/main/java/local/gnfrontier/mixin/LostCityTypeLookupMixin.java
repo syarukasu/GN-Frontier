@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+// GN-091: Reuse previous lookups to avoid duplicate work.
 @Mixin(targets="mcjty.lostcities.worldgen.LostCityTerrainFeature",remap=false)
 public abstract class LostCityTypeLookupMixin {
     @Inject(method="getTypeForBlock",at=@At("HEAD"),cancellable=true)

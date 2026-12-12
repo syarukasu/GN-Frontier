@@ -8,6 +8,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.BedBlock;
 
 /** Bounded standing-space search. Prefer fewer broken blocks, then a shorter route. */
+// GN-023, GN-095: Bound the path search to the registered bed.
 public final class BedBreachPath {
     private static final int MAX_NODES=8192, BREAK_COST=10000;
     private static final int[] HEIGHT_STEPS={0,1,-1};

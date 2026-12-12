@@ -6,6 +6,7 @@ import java.security.MessageDigest;
 import java.util.*;
 
 /** Authored, compatible sentence/target pools. Only new boards draw variants. */
+// GN-031, GN-069: Generate daily requests with repeatable server-side selection.
 public final class DailyMissions {
     public static final int MAX_HISTORY=100000;
     public record Phrase(String id,String text) {}

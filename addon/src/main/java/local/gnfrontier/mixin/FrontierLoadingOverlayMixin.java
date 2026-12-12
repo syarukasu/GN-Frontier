@@ -6,6 +6,7 @@ import net.minecraft.server.packs.resources.ReloadInstance;
 import org.spongepowered.asm.mixin.*;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+// GN-061: Share the pack's loading UI.
 @Mixin(value=LoadingOverlay.class,remap=false)
 public abstract class FrontierLoadingOverlayMixin {
     @Shadow @Final private ReloadInstance f_96164_;

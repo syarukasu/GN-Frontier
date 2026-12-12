@@ -28,15 +28,17 @@ import net.minecraftforge.registries.ForgeRegistries;
 public final class NpcEquipment {
     public static final String ISSUED="gnfrontier_equipment_v1",FRESH="gnfrontier_fresh_unit",SNAPSHOT="gnfrontier_death_inventory";
     public static final String FINITE="gnfrontier_finite_ammo_v2";
+    // GN-086, GN-125: Keep the bandit's original loadout and use the shared corpse inventory.
     public static boolean candidate(Mob mob){
         var id=ForgeRegistries.ENTITY_TYPES.getKey(mob.getType());if(id==null)return false;
-        return mob instanceof Pillager||id.getNamespace().equals("simpleenemymod")||
+        return mob instanceof Pillager||FactionHostility.BANDIT.equals(id)||id.getNamespace().equals("simpleenemymod")||
             (id.getNamespace().equals("tacz_sewv")&&(id.getPath().startsWith("ru_")||id.getPath().startsWith("us_")||id.getPath().equals("pmc_commander")));
     }
-    public static boolean eligible(Mob mob){return FactionHostility.force(mob)||(mob instanceof Pillager&&mob.getPersistentData().getBoolean("gnfrontier_bandit"));}
+    public static boolean eligible(Mob mob){return FactionHostility.force(mob)||FactionHostility.bandit(mob);}
     public static boolean managed(Entity entity){return entity instanceof Mob mob&&eligible(mob)&&mob.getPersistentData().getBoolean(ISSUED)&&RespawnRules.enabled(mob.level());}
     public static IItemHandler inventory(Mob mob){return mob.getCapability(ForgeCapabilities.ITEM_HANDLER).orElseThrow(()->new IllegalStateException("Missing NPC inventory: "+mob.getType()));}
     public static void markFresh(Mob mob){mob.getPersistentData().putBoolean(FRESH,true);}
+    // GN-095: Skip setup work for previously equipped entities.
     @SubscribeEvent public static void tick(LivingEvent.LivingTickEvent e){
         if(!(e.getEntity() instanceof Mob mob)||mob.level().isClientSide)return;
         var state=mob.getPersistentData();
@@ -102,6 +104,7 @@ public final class NpcEquipment {
         finite(mob);NpcGunQuality.prepare(mob);
         mob.getPersistentData().putBoolean(ISSUED,true);mob.getPersistentData().remove(FRESH);
     }
+    // GN-098: Strip NPC-only unlimited ammunition before transferring loot.
     private static void finite(Mob mob){
         if(mob.getPersistentData().getBoolean(FINITE)||NpcLoadoutData.catalog==null)return;
         finiteAmmo(inventory(mob),!FactionRelations.owned(mob));mob.getPersistentData().putBoolean(FINITE,true);

@@ -9,6 +9,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /** The map provider stays available to the PDA's embedded map. */
+// GN-107: Route the map key through the PDA.
 @Mod.EventBusSubscriber(modid=Frontier.ID,value=Dist.CLIENT)
 public final class PdaMapGuard {
     public static boolean isMap(Screen screen){

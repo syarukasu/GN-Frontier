@@ -12,7 +12,7 @@ public final class CompatibilityVerification {
     private static int checks;
     private static void check(boolean pass,String reason){checks++;if(!pass)throw new AssertionError(reason);}
     public static void main(String[] args)throws Exception {
-        Path revision=Path.of(args[0]),overlay=Path.of(args[1]);UUID owner=UUID.fromString("4aea9df8-8de2-a308-8d7c-3397050cc06e");
+        Path archive=Path.of(args[0]),overlay=Path.of(args[1]);UUID owner=UUID.fromString("4aea9df8-8de2-a308-8d7c-3397050cc06e");
         CompoundTag valid=new CompoundTag();valid.putUUID("Owner",owner);valid.putFloat("Offset",6f);valid.putFloat("Speed",-32f);valid.putBoolean("Running",true);valid.putString("unrelated","keep");
         check(LegacyPulleyNbt.repair(valid)==valid,"Canonical owner and motion are not copied or changed");
         ListTag words=new ListTag();for(int n:valid.getIntArray("Owner"))words.add(IntTag.valueOf(n));
@@ -31,22 +31,28 @@ public final class CompatibilityVerification {
             repaired.put("Owner",broken);check(repaired.equals(before)&&input.equals(before),"Malformed owner repair changes no machine data");
         }
         int originals=0,repairedPalettes=0;
-        for(Path source:Files.list(revision.resolve("original-parts")).sorted().toList()) {
-            var original=JsonParser.parseString(Files.readString(source)).getAsJsonObject();
-            var fixed=JsonParser.parseString(Files.readString(overlay.resolve("data/lostcities/lostcities/parts").resolve(source.getFileName()))).getAsJsonObject();
-            check(original.get("slices").equals(fixed.get("slices")),"Structure geometry is unchanged");
-            var a=original.getAsJsonObject("palette").getAsJsonArray("palette");var b=fixed.getAsJsonObject("palette").getAsJsonArray("palette");check(a.size()==b.size(),"All palette symbols retained");
-            for(int i=0;i<a.size();i++) {
-                var old=a.get(i).getAsJsonObject();var next=b.get(i).getAsJsonObject();
-                if(!old.has("tag")||!old.getAsJsonObject("tag").get("id").getAsString().equals("create:rope_pulley")){check(old.equals(next),"Unrelated palette entry retained");continue;}
-                originals++;CompoundTag legacy=CompoundTag.CODEC.parse(JsonOps.INSTANCE,old.get("tag")).getOrThrow(false,s->{throw new AssertionError(s);});
-                check(legacy.contains("Owner",Tag.TAG_LIST)&&!legacy.hasUUID("Owner"),"Actual shipped JSON reproduces the invalid UUID list");
-                var before=legacy.copy();var normalized=LegacyPulleyNbt.repair(legacy);
-                check(!normalized.contains("Owner")&&normalized.getFloat("Offset")==6f&&!normalized.getBoolean("Running"),"Existing legacy machine gets offset and booleans restored");
-                check(before.equals(legacy),"Original generated tag is immutable during read repair");
-                var parsed=PaletteEntry.CODEC.parse(JsonOps.INSTANCE,next).getOrThrow(false,s->{throw new AssertionError(s);});
-                if(next.get("block").getAsString().equals("minecraft:air"))check(parsed.getTag()==null,"Air entry cannot carry a pulley block entity");
-                else {var tag=parsed.getTag();check(!tag.contains("Owner")&&tag.getFloat("Offset")==6f&&tag.contains("Offset",Tag.TAG_ANY_NUMERIC)&&!tag.getBoolean("Running"),"Native Lost Cities palette codec accepts corrected machine data");repairedPalettes++;}
+        // GN-068: Compare actual overrides with the pinned ChaosZPack archive.
+        String folder="data/lostcities/lostcities/parts";
+        try(var jar=new java.util.zip.ZipFile(archive.toFile()); var sources=Files.list(overlay.resolve(folder))) {
+            for(Path source:sources.sorted().toList()) {
+                var entry=jar.getEntry(folder+"/"+source.getFileName());
+                if(entry==null) continue;
+                var original=JsonParser.parseString(new String(jar.getInputStream(entry).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+                var fixed=JsonParser.parseString(Files.readString(source)).getAsJsonObject();
+                check(original.get("slices").equals(fixed.get("slices")),"Structure geometry is unchanged");
+                var a=original.getAsJsonObject("palette").getAsJsonArray("palette");var b=fixed.getAsJsonObject("palette").getAsJsonArray("palette");check(a.size()==b.size(),"All palette symbols retained");
+                for(int i=0;i<a.size();i++) {
+                    var old=a.get(i).getAsJsonObject();var next=b.get(i).getAsJsonObject();
+                    if(!old.has("tag")||!old.getAsJsonObject("tag").get("id").getAsString().equals("create:rope_pulley")){check(old.equals(next),"Unrelated palette entry retained");continue;}
+                    originals++;CompoundTag legacy=CompoundTag.CODEC.parse(JsonOps.INSTANCE,old.get("tag")).getOrThrow(false,s->{throw new AssertionError(s);});
+                    check(legacy.contains("Owner",Tag.TAG_LIST)&&!legacy.hasUUID("Owner"),"Actual shipped JSON reproduces the invalid UUID list");
+                    var before=legacy.copy();var normalized=LegacyPulleyNbt.repair(legacy);
+                    check(!normalized.contains("Owner")&&normalized.getFloat("Offset")==6f&&!normalized.getBoolean("Running"),"Existing legacy machine gets offset and booleans restored");
+                    check(before.equals(legacy),"Original generated tag is immutable during read repair");
+                    var parsed=PaletteEntry.CODEC.parse(JsonOps.INSTANCE,next).getOrThrow(false,s->{throw new AssertionError(s);});
+                    if(next.get("block").getAsString().equals("minecraft:air"))check(parsed.getTag()==null,"Air entry cannot carry a pulley block entity");
+                    else {var tag=parsed.getTag();check(!tag.contains("Owner")&&tag.getFloat("Offset")==6f&&tag.contains("Offset",Tag.TAG_ANY_NUMERIC)&&!tag.getBoolean("Running"),"Native Lost Cities palette codec accepts corrected machine data");repairedPalettes++;}
+                }
             }
         }
         check(originals==2&&repairedPalettes==1,"Both malformed source assets corrected");

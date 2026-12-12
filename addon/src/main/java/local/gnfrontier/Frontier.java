@@ -76,6 +76,8 @@ public final class Frontier {
     public static final TagKey<Block> SALVAGE_VEHICLES = blockTag("salvage_vehicles");
     public static final TagKey<Block> SALVAGE_APPLIANCES = blockTag("salvage_appliances");
     public static final TagKey<Block> SALVAGE_METAL = blockTag("salvage_metal");
+    // GN-120, GN-121: These fixtures have their own loot tables, separate from scrap salvage.
+    public static final TagKey<Block> FIXTURE_DROPS = blockTag("fixture_drops");
     public static final TagKey<Block> BREAKABLE = blockTag("zombie_breakable");
     public static final TagKey<Block> LOOT_FURNITURE = blockTag("loot_furniture");
     public static final TagKey<Block> UNHYGIENIC_BEDS = blockTag("unhygienic_beds");

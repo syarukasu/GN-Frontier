@@ -3,6 +3,7 @@ package local.gnfrontier;
 import net.minecraft.nbt.CompoundTag;
 
 /** Personal search knowledge; the items themselves always belong to the shared corpse. */
+// GN-087: Reflect equipment recovery and timed searches.
 public final class CorpseSearch {
     private long revealed=63L;
     private int pending=-1, elapsed;

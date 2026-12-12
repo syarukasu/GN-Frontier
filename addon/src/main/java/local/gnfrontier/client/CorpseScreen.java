@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
 /** Field inventory with explicit search compartments; no chest texture or hidden item tooltips. */
+// GN-087: Reflect equipment recovery and timed searches.
 public final class CorpseScreen extends AbstractContainerScreen<CorpseMenu> {
     private final Button[] searches=new Button[2];
     public CorpseScreen(CorpseMenu menu,Inventory inventory,Component title){super(menu,inventory,title);imageWidth=350;imageHeight=236;}

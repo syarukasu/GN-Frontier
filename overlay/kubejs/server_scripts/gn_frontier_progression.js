@@ -1,4 +1,4 @@
-// GN r5: original reproduction balance and rank permits. Native result data retained.
+// GN-010: Replace unmodified progression shortcuts and keep the upstream result data.
 ServerEvents.recipes(event => {
   event.remove({"id": "tacz:gun/aa12"});
   event.remove({"id": "tacz:gun/ai_awp"});

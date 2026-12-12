@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+// GN-089, GN-108: Keep vanilla hearts visible while the Anomaly panel is hidden.
 @Pseudo
 @Mixin(targets = "com.anomalyzone.HealthOverlay", remap = false)
 public abstract class AnomalyVanillaHealthMixin {

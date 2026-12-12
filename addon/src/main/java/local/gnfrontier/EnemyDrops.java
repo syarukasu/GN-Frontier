@@ -8,6 +8,7 @@ import net.minecraft.world.level.storage.loot.parameters.*;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.eventbus.api.*;
 import net.minecraftforge.registries.ForgeRegistries;
+// GN-016: Only supplement drops for enemies without a managed inventory.
 public final class EnemyDrops {
     @SubscribeEvent(priority=EventPriority.LOWEST) public void drops(LivingDropsEvent e) {
         if(e.isCanceled() || !(e.getEntity().level() instanceof ServerLevel l) || !WorldState.get(l).enabled)return;

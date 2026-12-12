@@ -13,6 +13,7 @@ import net.minecraft.world.level.storage.loot.predicates.LootItemCondition;
 import net.minecraftforge.common.loot.*;
 import net.minecraftforge.registries.*;
 
+// GN-024: Handle the drops of scavenged beds separately from player beds.
 public final class BedLoot extends LootModifier {
     public static final DeferredRegister<Codec<? extends IGlobalLootModifier>> SERIALIZERS = DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, Frontier.ID);
     public static final RegistryObject<Codec<BedLoot>> CODEC = SERIALIZERS.register("bed_salvage", () -> RecordCodecBuilder.create(instance -> codecStart(instance).apply(instance, BedLoot::new)));
@@ -21,7 +22,7 @@ public final class BedLoot extends LootModifier {
     public BedLoot(LootItemCondition[] conditions) { super(conditions); }
     @Override protected ObjectArrayList<ItemStack> doApply(ObjectArrayList<ItemStack> generated, LootContext context) {
         if (!WorldState.get(context.getLevel()).enabled) return generated;
-        // Looted iron is early scrap-tier material. Crafting results and player inventory drops are not loot-table rolls.
+        // GN-006, GN-012: Looted iron is early scrap-tier material. Crafting results and player inventory drops are not loot-table rolls.
         for (int i = 0; i < generated.size(); i++) {
             ItemStack original = generated.get(i);
             if (original.is(net.minecraft.world.item.Items.IRON_INGOT)) {

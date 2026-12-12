@@ -8,6 +8,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** The pack supplies the recommended content; keep startup on its own title screen. */
+// GN-102: Suppress the recommendation for already supplied add-ons.
 @Pseudo
 @Mixin(targets="com.anomalyzone.RecommendedModsNotice",remap=false)
 public abstract class AnomalyRecommendedNoticeMixin {

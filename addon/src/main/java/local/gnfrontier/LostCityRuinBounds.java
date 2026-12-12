@@ -5,6 +5,7 @@ import mcjty.lostcities.worldgen.lost.BuildingInfo;
 import mcjty.lostcities.worldgen.lost.cityassets.BuildingPart;
 
 /** Ruins must cover an entire prefab, including parts taller than a normal floor. */
+// GN-104: Limit ruin cuts using actual part heights.
 public final class LostCityRuinBounds {
     private LostCityRuinBounds() {}
 

@@ -21,21 +21,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Check shared version
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check shared version, GN inventory and tracked files
         run: python tools/verify_repository.py
+      - name: Check progression and active city styles
+        run: node tools/test_progression.js
       - name: Fetch checksum-locked upstream build dependencies
         run: python tools/project.py deps
-      - name: Compile and reobfuscate the one core mod
+      - name: Build the core and run gameplay and compatibility checks
         working-directory: addon
-        run: bash gradlew --no-daemon --max-workers=2 jar
+        run: bash gradlew --no-daemon --max-workers=2 jar check
       - name: Check built version and embedded originals
         run: python tools/project.py check --jar "addon/build/libs/gn-frontier-$(cat VERSION).jar"
-      - name: Verify dedicated-server compatibility against the pinned original
-        working-directory: addon
-        run: bash gradlew --no-daemon --max-workers=2 verifyServerCompatibility
-      - name: Verify weapon repair amounts and boundaries
-        working-directory: addon
-        run: bash gradlew --no-daemon --max-workers=2 verifyWeaponRepair verifyCore compileCombatReviewJava
       - name: Build JAR-free client and server distributions
         run: python tools/build_release.py --output dist/release
       - name: Verify package coverage and archive contents

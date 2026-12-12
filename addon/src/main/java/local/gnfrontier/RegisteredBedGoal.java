@@ -29,7 +29,8 @@ public final class RegisteredBedGoal extends Goal {
     private int cursor,elapsed,breaking,stalled;
     private long retryAt;
     public RegisteredBedGoal(Mob mob){this.mob=mob;setFlags(EnumSet.of(Flag.MOVE,Flag.LOOK));}
-    public static boolean human(Mob mob){return FactionHostility.force(mob)||(mob instanceof Pillager&&mob.getPersistentData().getBoolean("gnfrontier_bandit"));}
+    // GN-023, GN-125: Both bandit types follow the existing human bed rules.
+    public static boolean human(Mob mob){return FactionHostility.force(mob)||FactionHostility.bandit(mob);}
     public static void install(Mob mob){
         if(!(mob instanceof Zombie)&&!human(mob))return;
         if(mob.goalSelector.getAvailableGoals().stream().noneMatch(g->g.getGoal() instanceof RegisteredBedGoal))mob.goalSelector.addGoal(0,new RegisteredBedGoal(mob));

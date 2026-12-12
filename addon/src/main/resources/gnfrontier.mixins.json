@@ -9,6 +9,7 @@
     "LostCityTypeLookupMixin",
     "LostCityRuinHeightMixin",
     "PartThreeCityLootMixin",
+    "MallSpawnerMixin",
     "SkarrierTeamSetupMixin",
     "TinyInvHotbarMixin",
     "TinyInvSlotRulesMixin",

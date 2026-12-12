@@ -1,6 +1,7 @@
 package local.gnfrontier.core;
 
 /** One interpretation of GN reputation/alert, shared by diplomacy, beds and bounties. */
+// GN-107: Translate saved reputation into faction reactions.
 public final class FactionStanding {
     public enum Relation { ENEMY, NEUTRAL, ALLY }
     private FactionStanding() {}

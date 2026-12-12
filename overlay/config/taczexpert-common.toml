@@ -70,6 +70,7 @@ vanillaProtectionVsBullets = 0.0
 [weaponLights]
 enabled = true
 
+# GN-028, GN-106: Native leaning with the current upstream defaults.
 [leaning]
 enabled = true
 distance = 0.6

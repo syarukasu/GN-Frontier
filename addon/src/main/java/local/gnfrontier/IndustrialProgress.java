@@ -8,6 +8,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 /** Receiving steel records progress too: fan/basin outputs are not crafting-grid events. */
+// GN-010, GN-011: Record actual steel acquisition before unlocking the PDA mask offer.
 public final class IndustrialProgress {
     private static final String MILESTONE="gnfrontier:steel_acquired";
     private static final TagKey<Item> STEEL=TagKey.create(Registries.ITEM,new ResourceLocation("forge","ingots/steel"));

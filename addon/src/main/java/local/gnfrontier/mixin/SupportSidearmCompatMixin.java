@@ -7,6 +7,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
+// GN-074: Maintain compatibility with the installed TaCZ data.
 @Pseudo
 @Mixin(targets={"com.neoalive.tacz_sewv.entity.ai.support.UnitHolster",
     "com.neoalive.tacz_sewv.entity.unit.PmcCommanderEntity"},remap=false)

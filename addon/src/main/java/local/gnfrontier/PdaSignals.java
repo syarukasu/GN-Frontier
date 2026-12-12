@@ -11,6 +11,7 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.network.PacketDistributor;
 
 /** A tiny change-only state update also reaches clients viewing a standalone map. */
+// GN-038, GN-097: Only send changes in the player’s signal state.
 @Mod.EventBusSubscriber(modid=Frontier.ID)
 public final class PdaSignals {
     private static final Map<UUID,FrontierNetwork.SignalState> sent=new HashMap<>();

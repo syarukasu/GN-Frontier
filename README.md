@@ -48,7 +48,7 @@ CurseForge標準のインポートは外部URLのメタデータを処理しな�
 
 Releaseの`gn-frontier-<version>.jar`はメタデータが参照する専用コアの取得先です。パックを導入すれば取得されるため、通常は手作業で追加する必要はありません。GitHubが自動生成する「Source code」のZIPは導入用ではありません。
 
-動画の生成MODやseedには未特定の部分があり、現在の構成には代替実装も含まれます。実装済み・検証済みの範囲と残件は[確認状況](docs/STATUS.md)を参照してください。
+Part 5までの改変を[GN番号別の一覧](docs/INVENTORY.md)に整理しています。各項目からソースや設定、動画の根拠、残る確認へ進めます。動画の生成MODやシードには未特定の部分があり、代替実装も含まれます。[検証範囲と動画の時刻](docs/STATUS.md)
 
 ## 困ったとき・動画との違いを見つけたとき
 
@@ -70,7 +70,8 @@ Releaseの`gn-frontier-<version>.jar`はメタデータが参照する専用コ�
 | [開発・ビルド手順](docs/DEVELOPMENT.md) | 依存物の取得、ビルド、検証、配布物の作成 |
 | [更新履歴](CHANGELOG.md) | バージョンごとの変更点 |
 | [確認状況](docs/STATUS.md) | 実施した検証と残っている課題 |
-| [Part 1〜4の実装と未確定要素](docs/STATUS.md#ep01-04-status) | 動画の時刻、根拠、候補MOD、関連する改変ID |
+| [改変一覧](docs/INVENTORY.md) | GN番号ごとの実装内容・該当コード・設定と残る確認 |
+| [Part 5](docs/STATUS.md#ep05-status) ・ [Part 1〜4](docs/STATUS.md#ep01-04-status) | 動画の時刻、根拠、候補MOD、関連する改変ID |
 | [改変ID台帳](pack/modification-id-register.json) | 改変内容を追跡する固定ID |
 | [MOD・ガンパックの依存リスト](pack/runtime.lock.json) | 配布元、固定バージョン、ファイルID、ハッシュ |
 

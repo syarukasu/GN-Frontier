@@ -68,6 +68,6 @@ public final class MultiplayerVerification {
             var jar = SecureJar.from(path);
             check(Files.isRegularFile(jar.getPath("META-INF/mods.toml")), "Missing Forge metadata");
         }
-        System.out.println("GN_MULTIPLAYER_LOGIC_PASS checks=" + checks + " footprints=PetiteInventory-1.0.9 planner=GN config=installed-Lootr runtimeServer=false");
+        System.out.println("GN_MULTIPLAYER_LOGIC_PASS checks=" + checks + " footprints=PetiteInventory planner=GN config=installed-Lootr runtimeServer=false");
     }
 }

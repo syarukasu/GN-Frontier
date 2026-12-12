@@ -8,6 +8,7 @@ import net.minecraft.world.item.PickaxeItem;
 import net.minecraftforge.fml.ModList;
 
 /** Native Enhanced AI owns ordinary tool equipment, mining and fishing when present. */
+// GN-071, GN-072: Share tool and safe-zone conditions with Enhanced AI.
 public final class EnhancedAiCompat {
     public static ItemStack miningTool(Mob mob) {
         if(!RespawnRules.enabled(mob.level()))return mob.getOffhandItem();

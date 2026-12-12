@@ -14,6 +14,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.registries.ForgeRegistries;
 
 /** Adds real Doomsday vehicle models to new Lost Cities streets, never to an existing save chunk. */
+// GN-042: Place complete assemblies on new street chunks only.
 public final class VehicleStreets {
     private static final net.minecraft.tags.TagKey<Block> ROAD=net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.BLOCK,Frontier.id("vehicle_road_surfaces"));
     @SubscribeEvent public void generated(ChunkEvent.Load event) {

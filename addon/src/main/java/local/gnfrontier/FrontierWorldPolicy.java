@@ -12,6 +12,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /** Applies to newly generated worlds; existing saves without this marker keep their rules. */
+// GN-080: Apply the GN defaults to newly created worlds.
 @Mod.EventBusSubscriber(modid=Frontier.ID)
 public final class FrontierWorldPolicy extends SavedData {
     private static final String KEY="gnfrontier_world_policy";

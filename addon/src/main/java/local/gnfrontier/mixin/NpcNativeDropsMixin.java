@@ -6,6 +6,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+// GN-086: Use the managed inventory instead of a second roll.
 @Mixin(targets="net.nekoyuni.SimpleEnemyMod.event.common.UnitDropsHandler",remap=false)
 public abstract class NpcNativeDropsMixin {
     @Inject(method="onUnitDrops",at=@At("HEAD"),cancellable=true)

@@ -3,6 +3,7 @@
 [profiles]
 	#Block to put underneath a bed so that it qualifies as a teleporter bed
 	specialBedBlock = "minecraft:diamond_block"
+	# GN-017, GN-018, GN-090: Wide cities with natural terrain between them.
 	selectedProfile = "gn_azzz15flat_nature"
 	selectedCustomJson = ""
 	#The size of the todo queues for the lost city generator

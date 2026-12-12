@@ -10,6 +10,7 @@ import net.minecraftforge.registries.ForgeRegistries;
 import java.util.ArrayList;
 
 /** One-time world generation hook for furniture whose templates omit LootTable NBT. */
+// GN-012, GN-013: Preserve assigned tables when converting generated furniture to personal loot.
 public final class NaturalLoot {
     @SubscribeEvent public void generated(ChunkEvent.Load event) {
         if (!event.isNewChunk() || !(event.getLevel() instanceof ServerLevel level) || !(event.getChunk() instanceof LevelChunk chunk)) return;

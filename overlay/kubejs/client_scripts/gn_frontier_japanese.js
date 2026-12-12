@@ -1,3 +1,4 @@
+// GN-040: Japanese names and lore for the pack.
 // GN Frontier: translated presentation only. No recipes, loot or game rules are changed.
 ItemEvents.tooltip(event => {
   event.add(["gnfrontier:pda"], Text.translate("tooltip.gnfrontier.pda"));

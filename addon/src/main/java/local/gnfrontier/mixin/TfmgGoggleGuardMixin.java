@@ -11,6 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Run before TFMG 1.0.2f's unchecked BlockHitResult cast, matching Create's native non-block path. */
 // HEAD callbacks are prepended: applying after TFMG puts this guard before its handler.
+// GN-064: Guard the TFMG goggle tooltip.
 @Mixin(targets="com.simibubi.create.content.equipment.goggles.GoggleOverlayRenderer",priority=500,remap=false)
 public abstract class TfmgGoggleGuardMixin {
     @Shadow public static int hoverTicks;

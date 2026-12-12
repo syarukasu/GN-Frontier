@@ -23,6 +23,7 @@ def version():
     return value
 
 
+# GN-082: Keep the pack, Forge core and compatibility checker on one version.
 def change_version(value):
     if not re.fullmatch(r'(0|[1-9]\d*)\.(0|[1-9]\d*)\.[1-9]\d*', value):
         raise ValueError('Invalid version')
@@ -125,8 +126,8 @@ def release_notes():
 
 
 def lookup(query):
+    ledger = json.loads((ROOT / 'pack/modification-id-register.json').read_text('utf-8'))
     if re.fullmatch(r'GN-\d+', query, re.IGNORECASE):
-        ledger = json.loads((ROOT / 'pack/modification-id-register.json').read_text('utf-8'))
         found = [row for row in ledger['entries'] if row['id'].casefold() == query.casefold()]
     else:
         lock = json.loads((ROOT / 'pack/runtime.lock.json').read_text('utf-8'))
@@ -136,6 +137,9 @@ def lookup(query):
             labels = [row['name'], row['path']] + [mod['modId'] for mod in row.get('mods', [])]
             if any(needle in label.casefold() for label in labels):
                 found.append({key: row[key] for key in ('name', 'path', 'side', 'page', 'delivery') if key in row})
+        for row in ledger['entries']:
+            if any(needle in row.get(key, '').casefold() for key in ('initial_title', 'current_change', 'pending')):
+                found.append({key: row[key] for key in ('id', 'initial_title', 'coverage', 'current_change', 'pending') if key in row})
     print(json.dumps(found, ensure_ascii=False, indent=2))
 
 
@@ -146,7 +150,7 @@ if __name__ == '__main__':
     sub.add_parser('version').add_argument('value')
     sub.add_parser('check').add_argument('--jar', type=Path)
     sub.add_parser('release-notes')
-    sub.add_parser('lookup').add_argument('query', help='GN番号、MOD名、MOD ID、ファイル名')
+    sub.add_parser('lookup').add_argument('query', help='GN番号、改変内容、MOD名、MOD ID、ファイル名')
     args = parser.parse_args()
     if args.action == 'deps':
         dependencies()

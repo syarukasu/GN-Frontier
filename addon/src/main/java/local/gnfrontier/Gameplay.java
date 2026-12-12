@@ -81,7 +81,7 @@ public final class Gameplay {
         if (!(event.getEntity() instanceof ServerPlayer p) || !active(p.level())) return;
         WorldState data = WorldState.get(p.serverLevel()); Economy.State account = data.account(p.getUUID());
         RespawnRules.loggedIn(p, !data.starterGiven.contains(p.getUUID()));
-        // Retire only the obsolete terminal, keeping saved currency and quest progress intact.
+        // GN-075: Preserve progress when migrating away from the carried PDA.
         for (int slot=0;slot<p.getInventory().getContainerSize();slot++)
             if (p.getInventory().getItem(slot).is(Frontier.PDA.get())) p.getInventory().setItem(slot, ItemStack.EMPTY);
         if (!data.starterGiven.contains(p.getUUID())) {
@@ -119,6 +119,7 @@ public final class Gameplay {
             RespawnRules.registerBed(p, level, pos);
             return;
         }
+        // GN-007: The message describes a broken furnace. Repair is not implemented.
         if ((state.getBlock() instanceof FurnaceBlock || state.getBlock() instanceof BlastFurnaceBlock) && !p.isCreative()) {
             event.setCanceled(true); p.sendSystemMessage(Component.translatable("message.gnfrontier.furnace_needs_repair")); return;
         }

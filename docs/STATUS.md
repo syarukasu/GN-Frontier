@@ -1,8 +1,100 @@
 # 確認状況
 
+[GN番号別の全件棚卸し](INVENTORY.md) · [Part 5の検証](#ep05-verification) · [Part 1〜4](#ep01-04-status) · [元MOD・改変の未確定点](#video-uncertainties)
+
+0.5.1はMinecraft 1.20.1／Forge 47.4.20の手元用開発版です。第三者MOD 144本と専用MOD 1本に、TaCZ用パック6本、リソースパック3本、シェーダー1本を加えます。[取得元と固定ハッシュ](../pack/runtime.lock.json) · [手元のPrism版](DEVELOPMENT.md#inventory)
+
+新しく生成する住宅都市と郊外がモールの対象です。既に読み込んだ建物や保管中の品を遡って書き換える処理はありません。
+
+<a id="ep05-status"></a>
+
+## Part 5の実装状況と未確定点
+
+2026-12-11公開。既存のGN番号を引き継ぎ、原版と設定に差があった箇所を0.5.1へ反映しています。[Part 5](https://www.youtube.com/watch?v=OPb2IdihiLI) · [改変ID台帳](../pack/modification-id-register.json)
+
+<a id="ep05-industry"></a>
+
+### 工業とベッド
+
+| 映像・GN番号 | 確認した動作とGN側の変更 | 残る確認 |
+| --- | --- | --- |
+| [10:20–10:28](https://www.youtube.com/watch?v=OPb2IdihiLI&t=620s) **GN-119** プレス | クラフト画面の中央列に上からシャフト、鋼鉄歯車、粗悪な鉄ブロックが各1。Create本体のプレスを使い、製作レシピをKubeJSで差し替えました。2つ目の鉢はPart 4の既存レシピで作れます。[プレスのレシピ](../overlay/kubejs/server_scripts/gn_frontier_part5.js#L2) · [Part 4の工業](#ep04-industry) | 回収ルートの続きは下記。 |
+| [10:33–10:43](https://www.youtube.com/watch?v=OPb2IdihiLI&t=633s) **GN-006／010** 石灰砂 | 石灰岩を石臼で砕き、品質を上げた鉄と鋼鉄に使うと説明。TFMG原版の `tfmg:limesand` と原版の石灰岩粉砕レシピを照合。GNでは石臼の加工を追加し、既存の粗悪な鉄の精製材を石灰砂に変更。[石臼](../overlay/kubejs/server_scripts/gn_frontier_part5.js#L9) · [鉄の精製](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L38) | 製鋼時の材料構成・比率、築炉に必要な耐火レンガの入手先。 |
+| [10:45–11:04](https://www.youtube.com/watch?v=OPb2IdihiLI&t=645s) **GN-009／119** バッテリーとカゼイン接着剤 | 鉢付きのプレスで廃バッテリーから金属くずと酸性液体を回収。石灰砂、牛乳、酸をミキサーで混ぜ、接着剤を作ります。GNはバッテリー1個から酸1バケツ分を得て、酸と牛乳を各250 mBと石灰砂1個で接着剤1個に加工します。[加工レシピ](../overlay/kubejs/server_scripts/gn_frontier_part5.js#L17) · [材料の登録](../overlay/kubejs/startup_scripts/gn_frontier_part5.js) | 本家の酸・接着剤のアイテムID、量、加工時間は未特定。GNの液量と接着剤アイコンは暫定。 |
+| [11:06–11:14](https://www.youtube.com/watch?v=OPb2IdihiLI&t=666s) **GN-021** 丈夫な布と白色のベッド | 布切れとカゼイン接着剤を2×2で組み合わせて丈夫な布を製作。クラフト画面で丈夫な布3枚の下に木材3個を置きます。GNでは下段に原木タグを使用し、白色のベッド製作から既存の復帰地点登録へつなぎます。[レシピ](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L46) · [登録処理](../addon/src/main/java/local/gnfrontier/RespawnRules.java) | 本家の木材タグの受け入れ範囲。 |
+| [3:00–3:10](https://www.youtube.com/watch?v=OPb2IdihiLI&t=180s)・[12:54–13:04](https://www.youtube.com/watch?v=OPb2IdihiLI&t=774s) **GN-010／011** 弾薬と奥地への進行 | 旧式弾に亜鉛・銅・鉛を使い、奥地へは鋼鉄から作るガスマスクが必要と説明。GNには既存の取得・製作経路があります。 | 映像では弾薬のレシピと製鋼設備の全工程は未提示。次回予告はボルトマートの耐火レンガと病院攻略。 |
+
+<a id="ep05-market"></a>
+
+### 武器・潜水
+
+| 映像・GN番号 | 確認した動作と現在の状態 | 残る確認 |
+| --- | --- | --- |
+| [0:19–0:37](https://www.youtube.com/watch?v=OPb2IdihiLI&t=19s) **GN-124** フレンチネイル | PDAの50ドル販売、武器名と通常19・強攻撃28の説明を確認。既導入のTrench Tacticsに `gwg:french_nail` があり、原版の攻撃倍率1／1.5とクールダウン0.5秒／1秒が一致。原版の基礎補正+8に、専用MODで同アイテムだけ+10を追加。プレイヤー基礎1を含めた状態で19、強攻撃は28.5。PDAの既存商品ID・価格を利用。[攻撃補正](../addon/src/main/java/local/gnfrontier/MarketGoods.java#L40) · [PDA商品表](../addon/src/main/java/local/gnfrontier/core/Economy.java#L34) | 0:30には窓ガラスが割れる。武器で直接破壊したのか、別の蹴り操作かは未確定。 |
+| [0:43–0:57](https://www.youtube.com/watch?v=OPb2IdihiLI&t=43s)・[5:07–5:15](https://www.youtube.com/watch?v=OPb2IdihiLI&t=307s) **GN-036** 水圧・潜水ガス | 拠点の水流を降下中に圧力ダメージを受け、潜水に窒素・ヘリウムを使うと説明。既導入のCreate: Deep Divingに圧力障害、窒素・ヘリウム、ガスの混合機があり、既存の日本語化を使います。[日本語表示](../overlay/kubejs/assets/deepdiving/lang/ja_jp.json#L41) | 映像側の発症深度、降下速度の閾値、ガスの配合と本家設定。 |
+
+<a id="ep05-mall"></a>
+
+### モール・敵・拠点の襲撃
+
+| 映像・GN番号 | 新たに確認できたこと | GN Frontierとの差・未確定点 |
+| --- | --- | --- |
+| [1:19–1:29](https://www.youtube.com/watch?v=OPb2IdihiLI&t=79s)・[3:15](https://www.youtube.com/watch?v=OPb2IdihiLI&t=195s) **GN-123** 歩兵スポナー | [Part 4の9:43](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=583s)で累計停止、Part 5で残したスポナーが復活するとの説明。地上1・2階の指定した空スポナーだけ1体ずつ出現。成功時だけカウントし、休止期限をブロック単位で保存。[対象判定](../addon/src/main/java/local/gnfrontier/CityContents.java#L37) · [休止処理](../addon/src/main/java/local/gnfrontier/mixin/MallSpawnerMixin.java) | GN既定は6体、24,000 tick休止の後に通常の待ち時間が再開。元の提供元、上限、復活条件と各区画の兵種は未確定。[設定](../addon/src/main/java/local/gnfrontier/PrototypeConfig.java#L37) |
+| [3:27–3:37](https://www.youtube.com/watch?v=OPb2IdihiLI&t=207s)・[9:00–9:05](https://www.youtube.com/watch?v=OPb2IdihiLI&t=540s) **GN-119** 歯車 | 上階のキッチン引き出し2か所から大型の鋼鉄歯車を1個ずつ回収。1階の樽には通常の鋼鉄歯車が別々の枠に2個。原版の収納と隣接ブロックを照合し、[樽](../overlay/kubejs/data/gnfrontier/loot_tables/chests/gn119_mall_barrel.json)と[上階の引き出し](../overlay/kubejs/data/gnfrontier/loot_tables/chests/gn119_mall_upper.json)を分けた。 | 原版内の対象区画は推定。各収納の[抽選の重み](../overlay/kubejs/data/gnfrontier/lostcities/conditions/gn119_mall.json)はGN設定。Part 4の[厨房隣のチェスト](#ep04-mall-followup)も維持。 |
+| [5:23–5:29](https://www.youtube.com/watch?v=OPb2IdihiLI&t=323s) **GN-120** 消防設備 | 水没した小型モールで、木の柱に付いた赤い側面・灰色の枠の設備をツルハシで壊す。ChaosZPack原版の `floodedmalll3ya_2_1_0` に水没した `doomsday_decoration:firehydrant_2` があり、同じ位置の上層区画にも同型がある。GNでは設備のルートテーブルからSuffuseの消防斧を1本ドロップするよう変更。[設備のルートテーブル](../overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/firehydrant_2.json) | GNでは同じ設備ブロックの共通ドロップとして扱うため、同型がある学校にも適用されます。本家のモール外での入手条件と、消防斧そのもので切れるブロックは未確定。[斧の原版](#ep04-mall-followup) |
+| [8:06–8:18](https://www.youtube.com/watch?v=OPb2IdihiLI&t=486s) **GN-012／059／079** 九九式短小銃 | 大型モール内の収納から紫のエピック品を回収。既導入のGunpowder Revolutionに `hamster:type99` が収録されています。 | 対象収納と抽選率、紫の品質を決める仕組みは未確定。 |
+| [1:56–2:10](https://www.youtube.com/watch?v=OPb2IdihiLI&t=116s)・[7:08–7:25](https://www.youtube.com/watch?v=OPb2IdihiLI&t=428s) **GN-019／073／088** スリザーの巣 | 隣のビルの各階にクイーンがいて、モール地下にスリザーが大量にたまる。既導入のSkarrier Mobs原版に、仲間を呼ぶ `skarrier_mobs:slither_matriarch` がいます。[原版の説明](https://www.curseforge.com/minecraft/mc-mods/skarrier-mobs) | 巣の位置、建物内にクイーンが湧く条件、地下に大量にたまった原因を調査中。 |
+| [3:55–4:08](https://www.youtube.com/watch?v=OPb2IdihiLI&t=235s)・[6:34–7:04](https://www.youtube.com/watch?v=OPb2IdihiLI&t=394s) **GN-034／073／086／088／125** バンディットと屋上車両 | 特殊個体の種類と「約1%」が[TACZ Bandits 1.2.5 Forgeの配布原版](https://www.curseforge.com/minecraft/mc-mods/tacz-bandits/files/9005690)の初期化処理と一致。Part 4のモンスターとの敵対も原版の既定動作と一致するため有力候補として導入。既存のChaosZProject: Bandits!は略奪者による襲撃を担当。 | 映像側の正式な採用MODと版は未確定。GNは原版の抽選を残し、陣営・遺体・自然湧き上限を接続。病院屋上の車両IDと配置条件は調査中。 |
+| [11:46–12:44](https://www.youtube.com/watch?v=OPb2IdihiLI&t=706s) **GN-023／030／034** ランク7襲撃・口座差し押さえ | 高所・深部・上空のセーフゾーンなど、地上車両が到達できないと初回から航空戦力が来ると説明。ベッド破壊が敗北条件で、口座差し押さえ・賠償・信用低下が続く。 | GNではベッド狙いと増援を実装済み。航空機の候補はSuperb Warfare用のAshVehicle。Forge版原版JARにF-35A／B・Su-57・B-2の登録データが揃っています。映像は口頭説明のため、本家の採用版・導入と、襲撃発動や金融処理の条件は未確定です。[AshVehicleの原版](https://modrinth.com/mod/ashvehicle/version/6aRMLtaH) |
+
+#### モールの配置と割り当て
+
+- **GN-094**　実際に選択される[都市スタイル](../addon/src/main/resources/data/gnfrontier/lostcities/worldstyles/ruined_city.json)からモール2種が抜けていたため、[住宅都市](../addon/src/main/resources/data/gnfrontier/lostcities/citystyles/residential_city.json)と[郊外](../addon/src/main/resources/data/gnfrontier/lostcities/citystyles/residential_edge.json)に復帰。旧住宅境界の重みを引き継ぎ、大型モールは0.0125、水没モールは0.125。生成率の百分率ではありません。
+- **GN-119**　1階の緑の帯と鉄格子に合う `bigmall_4_2_2` で上向きの樽4基を対象にします。2階は `bigmall_4_3_3` の電子レンジの下と横、リサイクル箱に近い灰色のキッチン引き出し3基です。別の並びの引き出し6基は変更しません。元の収納に既存の中身や戦利品指定がある場合も上書きしません。[振り分け](../addon/src/main/java/local/gnfrontier/CityContents.java#L20)
+- プレイヤーが映像で得た個数を手掛かりに、樽は1/4で2個、引き出しは2/3で1個を追加します。各収納で独立に抽選し、モール全体で必ず2個には固定しません。Lost Citiesの12%の空抽選が先にあります。対象外は既存の住宅・家具の処理を維持します。
+- **GN-123／125**　ChaosZPack 1.4.1 TacZのモール内の未設定スポナー60基のうち、地上は37＋4基。地下19基、既に出現対象のあるもの、別の建物には適用しません。`serverconfig/gnfrontier-server.toml` の `[rules]` にある `mallInfantryLimit` と `mallInfantryCooldownTicks` で変更できます。`In Control!` の自然湧き上限とは別に扱います。
+- **GN-120／121**　Doomsday Decorationの通常設定でブロック破壊時の戦利品が消えていました。専用MODで[2ブロックだけ](../overlay/kubejs/data/gnfrontier/tags/blocks/fixture_drops.json)を[抑止対象から除外](../addon/src/main/java/local/gnfrontier/mixin/DoomsdayDropsMixin.java)し、KubeJSの消防設備と[レジ](../overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/cashregister.json)の表を有効にしています。
+
+#### Part 5の原版候補とGN独自部分
+
+| 区分 | 採用と根拠 | 残る差 |
+| --- | --- | --- |
+| 原版を継続 | Create、TFMG、Create: Biotech、Create: Deep Diving、Survival Instinct、Jack’s Economy、Trench Tactics、Suffuse、ChaosZPackとDoomsday Decoration | レシピ・抽選・決済・一部の表示や補正はGN側。PDAの元の拡張は[未特定](#pda-linkage-evidence)。 |
+| **GN-125** 有力な原版 | TACZ BanditsのForge版を追加。配布元のファイル番号9005690。2つの配布URLから取得したJARのSHA-256は一致。 | 本家のMOD一覧そのものは未入手。スポナーの累計と回復はGNで補完。 |
+| 導入保留 | AshVehicleは機種の候補。FPVの追加MODは[GN-122](#ep04-drone)を継続。 | 見た目・固有IDが未確認。ランク7の賠償や差し押さえも数式が不明で、残高や信用を推測で変更していません。 |
+
+<a id="ep05-verification"></a>
+
+### 0.5.1の検証
+
+2026-12-13、Forge 47.4.20の実クライアントで検証用ワールドを開き、終了時はタイトルに戻して正常終了。テスト用ヘルパーは配布対象外です。
+
+| GN番号 | 実施した検査と結果 | 検証の範囲 |
+| --- | --- | --- |
+| GN-001〜006／008〜011／021／030／063／116／118／119 | KubeJSは起動3本、サーバー8本がエラーなし。レシピ205追加、263削除、変更3、登録失敗0。主要21件の登録を照合。作業台、ランタン、ベルト、工業機械、布、白色・赤色のベッドなど12件で実際のクラフト結果を確認。羊毛ベッド、木のツルハシ、板材だけの作業台は成立しない。 | 全レシピの遊び始めからの通し試験は未実施。[自動検査](../tools/test_progression.js)はレシピ登録と内容を検査。 |
+| GN-006／009／021／119 | 石灰岩を入力にできる石臼加工は石灰砂の1件。Create実装の鉢でバッテリーから金属くず1個と酸1,000 mBを回収。牛乳なしでは混合不成立。石灰砂3個と牛乳・酸各1,000 mBから接着剤3個を作り、液体各250 mBが残った。 | 鉢の入力・出力、レシピ照合と適用を実行。動力伝達からの連続操業は未試験。 |
+| GN-094／115／119 | 原版の複合建物抽選を固定乱数で各1万回実行。住宅都市で大型40回・水没390回、郊外で大型39回・水没387回。工業・軍事はともに0回。ゲーム内の原版パーツと条件名を照合。既存チェスト・樽・上階の各専用表を100回ずつ引き、通常100個・通常200個・大型100個。 | [条件の検査](../addon/src/verification/java/local/gnfrontier/CityContentsVerification.java)は16,800分点。建物選択後には地形や空間の制約があり、この値は最終的な出現率ではありません。 |
+| GN-120／121 | 修正前はいずれも空。修正後、水没状態での破壊ドロップをプレイヤーとツルハシの条件で照合。壁型設備から消防斧1本、レジから紙幣、別型の消火栓は空。 | 破壊時の戦利品処理を検証。ATMの払い出しと斧による追加破壊は未実装。 |
+| GN-073／086／123／125 | 原版パーツから地上37＋4基、地下0基に割り当て。実際のスポナー処理でバンディットが6体出現後、残り24,000 tickを保存。読み戻して休止中の出現0体、期限到達時に1体再開。陣営判定と27枠のインベントリを確認。 | 検証用に出現間隔・明るさを調整し、期限を進めて再開を確認。自然生成された建物内で丸一日経過させた試験は未実施。 |
+| GN-040／075／124 | フレンチネイルの日本語名と主手での属性補正+8と+10を確認。副手と別の品に追加補正なし。PDAの価格は50ドル。 | 強攻撃の値は原版倍率による計算。敵への実測値ではありません。 |
+| GN-030／031／062／082 | 固定した依存物で `jar check --rerun-tasks` が成功。旧依頼の読み込み、納品・復帰・マルチ用所持品の処理、サーバー互換性を検査。手元の全MODを使った追加検査で、Mixin 72か所とTaCZ連携52か所の参照先を確認。 | ロジックと参照先の検査。複数人での接続試験は未実施。 |
+| GN-083 | 配布形式3種と取得処理の9テストが成功。手元用Prism ZIPの原版154ファイル、専用MOD 1本、設定・データ2,360件を照合。専用MODとKubeJSは実機確認時と同一。 | ZIPの整合性・構成・日本語設定までを確認。既存のPrismインスタンスとセーブは変更していません。 |
+
+<a id="inventory-check"></a>
+
+### 既存改変の棚卸し
+
+[GN-001からの全件一覧](INVENTORY.md)を正本の[台帳](../pack/modification-id-register.json)とソースから生成します。調査番号だけの行に仮の実装先は付けていません。設定と原版の参照は配布対象ファイルを基準にしています。今回の「照合」はソース・登録値と参照先の点検で、過去の実機試験は該当バージョンの記録に限ります。
+
+- 現行の新規ワールドは [gn_azzz15flat_nature](../overlay/defaultconfigs/lostcities-server.toml) を選択します。旧試験で参照する `wide`・`finished` と区別して検査します。
+- 死亡時の消去、ベッドの登録と保護、敵の行動、PDA決済、衛星とNoahなどを既存IDのまま再分類。GN-044の修理動作、GN-122のFPV機など未確定の項目は実装済みに含めません。
+- 手持ちPDAは旧セーブ用に登録だけを継続。Deep Diving導入中の旧低酸素処理、TaCZ Expertの重複する自然湧きと契約は無効です。
+
 <a id="ep01-04-comparison"></a>
 
 ## Part 1〜4の改変と導入MODの照合
+
+以下は0.4.2時点の記録です。0.5.1で更新したモール、消防設備、バンディット、歩兵スポナーは[Part 5の差分](#ep05-mall)と[GN番号別一覧](INVENTORY.md)を参照してください。
 
 2026-12-06時点。再現パックの比較対象はGN Frontier 0.4.2の作業ツリーです。配布ロックはMOD JAR 143本、TaCZパック6個、リソースパック3個、シェーダー1個を指定し、専用MODはビルドで別に1本追加します。本家の完全な導入一覧と細かな配布版は未公表です。以下の「一致」は映像と原版で照合できた範囲を示します。[Part 1](https://www.youtube.com/watch?v=dqV4ANw9UhM) · [Part 2](https://www.youtube.com/watch?v=Cn_WhgMn5Bo) · [Part 3](https://www.youtube.com/watch?v=KN1-OTiO5MU) · [Part 4](https://www.youtube.com/watch?v=5zhhlr7_Bro) · [固定配布一覧](../pack/runtime.lock.json)
 
@@ -29,11 +121,11 @@
 | [Part 3 11:57](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=717s)・[Part 4 7:38](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=458s)　**GN-041／058／116** 腰のランタン | Immersive Lanternsの原版に鉄と松明のレシピを追加。Curiosのベルト装着は実機確認済み。[レシピ](../overlay/kubejs/server_scripts/gn_frontier_part3.js#L11) · [実機監査](#gn031-runtime-audit) | 矢が左側の光を遮る演出の出所と発生条件。 |
 | [Part 4 1:40](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=100s)　**GN-118** パワーベルト | Create: Biotech 1.3.0を導入。KubeJSでベルトからの2×2変換を追加し、日本語化。[変換レシピ](../overlay/kubejs/server_scripts/gn_frontier_part4.js#L2) | 本家の採用版、速度や負荷が原版設定か独自調整か。 |
 | [Part 4 0:14](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=14s)・[1:57](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=117s)・[8:37](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=517s)　**GN-119** 鋼鉄歯車・工業設備 | 大型モールの厨房隣のチェストにルートテーブルを追加。KubeJSで粗悪な鉄ブロック、泡立て器、ミキサー、鉢、石臼を実装。[歯車のルートテーブル](#ep04-mall-followup) · [レシピ](../overlay/kubejs/server_scripts/gn_frontier_part4.js#L8) | 本家のチェスト位置と歯車の確率、小型モールの鋼鉄部品ID、道路材と酸のID、牛乳との混合結果と製鋼の残り工程。 |
-| [Part 4 3:06](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=186s)・[6:05](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=365s)　**GN-120** 消防斧 | Suffuse GunSmokeとLesRaisins Tacticalの原版で斧と強攻撃を採用し、日本語化。[消防斧の照合](#ep04-mall-followup) | 消防設備の配置・回収・ブロック破壊の設定や提供元。これら3点の再現は未実装。 |
+| [Part 4 3:06](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=186s)・[6:05](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=365s)　**GN-120** 消防斧 | Suffuse GunSmokeとLesRaisins Tacticalの原版で斧と強攻撃を採用し、日本語化。[消防斧の照合](#ep04-mall-followup) | 0.5.1で[壁型設備からの回収](#ep05-mall)を追加。斧自体で切れるブロックは未確定。 |
 | [Part 4 3:39](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=219s)・[4:15](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=255s)　**GN-121** レジ・ATM | Doomsday Decorationのレジを壊すとJack’s Economyの1・5・10ドル札が落ちる。枚数は暫定。ATMの映像に合わせた変更は未実装。[レジのルートテーブル](../overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/cashregister.json) | レジ1台の枚数と確率。ATMの提供元、額面、枚数、払い出しの条件。 |
 | [Part 4 5:08](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=308s)・[7:53](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=473s)　**GN-019／073／088／096** 変異体・敵対 | Skarrier Mobsを導入。GNの陣営別ターゲット判定、自然出現の上限、夜に出たゾンビの強化あり。[敵の挙動](#ep04-mall) | 大型変異体・バンディットの正確な種類、沼地の出現条件、共通の敵を倒した後の優先順位。 |
 | [Part 4 10:18](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=618s)　**GN-122** 敵FPV機 | Superb Warfare標準ドローンは導入済み。敵機の出現・鹵獲、ゴーグル必須、Rank連動の再現は未実装。[機体と操作の照合](#ep04-drone) | 白灰色の機体の正確なID。操作要件はDrone Warfareが候補。敵機の所有権の移行、持ち帰った後の扱い。 |
-| [Part 4 9:43](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=583s)　**GN-123** 歩兵スポナー | GN既存の自然出現上限とスポナーへの兵種設定あり。スポナーごとの累計上限と停止は未実装。[スポナーの調査](#ep04-mall) | ChaosZProject: Bandits!、TACZ Bandits、本家の生成設定のどれが停止を処理するか。停止までの人数と再開条件。 |
+| [Part 4 9:43](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=583s)　**GN-123** 歩兵スポナー | GN既存の自然出現上限とスポナーへの兵種設定あり。0.5.1で[個別の休止と再開](#ep05-mall)を追加。[スポナーの調査](#ep04-mall) | ChaosZProject: Bandits!、TACZ Bandits、本家の生成設定のどれが停止を処理するか。停止までの人数と再開条件。 |
 | [Part 4 4:00](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=240s)　**GN-032／034** 車両の鹵獲 | Superb WarfareとCombined Arms、GNの車両取引は導入済み。映像で言及した鹵獲の再現は未実装。[鹵獲の調査](#ep04-drone) | 乗員が降りる条件、取得・所有権の移行、燃料と修理、再読み込み後の状態。 |
 
 #### 映像から正体や原因を絞りきれていないもの
@@ -55,7 +147,7 @@
 
 | GN番号 | 動画で確認できたこと | 元MODの判定とGN Frontierとの差 |
 | --- | --- | --- |
-| **GN-119** 関連 GN-006／009／010／012／015／094 | 小型モールから取り付け済みのシャフト・歯車・ベルトを回収。大型モールではチェストの鋼鉄歯車を狙い、後半にキッチン側から1個を得る。鋼鉄製造前に完成部品を入手する進行。 [0:14–0:50](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=14s) · [1:19–1:33](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=79s) · [8:37](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=517s) | 原版の水没モール `floodedmalll3ya` に `create:shaft` と `create:belt` がある。大型モールの厨房は `bigmall_4_3_3` と照合。近接する1基を戦利品の追加先に選んだ。映像で回収した収納の位置と本家の抽選率、小型モールの鋼鉄部品IDは未特定。現行のシャフトは粗悪な鉄2個から作れる。[モールの照合と実装](#ep04-mall-followup) · [シャフトレシピ](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L81) |
+| **GN-119** 関連 GN-006／009／010／012／015／094 | 小型モールから取り付け済みのシャフト・歯車・ベルトを回収。大型モールではチェストの鋼鉄歯車を狙い、後半にキッチン側から1個を得る。鋼鉄製造前に完成部品を入手する進行。 [0:14–0:50](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=14s) · [1:19–1:33](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=79s) · [8:37](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=517s) | 原版の水没モール `floodedmalll3ya` に `create:shaft` と `create:belt` がある。大型モールの厨房は `bigmall_4_3_3` と照合。近接する1基を戦利品の追加先に選んだ。映像で回収した収納の位置と本家の抽選率、小型モールの鋼鉄部品IDは未特定。現行のシャフトは粗悪な鉄2個から作れる。[モールの照合と実装](#ep04-mall-followup) · [シャフトレシピ](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L36) |
 | **GN-118** 関連 GN-004／005／006 | ベルトを2×2で別の形に変え、ランニングマシンを作る。走るとファンが回り、追加機器で過負荷になったあと回転速度を調整する。動物も動力に使えると説明。 [1:40–1:55](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=100s) · [2:22–2:54](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=142s) | Create: BiotechのForge 1.20.1版1.3.0を採用。2×2の入力と出力を配布原版のアイコンと照合し、`create:belt_connector` 1個から `create_biotech:power_belt_connector` への変換をKubeJSで追加。原版の安山岩合金による変換も利用可能。走行動力には原版を使用し、関連の名前と説明を日本語化。[変換レシピ](../overlay/kubejs/server_scripts/gn_frontier_part4.js#L2) · [公式のForgeファイル](https://www.curseforge.com/minecraft/mc-mods/create-biotech/files/8675155) |
 | **GN-119** 関連 GN-006／009／010／011／021 | 泡立て器は粗悪なアルミ5・粗悪な鉄2。粗悪な鉄ブロックは粗悪な鉄9。ミキサーは上から鋼鉄歯車・粗悪な鉄ブロック・泡立て器を各1。鉢は粗悪な鉄5をU字に配置。石臼は上から道路材・粗悪な鉄・石を各3。焼き付け字幕では牛乳と酸を混ぜると説明。設備は鋼鉄製造とベッド・ガスマスクへの進行に関わる。 [1:57 泡立て器](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=117s) · [2:01 鉄ブロック・混合の説明](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=121s) · [2:08 ミキサー](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=128s) · [2:13 鉢](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=133s) · [2:19 石臼](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=139s) | 5件をKubeJSで実装。粗悪なアルミは既存のアルミくず、鋼鉄歯車は `tfmg:steel_cogwheel` を使用。粗悪な鉄ブロックはKubeJSで登録し、Createの既存モデルを使用。石臼の道路材は既存の道路材候補から深層岩の丸石を暫定採用。道路材・酸のID、混合結果、鋼鉄までの全工程は引き続き調査中。[工業レシピ](../overlay/kubejs/server_scripts/gn_frontier_part4.js#L8) · [粗悪な鉄ブロックの登録](../overlay/kubejs/startup_scripts/gn_frontier_part4.js#L1) |
 
@@ -77,7 +169,7 @@
 
 <a id="ep04-mall-followup"></a>
 
-**GN-119のルートテーブル**　大型モールでの鋼鉄歯車は、KubeJS配下のルートテーブル `gnfrontier:chests/gn119_mall_kitchen` が出します。この表が選ばれると、住宅用の戦利品表を1回引き、`tfmg:steel_cogwheel` を必ず1個加えます。Lost Citiesの区画条件 `bigbuildingsloot.json` は、厨房の北隣 `bigmall_4_2_3` にあるチェスト1基について、従来の重み30と5に、この表を重み35で加えます。チェストに戦利品表を割り当てる場合、その選択率は50%です。戦利品なしの設定は12%です。[ルートテーブル](../overlay/kubejs/data/gnfrontier/loot_tables/chests/gn119_mall_kitchen.json) · [Lost Citiesの区画条件](../overlay/kubejs/data/lostcities/lostcities/conditions/bigbuildingsloot.json#L12)
+**GN-119のルートテーブル**　大型モールでの鋼鉄歯車は、KubeJS配下のルートテーブル `gnfrontier:chests/gn119_mall_kitchen` が出します。この表が選ばれると、住宅用の戦利品表を1回引き、`tfmg:steel_cogwheel` を必ず1個加えます。Lost Citiesの区画条件 `bigbuildingsloot.json` は、厨房の北隣 `bigmall_4_2_3` にあるチェスト1基について、従来の重み30と5に、この表を重み35で加えます。チェストに戦利品表を割り当てる場合、その選択率は50%です。戦利品なしの設定は12%です。[ルートテーブル](../overlay/kubejs/data/gnfrontier/loot_tables/chests/gn119_mall_kitchen.json) · [Lost Citiesの区画条件](../overlay/kubejs/data/lostcities/lostcities/conditions/bigbuildingsloot.json#L14)
 
 **GN-119の映像根拠**　8:37〜8:40の緑の壁、灰色の引き出し、コンロ2台と電子レンジが、ChaosZPack 1.4.1 TacZの `bigmall_4_3_3` に揃っています。この原版パーツに戦利品チェストがないため、GNは北隣の既存チェストを採用しました。本家の開封場面、収納位置、ルートテーブル、抽選率は未確認です。[映像](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=517s) · [ChaosZPack原版](https://www.curseforge.com/minecraft/mc-mods/chaoszpack-lostcities/files/7801045)
 
@@ -109,11 +201,11 @@
 | GN番号 | 配布原版・設定で確認すること | KubeJS・データで扱うこと | 専用MODで扱う条件と処理 |
 | --- | --- | --- | --- |
 | <a id="gn-118-plan"></a>**GN-118** パワーベルト | 採用済みのCreate: Biotechが走行動力、動物対応、回転速度と負荷を処理。 | 2×2のモード変換レシピと関連する名前・説明を追加済み。 | — |
-| <a id="gn-119-plan"></a>**GN-119** 工業・モールの部品 | Create／TFMGの機器、ChaosZPackの部品配置、Lost Citiesの構造物定義。 | 工業レシピ5件と大型モールの鋼鉄歯車を実装。混合・製鋼の続きと小型モールの鋼鉄部品は調査中。 | モールで個別の処理が必要と確認できた場合は、既存の都市生成やlootフックを再利用。 |
-| <a id="gn-120-plan"></a>**GN-120** 消防斧 | Suffuse公式hotfixとLesRaisins Tacticalが斧とため攻撃を提供。 | アイテム名を日本語化。消防設備の配置とlootは調査中。 | 原版と設定で差が残り、動画で仕様を確認できた場合に限り、ブロック破壊の判定を補う。 |
-| <a id="gn-121-plan"></a>**GN-121** レジ・ATM | Doomsday DecorationのレジとJack’s Economyの紙幣は原版。 | レジの破壊ドロップを1・5・10ドル札に差し替え済み。ATMは調査中。 | 残高や決済を直接変更する連携が確認された場合は、既存のPDA・財布処理を再利用。 |
+| <a id="gn-119-plan"></a>**GN-119** 工業・モールの部品 | Create／TFMGの機器、ChaosZPackとLost Citiesの建物。 | 工業レシピ、石灰砂と混合、厨房隣・樽・引き出しの抽選表。 | 収納の位置と未設定状態を判定して対応する表を指定。[Part 5の実装](#ep05-mall) |
+| <a id="gn-120-plan"></a>**GN-120** 消防斧 | Suffuse公式hotfixとLesRaisins Tactical。 | 日本語名と壁型消防設備の戦利品表。 | 対象設備のドロップ抑止を解除。斧で切れる対象は保留。 |
+| <a id="gn-121-plan"></a>**GN-121** レジ・ATM | Doomsday DecorationのレジとJack’s Economyの紙幣は原版。 | レジの破壊ドロップを1・5・10ドル札に差し替え済み。ATMは調査中。 | レジのドロップ抑止を解除。支払いは既存のPDA・財布処理を利用。 |
 | <a id="gn-122-plan"></a>**GN-122** FPV機 | Superb Warfare標準機と、候補アドオンの操作端末・ゴーグル・対応版。 | 原版の装備ID確定後のレシピ、表示名、生成時の配置データ。 | 原版や設定が担当しない場合の、敵機から鹵獲機への所有権移行、操作要件、PDAのRank解放判定。 |
-| <a id="gn-123-plan"></a>**GN-123** 歩兵スポナー | 候補MODにスポナー単位の累計出現上限があるか。 | モール内のスポナー位置と出現する兵種。 | 原版や設定に累計制限がなく、モールでの仕様を確認できた場合は、スポナーごとの累計と停止状態を保存。 |
+| <a id="gn-123-plan"></a>**GN-123** 歩兵スポナー | TACZ Bandits原版、GNの上限と休止時間の設定。 | 住宅都市・郊外にモールを追加。 | 地上階の空スポナーに出現対象を割り当て、成功回数と休止期限を個別保存。[実装範囲](#ep05-mall) |
 
 台帳の `source_evidence` から根拠、`implementation` から実装箇所、`implementation_plan` から調査中の実装候補を参照できます。[改変ID台帳](../pack/modification-id-register.json)
 
@@ -139,7 +231,7 @@
 | 工業・動力 | Create、TFMG、Copycats+、Create: Biotech。Copycats+は過去回OPの部材候補。BiotechはPart 4のアイコンと一致。 | Create 6.0.8、TFMG 1.0.2f、Copycats+ 3.0.10、Create: Biotech 1.3.0を導入。パワーベルトの変換と工業レシピ5件を実装済み。モール部品の採取順や後続工程は調査中。GN-001〜011／033／064〜065／068／114／118〜119 |
 | 装備と武器 | TaCZ、Gunpowder Revolution、LesRaisins Tactical Equipements、Trench Tactics、Suffuse GunSmoke。Part 4のColt M1892の表示名がGunpowder Revolution原版の `hamster:coltm1892` と一致。Part 3の弾薬とPart 4の斧がSuffuse系を指す。 [Part 4 0:01](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=1s) | すべて同系統を導入。Colt M1892は固定版のGunpowder Revolution v1.5.4hf1、消防斧はSuffuse 1.0.8 beta hotfixに収録。FZBE、TacZ Mesh Loader、Ra1k、Cold War、Apocalypse、Gucci & Vuittonはパック側で使用を確認できる。本家での役割は個別確認が必要。GN-028／059／063／077／079／085／101／112／120。[Gunpowder Revolutionの固定ファイル](https://www.curseforge.com/minecraft/customization/tacz-gunpowder-revolution-great-war-gunpack/files/9078257) |
 | 銃の挙動・演出 | TaCZ Presence、TaCZ Additions、TaCZ AttributesとAddon、TaCZ: Immersive Ballistic。着弾演出については外部候補。 | Presence・Additions・Attributes系は導入済み。Immersive Ballisticの独立ファイルは配布ロックにない。防弾補正とスコープ挙動はGNも調整。GN-028／074／077／085／112 |
-| 敵・軍需 | Simple Enemy、Combined Arms、Superb Warfare、ChaosZProject: Bandits!、別MODのTACZ Bandits、Skarrier Mobs、Zombie Awareness。 | TACZ Banditsは未導入で、他は導入済み。どちらのBanditsが見えているか要照合。FPV追加MOD、歩兵スポナー上限は上記調査。GN-016／032／034／071〜074／086〜088／096／098／107／122〜123 |
+| 敵・軍需 | Simple Enemy、Combined Arms、Superb Warfare、ChaosZProject: Bandits!、別MODのTACZ Bandits、Skarrier Mobs、Zombie Awareness。 | 0.4.2で未導入だったTACZ Banditsは[0.5.1で追加](#ep05-mall)。FPV追加MOD、歩兵スポナー上限は上記調査。GN-016／032／034／071〜074／086〜088／096／098／107／122〜123 |
 | 所持品とPDA | InvMove、Curios、Petite Inventory、TinyInv、[Zcraft] STALKER PDA、Xaero’s World Map。 | 導入済み。Petite InventoryはTaCZ用VIVI2互換版。動画側も同じ互換版かは未確認。PDAの筐体と地図は原版で、依頼・売買・勢力表示と5枠の挙動はGNで補う。GN-029〜032／046／055／075〜076／093／099／107〜108 |
 | 経済・クエスト | Survival Instinct、Jack’s Economy系、FTB Quests／Teams／Library、KubeJSやFTB XMod Compatは連携の候補。 | Jack’s EconomyはForked 1.2.2-1.6.1。FTB 3本とKubeJSを導入。FTB XMod Compatは未導入。PDAの進捗と決済はGN、Walletの残高不足を口座で補う処理もGNの仕様。GN-030〜031／046／056／062〜063／069／097／099／117／121。[連携の証拠](#pda-linkage-evidence) |
 | PC・電源 | Mining Farms。Part 3のPC筐体と電源部品が配布原版と一致。 | 1.0.2を導入済み。粗悪素材へのレシピ変更、互換処理と日本語化はGNで追加。動画側の入手・組立手順の全容は未確定。GN-033／114。[第3話の実装](#ep03-implementation) |
@@ -164,7 +256,7 @@
 | **GN-080〜098** | ワールド作成、バージョンと配布、専用サーバー、銃弾と防弾、遺体捜索、自然スポーン、生成性能、都市区分、廃車、5枠、夜ゾンビ、朝の依頼更新、NPC弾薬。[遺体](../addon/src/main/java/local/gnfrontier/FallenSoldier.java) · [日周期](../addon/src/main/java/local/gnfrontier/core/DailyCycle.java) |
 | **GN-099〜113** | PDAの配置、日本語の実績、銃器修理、起動通知、並列生成と塔、窓蹴り、地図キーと評価、HUD、素材絵、廃車、光学スコープ、既定シェーダー。[PDA画面](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java) · [武器修理](../addon/src/main/java/local/gnfrontier/WeaponRepairKit.java) |
 | **GN-114〜117** | Mining Farms、病院のスポナー、装備式ランタン、FTBのクエストとチーム。Part 3の財布・設計図・投棄品消失は既存のGN-030／063／025を使用。[第3話の実装](#ep03-implementation) |
-| **GN-118〜123** | パワーベルト（GN-118）、工業レシピと大型モールの歯車（GN-119）、消防斧の原版（GN-120）、レジ破壊の紙幣（GN-121）を追加。消防設備、ATM、FPV機、歩兵スポナーなどは調査中。[Part 4の根拠](#ep04-industry) |
+| **GN-118〜125** | パワーベルト、工業設備とモールの戦利品、消防設備とレジ、FPV機の調査、歩兵スポナー、フレンチネイルとバンディット。[Part 4の根拠](#ep04-industry) · [Part 5の実装範囲](#ep05-status) |
 
 <a id="video-uncertainties"></a>
 
@@ -178,7 +270,7 @@
 
 <a id="kick-targets"></a>
 
-**GN-027／GN-106の蹴り**　Part 1の2:34では窓を蹴破って外へ出る。ユーザーの補足では、ハシゴを登っている最中に頭上のトラップドアを蹴破る場面もある。後者の再生時刻とブロックIDは未特定。GNでは打撃が当たる時点の視線から2ブロック以内を判定し、ガラス窓に加えて木製トラップドア1枚を破壊できる。ハシゴ上ではトラップドアに照準を合わせてVキーを押す。木製の扉への破壊は映像で未確認。[視線と破壊の判定](../addon/src/main/java/local/gnfrontier/WindowKick.java#L57) · [ハシゴと蹴りの回帰検査](../addon/src/combatReview/java/local/gncombatreview/PackChecks.java)
+**GN-027／GN-106の蹴り**　Part 1の2:34では窓を蹴破って外へ出る。ユーザーの補足では、ハシゴを登っている最中に頭上のトラップドアを蹴破る場面もある。後者の再生時刻とブロックIDは未特定。GNでは打撃が当たる時点の視線から2ブロック以内を判定し、ガラス窓に加えて木製トラップドア1枚を破壊できる。ハシゴ上ではトラップドアに照準を合わせてVキーを押す。木製の扉への破壊は映像で未確認。[視線と破壊の判定](../addon/src/main/java/local/gnfrontier/WindowKick.java#L58) · [ハシゴと蹴りの回帰検査](../addon/src/combatReview/java/local/gncombatreview/PackChecks.java)
 
 専用MODのビルド、`verifyCore` 4,070件、ハシゴ上の回帰検査コードのコンパイルが通過。追加したハシゴ上の動作はゲーム内未検証。
 
@@ -186,9 +278,9 @@
 | --- | --- | --- | --- |
 | [Part 1 01:06](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=66s) | 砂地で短時間、画面に炎が出る。直後に周辺の異常現象が説明される。 | 周辺の異常現象が発火源という仮説。Anomaly Zoneは候補だが、この炎自体の発生元は未特定。 | 関連 [GN-037](../addon/src/main/java/local/gnfrontier/EnvironmentEvents.java#L68) |
 | [Part 1 02:10](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=130s)、[Part 3 00:02–00:10](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=2s) | 本編でProject Noahに言及。OPには設備、上昇する機体、惑星が映る。 | Create: Creating Space・Ad Astra。設備のモデル、実際に使う宇宙MOD、Noahの処理の出所は未特定。 | [GN-039](../addon/src/main/java/local/gnfrontier/Infrastructure.java#L147)、[GN-045](../addon/src/main/java/local/gnfrontier/NoahLandscape.java#L13)、GN-054 |
-| [Part 1 02:34–02:42](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=154s) | 窓を蹴る場面。窓を壊して外へ出る動きが見える。 | 蹴りとガラス破壊を提供する元MODは未特定。パック側は専用MOD。 | [GN-027](../addon/src/main/java/local/gnfrontier/WindowKick.java#L22)、GN-047、[GN-106](../addon/src/main/java/local/gnfrontier/WindowKick.java#L22) |
+| [Part 1 02:34–02:42](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=154s) | 窓を蹴る場面。窓を壊して外へ出る動きが見える。 | 蹴りとガラス破壊を提供する元MODは未特定。パック側は専用MOD。 | [GN-027](../addon/src/main/java/local/gnfrontier/WindowKick.java#L23)、GN-047、[GN-106](../addon/src/main/java/local/gnfrontier/WindowKick.java#L23) |
 | [Part 1 03:32–03:36](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=212s) | 自然生成の寝床に使用できない旨が表示される。 | Sleep Reworkは比較候補。表示と使用制限の提供元は未特定。パック側は専用MOD。 | [GN-024](../addon/src/main/java/local/gnfrontier/Gameplay.java#L110) |
-| [Part 1 06:02–06:06](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=362s) | 作業台の赤黒い外観と、使用直後のクラフト画面が映る。 | 推測記事に同系統の作業台リソースパック候補あり。動画内の見た目が別MODのブロックかリソース差し替えかは未特定。 | [GN-002](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L66)、GN-047 |
+| [Part 1 06:02–06:06](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=362s) | 作業台の赤黒い外観と、使用直後のクラフト画面が映る。 | 推測記事に同系統の作業台リソースパック候補あり。動画内の見た目が別MODのブロックかリソース差し替えかは未特定。 | [GN-002](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L21)、GN-047 |
 | [Part 1 07:54](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=474s) | 武器修理キットが暗色のケースで表示され、価格は$300。 | HBMはパック側の代替。TaCZ Durability、Iron Repair Kits、Just Enough Guns、Scorched Guns 2、Auto Repair Kitsを比較済みで、ケースの一致は得られていない。修理操作・回復量も不明。[原版の比較記録](../pack/repair-kit-source-0.2.10.json) | [GN-101](../addon/src/main/java/local/gnfrontier/WeaponRepairKit.java#L21) |
 | [Part 2 02:54–03:00](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=174s) | 一定の高さより下に有毒ガスがあり、ガスマスクなしではデバフを受けるという説明。 | Hazardous・Anomaly Zoneは調査候補。高度判定とマスク条件の出所は未特定。パック側は専用MOD。 | GN-011、[GN-035](../addon/src/main/java/local/gnfrontier/EnvironmentEvents.java#L46) |
 | [Part 2 03:34](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=214s)、[Part 3 07:26](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=446s) | 死亡理由の下に、死亡ごとに変わる短い英文が出る。 | DeathQuotesは表示位置が近い比較候補。照合済みの配布版3.3／3.4から、確認した英文との一致は得られていない。 | — |
@@ -196,26 +288,26 @@
 | [Part 3 00:34–00:42](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=34s)、[Part 3 00:48–01:06](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=48s) | CPUとGPUの演算能力を表示し、用途を説明。装置を動かす電源は映らない。 | 部品はMining Farmsと照合済み。電力供給元は未特定。Create Crafts & Additions・Mekanismは候補。 | [GN-033](../addon/src/main/java/local/gnfrontier/Infrastructure.java#L27)、[GN-114](../overlay/kubejs/server_scripts/gn_frontier_mining_farms.js#L1) |
 | [Part 3 02:02–02:14](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=122s) | 一度インベントリに入った品は地面に置いても消失対象で、チェストに入れる必要があると説明される。 | 元MODは未特定。パックでは同じディメンションの読み込み範囲に残る本人の投棄品を消去する形で実装。動画側の他人による回収時の扱いは未確定。 | [GN-025](../addon/src/main/java/local/gnfrontier/DeathRules.java#L20) |
 | [Part 3 03:50–04:24](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=230s)、[11:15](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=675s) | 日替わり依頼「陸の王者」の報酬にAKS-74Uの設計図と$3,000。11:15のチェストに、3発と口径帯が描かれた弾薬。 | 弾薬アイコンがSuffuse GunSmokeの `suffuse:545x39` と一致。同じパックに `suffuse:aks74u` があり、設計図の接続先として採用。報酬画面には銃パックのIDが出ないため、設計図の対象IDと依頼処理の提供元は未確定。 | [GN-063](../overlay/kubejs/server_scripts/gn_frontier_part3.js#L16)、関連 [GN-031](../addon/src/main/java/local/gnfrontier/DailyMissionData.java#L16)、[GN-062](../addon/src/main/java/local/gnfrontier/MerchantQuestData.java#L14)、GN-117 |
-| [Part 3 11:28–11:36](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=688s) | 布切れ5枚で上限$1,000の簡易財布を作って入金。PDAで$30の購入を2回行い、表示が$65 → $35 → $5と減る。次の購入では残高不足と出る。 | Jack’s Economyの財布との連動は強く裏づけられる。動画のPDAがJack’s EconomyのAdmin Shopも使うか、財布残高を使って別の取引処理を行うかは未特定。[詳細](#pda-linkage-evidence) | [GN-030](../addon/src/main/java/local/gnfrontier/PdaWallet.java#L13)、[GN-099](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L61) |
+| [Part 3 11:28–11:36](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=688s) | 布切れ5枚で上限$1,000の簡易財布を作って入金。PDAで$30の購入を2回行い、表示が$65 → $35 → $5と減る。次の購入では残高不足と出る。 | Jack’s Economyの財布との連動は強く裏づけられる。動画のPDAがJack’s EconomyのAdmin Shopも使うか、財布残高を使って別の取引処理を行うかは未特定。[詳細](#pda-linkage-evidence) | [GN-030](../addon/src/main/java/local/gnfrontier/PdaWallet.java#L13)、[GN-099](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L62) |
 | [Part 3 11:54–12:04](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=714s) | 鉄インゴットに見える素材を松明の上に置くとランタンができ、ツールチップにベルト枠が表示される。 | [Toni’s Immersive Lanterns](https://www.curseforge.com/minecraft/mc-mods/immersive-lanterns/files/6052952)原版のCuriosベルト対応と動的照明が一致。鉄インゴットと松明を使うレシピを実装。動画側のシェーダー設定は未確定。 | [GN-116](../overlay/kubejs/server_scripts/gn_frontier_part3.js#L11)、関連 GN-041、GN-058 |
 
 ### 既存MODの改変・設定か未判定
 
 | 動画の時刻 | 要素と映像の根拠 | 関連MOD・残る確認 | 既存GN番号 |
 | --- | --- | --- | --- |
-| [Part 1 06:02–06:10](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=362s) | 拾った素材を使って作業台で粗悪な鉄のツルハシを作る。 | バニラの作業台・KubeJS／データパックは実装候補。動画で使う素材ID、レシピ制御の提供元、ほかの道具への制限は未確定。 | [GN-001](../overlay/kubejs/server_scripts/gn_frontier_vanilla_tools.js#L3)、[GN-002](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L66)、[GN-003](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L78) |
+| [Part 1 06:02–06:10](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=362s) | 拾った素材を使って作業台で粗悪な鉄のツルハシを作る。 | バニラの作業台・KubeJS／データパックは実装候補。動画で使う素材ID、レシピ制御の提供元、ほかの道具への制限は未確定。 | [GN-001](../overlay/kubejs/server_scripts/gn_frontier_vanilla_tools.js#L1)、[GN-002](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L21)、[GN-003](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L33) |
 | [Part 1 07:32–07:38](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=452s)、[Part 3 05:00–05:30](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=300s) | ベッドに時間スキップがなく、復帰地点に登録できる。病院で登録して3日間変更できないと説明し、その後に復帰する。 | バニラのベッド・Sleep Rework・専用ルールを比較。3日待ちは確認済みで、ベッド使用時間、破壊後の扱い、病院での復帰直後の保護条件が未確定。 | [GN-021](../addon/src/main/java/local/gnfrontier/RespawnRules.java#L89)、[GN-022](../addon/src/main/java/local/gnfrontier/RespawnRules.java#L150)、[GN-023](../addon/src/main/java/local/gnfrontier/RegisteredBedGoal.java#L21)、[GN-024](../addon/src/main/java/local/gnfrontier/Gameplay.java#L110) |
-| [Part 1 07:52–08:12](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=472s)、[Part 2 01:18](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=78s) | PDAの売買・活動期限付き依頼・陣営欄が映る。 | [Zcraft] STALKER PDA・Xaero’s World Mapが画面側の候補。FTB Quests・Jack’s Economy・独自連携が機能側の候補。原版の機能範囲、在庫更新、評価しきい値、依頼の更新時刻が未確定。 | [GN-030](../addon/src/main/java/local/gnfrontier/TradeService.java#L15)、[GN-031](../addon/src/main/java/local/gnfrontier/DailyMissionData.java#L16)、[GN-046](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L61)、[GN-097](../addon/src/main/java/local/gnfrontier/core/DailyCycle.java#L12)、[GN-099](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L61)、[GN-107](../addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L46) |
-| [Part 1 08:22–08:40](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=502s)、[Part 1 09:14–09:28](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=554s) | 評価で市場の品揃えや敵軍の対応が変わる説明があり、PDAの地図で通信途絶が出る。 | Combined Arms・STALKER PDA・Xaero’s World Map。市場解放や増援、通信途絶を発生させる原版設定・追加実装の境界が未確定。 | [GN-032](../addon/src/main/java/local/gnfrontier/VehicleMarket.java#L10)、[GN-034](../addon/src/main/java/local/gnfrontier/RaidBridge.java#L11)、[GN-038](../addon/src/main/java/local/gnfrontier/Infrastructure.java#L34)、[GN-046](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L61)、[GN-107](../addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L46) |
+| [Part 1 07:52–08:12](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=472s)、[Part 2 01:18](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=78s) | PDAの売買・活動期限付き依頼・陣営欄が映る。 | [Zcraft] STALKER PDA・Xaero’s World Mapが画面側の候補。FTB Quests・Jack’s Economy・独自連携が機能側の候補。原版の機能範囲、在庫更新、評価しきい値、依頼の更新時刻が未確定。 | [GN-030](../addon/src/main/java/local/gnfrontier/TradeService.java#L15)、[GN-031](../addon/src/main/java/local/gnfrontier/DailyMissionData.java#L16)、[GN-046](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L62)、[GN-097](../addon/src/main/java/local/gnfrontier/core/DailyCycle.java#L12)、[GN-099](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L62)、[GN-107](../addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L48) |
+| [Part 1 08:22–08:40](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=502s)、[Part 1 09:14–09:28](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=554s) | 評価で市場の品揃えや敵軍の対応が変わる説明があり、PDAの地図で通信途絶が出る。 | Combined Arms・STALKER PDA・Xaero’s World Map。市場解放や増援、通信途絶を発生させる原版設定・追加実装の境界が未確定。 | [GN-032](../addon/src/main/java/local/gnfrontier/VehicleMarket.java#L10)、[GN-034](../addon/src/main/java/local/gnfrontier/RaidBridge.java#L11)、[GN-038](../addon/src/main/java/local/gnfrontier/Infrastructure.java#L34)、[GN-046](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L62)、[GN-107](../addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L48) |
 | [Part 1 09:50–09:58](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=590s) | 追いかけてくるゾンビの移動速度と攻撃が目立つ。 | Enhanced AI・In Control!・独自補正を比較。夜に出た個体だけが対象か、原版の体力・攻撃力・速度の値は未確認。 | GN-071、GN-088、[GN-096](../addon/src/main/java/local/gnfrontier/NightZombies.java#L12) |
 | [Part 2 00:26–00:46](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=26s)、[Part 2 00:54–01:00](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=54s) | 銃の性能表示と色付きの補正、複数マスを使う所持品、5枠のホットバーが映る。 | TaCZ・TaCZ Attributes系、PetiteInventory・TinyInv。補正の抽選範囲、アイテム別占有サイズ、追加装備枠をどこで調整したかは未確定。 | GN-028、GN-029、GN-055、GN-077、[GN-093](../addon/src/main/java/local/gnfrontier/HotbarRules.java#L14) |
 | [Part 2 03:01–03:08](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=181s) | 低酸素症のアイコン、上下からの暗転、ブラックアウトへの言及。 | [Create: Deep Diving](https://www.curseforge.com/minecraft/mc-mods/create-deep-diving/files/9299001)の低酸素症アイコンと一致し、開発版に導入済み。暗転の強さ、発症・回復条件、地下ガスとの連携の有無は未確定。 | [GN-036](../addon/src/main/java/local/gnfrontier/Hypoxia.java#L19) |
 | [Part 2 04:20–04:54](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=260s) | 復帰地点の近くで保護を示す表示が出て、敵、ブロック、ベッドへの挙動が説明される。 | ExfilZones・専用の復帰保護が比較候補。保護半径・時間、対象外の敵やダメージ源が原設定か追加ルールかは未判定。 | [GN-020](../addon/src/main/java/local/gnfrontier/RespawnRules.java#L150)、[GN-022](../addon/src/main/java/local/gnfrontier/RespawnRules.java#L150)、[GN-023](../addon/src/main/java/local/gnfrontier/RegisteredBedGoal.java#L21)、GN-057 |
 | [Part 2 08:06–08:30](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=486s) | エミッションの警報、屋内への退避、継続ダメージの説明。 | [Anomaly Zone](https://modrinth.com/mod/ZazGNjSE)には原版のエミッション機能があり、パック側でも利用。警報・屋内判定・空の演出が動画側で変更されているかは未判定。 | [GN-037](../addon/src/main/java/local/gnfrontier/EnvironmentEvents.java#L68) |
 | [Part 2 08:39–08:57](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=519s) | 廃車の採掘と素材の回収が複数回映る。 | Doomsday Decorationの廃車モデル・Createの工具。映像で解体時間は照合済み。素材別の個数、抽選率、ツール差が既存MODの挙動か追加ルールかは未判定。 | [GN-015](../addon/src/main/java/local/gnfrontier/SalvageLoot.java#L18)、[GN-092](../addon/src/main/java/local/gnfrontier/SalvageLoot.java#L18)、[GN-110](../addon/src/main/java/local/gnfrontier/SalvageLoot.java#L27)、[GN-111](../addon/src/main/java/local/gnfrontier/SalvageLoot.java#L18) |
-| [Part 2 11:10–11:24](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=670s)、[Part 2 11:48–12:06](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=708s) | クランク、プロペラ、ケース入りファンを作り、拠点設備で金属を加工する。 | Createの送風・金属加工が基盤の候補。映像のレシピ、温度条件、通常かまどの制限がどこまで上書きされているかは未確定。 | [GN-004](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L76)、[GN-005](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L73)、[GN-006](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L70)、[GN-007](../addon/src/main/java/local/gnfrontier/mixin/FurnaceMixin.java#L16)、GN-053 |
-| [Part 3 00:16–00:42](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=16s)、[Part 3 00:48–01:06](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=48s) | 塔で物を壊してPC部品を集め、部品の活用方法が説明される。 | ChaosZPack／Lost Citiesの廃監視塔と[Mining Farms](https://www.curseforge.com/minecraft/mc-mods/mining-farms/files/9337029)を利用し、新規生成の塔で解体・回収を実装。動画の正確な入手率と設計図との関係は未確定。 | [GN-033](../addon/src/main/java/local/gnfrontier/mixin/PartThreeCityLootMixin.java#L21)、[GN-114](../overlay/kubejs/server_scripts/gn_frontier_mining_farms.js#L1) |
-| [Part 3 03:28–03:36](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=208s)、[Part 3 04:32–04:54](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=272s)、[Part 3 08:28–08:38](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=508s) | 病院でブレイズを探すと説明し、病院の箱に複数の医薬品が映る。モールでは別の目標にも言及する。 | ChaosZPack／Lost Cities。パックでは研究区画の空スポナー2基を使用する形で実装。動画の正確な出現位置、捕獲方法、箱ごとの戦利品とモールでの目標は未確定。 | [GN-115](../addon/src/main/java/local/gnfrontier/mixin/PartThreeCityLootMixin.java#L35)、関連 [GN-012](../addon/src/main/java/local/gnfrontier/ChestLoot.java#L14)、GN-056、[GN-094](../addon/src/main/java/local/gnfrontier/CityDistricts.java#L17) |
+| [Part 2 11:10–11:24](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=670s)、[Part 2 11:48–12:06](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=708s) | クランク、プロペラ、ケース入りファンを作り、拠点設備で金属を加工する。 | Createの送風・金属加工が基盤の候補。映像のレシピ、温度条件、通常かまどの制限がどこまで上書きされているかは未確定。 | [GN-004](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L31)、[GN-005](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L28)、[GN-006](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L24)、[GN-007](../addon/src/main/java/local/gnfrontier/mixin/FurnaceMixin.java#L16)、GN-053 |
+| [Part 3 00:16–00:42](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=16s)、[Part 3 00:48–01:06](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=48s) | 塔で物を壊してPC部品を集め、部品の活用方法が説明される。 | ChaosZPack／Lost Citiesの廃監視塔と[Mining Farms](https://www.curseforge.com/minecraft/mc-mods/mining-farms/files/9337029)を利用し、新規生成の塔で解体・回収を実装。動画の正確な入手率と設計図との関係は未確定。 | [GN-033](../addon/src/main/java/local/gnfrontier/mixin/PartThreeCityLootMixin.java#L23)、[GN-114](../overlay/kubejs/server_scripts/gn_frontier_mining_farms.js#L1) |
+| [Part 3 03:28–03:36](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=208s)、[Part 3 04:32–04:54](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=272s)、[Part 3 08:28–08:38](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=508s) | 病院でブレイズを探すと説明し、病院の箱に複数の医薬品が映る。モールでは別の目標にも言及する。 | ChaosZPack／Lost Cities。パックでは研究区画の空スポナー2基を使用する形で実装。動画の正確な出現位置、捕獲方法、箱ごとの戦利品とモールでの目標は未確定。 | [GN-115](../addon/src/main/java/local/gnfrontier/mixin/PartThreeCityLootMixin.java#L37)、関連 [GN-012](../addon/src/main/java/local/gnfrontier/ChestLoot.java#L14)、GN-056、[GN-094](../addon/src/main/java/local/gnfrontier/CityDistricts.java#L17) |
 
 外部の推測記事は候補を探す手掛かりとして使用しています。記事にある推測のうち、動画の時刻と根拠を追えた項目を上の表に記載しました。[参考にした候補一覧](https://note.com/nnnwiki/n/n131e8385307c)
 
@@ -226,10 +318,10 @@
 | 改変ID | 現在の実装と決めた範囲 | 根拠・実装箇所 |
 | --- | --- | --- |
 | **GN-025** | 死亡時に、現在のディメンションで読み込まれている本人の投棄品も消失。インベントリ画面とホットバーからの投棄を記録し、別の人が捨てた品や自然ドロップとの合流を防ぎます。チェストへ移した品は保持されます。更新前の投棄品には所有者記録がありません。 | [第3話 2:02](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=122s) · [死亡処理](../addon/src/main/java/local/gnfrontier/DeathRules.java#L20) · [投棄の記録](../addon/src/main/java/local/gnfrontier/mixin/PlayerLooseDropMixin.java#L14) · [合流の防止](../addon/src/main/java/local/gnfrontier/mixin/LooseDeathDropMixin.java#L13) |
-| **GN-033** | 新規生成のChaosZPack監視塔の白い設備を「廃監視端末」に置換。Q6600、i5-2500K、GTX 480、金属スクラップの抽選比は暫定で `4:2:2:4`。GNのリグは既存部品に加えてQ6600を受け付けます。 | [第3話 0:16](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=16s) · [塔への配置](../addon/src/main/java/local/gnfrontier/mixin/PartThreeCityLootMixin.java#L21) · [戦利品と抽選](../addon/src/main/resources/data/gnfrontier/loot_tables/blocks/abandoned_terminal.json) · [端末の日本語名](../addon/src/main/resources/assets/gnfrontier/lang/ja_jp.json) |
-| **GN-115** | 新規生成の大型病院で、Lab Room 4Aのある部屋区画 `gianthospital_2_1_3` の空スポナー2基を実験体ブレイズ用に設定。既存スポナーの位置を使い、1回の出現数を1体に設定しました。 | [第3話 3:28](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=208s) · [スポナーの設定](../addon/src/main/java/local/gnfrontier/mixin/PartThreeCityLootMixin.java#L35) |
+| **GN-033** | 新規生成のChaosZPack監視塔の白い設備を「廃監視端末」に置換。Q6600、i5-2500K、GTX 480、金属スクラップの抽選比は暫定で `4:2:2:4`。GNのリグは既存部品に加えてQ6600を受け付けます。 | [第3話 0:16](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=16s) · [塔への配置](../addon/src/main/java/local/gnfrontier/mixin/PartThreeCityLootMixin.java#L23) · [戦利品と抽選](../addon/src/main/resources/data/gnfrontier/loot_tables/blocks/abandoned_terminal.json) · [端末の日本語名](../addon/src/main/resources/assets/gnfrontier/lang/ja_jp.json) |
+| **GN-115** | 新規生成の大型病院で、Lab Room 4Aのある部屋区画 `gianthospital_2_1_3` の空スポナー2基を実験体ブレイズ用に設定。既存スポナーの位置を使い、1回の出現数を1体に設定しました。 | [第3話 3:28](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=208s) · [スポナーの設定](../addon/src/main/java/local/gnfrontier/mixin/PartThreeCityLootMixin.java#L37) |
 | **GN-030** | Jack’s Economyの財布に紙幣を入れ、Curiosの財布枠へ装備するとPDA購入に使えます。財布を先に使い、差額は従来のPDA口座から支払います。回収した旧紙幣1枚を同額の$10札へ交換できます。 | [第3話 11:30](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=690s) · [財布レシピ](../overlay/kubejs/server_scripts/gn_frontier_part3.js#L2) · [PDA支払い](../addon/src/main/java/local/gnfrontier/TradeService.java#L56) · [日本語の財布画面](../overlay/kubejs/assets/jackseconomy/lang/ja_jp.json) |
-| **GN-063** | 既存の日替わり一覧に「陸の王者」を追加。受注後、敵のM1A2を3両破壊すると設計図と$3,000を受領でき、翌日の更新で依頼が再発行されます。Suffuse GunSmoke版の原版材料に設計図1枚を加えています。 | [第3話 3:58](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=238s) · [戦車の進捗](../addon/src/main/java/local/gnfrontier/CampaignEvents.java#L50) · [報酬の受け取り](../addon/src/main/java/local/gnfrontier/TradeService.java#L116) · [製作条件](../overlay/kubejs/server_scripts/gn_frontier_part3.js#L16) |
+| **GN-063** | 既存の日替わり一覧に「陸の王者」を追加。受注後、敵のM1A2を3両破壊すると設計図と$3,000を受領でき、翌日の更新で依頼が再発行されます。Suffuse GunSmoke版の原版材料に設計図1枚を加えています。 | [第3話 3:58](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=238s) · [戦車の進捗](../addon/src/main/java/local/gnfrontier/CampaignEvents.java#L50) · [報酬の受け取り](../addon/src/main/java/local/gnfrontier/TradeService.java#L117) · [製作条件](../overlay/kubejs/server_scripts/gn_frontier_part3.js#L16) |
 | **GN-116** | ランタンは2×2のクラフト枠で鉄インゴットと松明を縦に並べて作れます。Curiosのベルト枠に装着すると、Immersive Lanternsが腰の表示と周囲の照明を処理します。 | [第3話 11:57](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=717s) · [KubeJSのレシピ](../overlay/kubejs/server_scripts/gn_frontier_part3.js#L11) · [Curiosの装備枠](../addon/src/main/resources/data/gnfrontier/curios/entities/lantern_belt.json) |
 
 **第3話の検証**　GN-025はForge 47.4.20でホットバーとインベントリの投棄が合流するメソッド、および地面アイテムの合流メソッドを照合。GN-033・GN-115は固定した原版JARのSHA-256を照合し、塔の対象28ブロック、病院の空スポナー2基、戦利品の3部品IDを確認しました。専用MODのビルド、`verifyCore`（4,067件）、`verifyRespawn`（29件）、サーバー互換検査、配布アーカイブ検査が通過。旧 `verifyGameplayData` は注釈のない既存プラグインクラスを走査して例外停止しました。実際のワールドでの生成・投棄消失は未検証です。
@@ -276,7 +368,7 @@ Part 1〜3を映像のフレームで照合。Part 2の3:02付近で、低酸素
 
 配布構成に原版JARを登録しました。Deep Diving導入時は原版の低酸素・ブラックアウトを使い、従来のGN低酸素ダメージと失神処理が重複しないようにしました。PDAと窓蹴りの制限も原版のブラックアウトを認識します。専用MOD単体では従来の低酸素処理を使います。原版の言語ファイルにある全キーに日本語を追加しました。
 
-**GN-036の実装箇所**　[失神判定](../addon/src/main/java/local/gnfrontier/Hypoxia.java#L19) · [水中デバフの重複防止](../addon/src/main/java/local/gnfrontier/EnvironmentEvents.java#L53) · [フォールバック設定](../addon/src/main/java/local/gnfrontier/PrototypeConfig.java#L31) · [低酸素症の日本語データ](../overlay/kubejs/assets/deepdiving/lang/ja_jp.json#L50)
+**GN-036の実装箇所**　[失神判定](../addon/src/main/java/local/gnfrontier/Hypoxia.java#L19) · [水中デバフの重複防止](../addon/src/main/java/local/gnfrontier/EnvironmentEvents.java#L53) · [フォールバック設定](../addon/src/main/java/local/gnfrontier/PrototypeConfig.java#L32) · [低酸素症の日本語データ](../overlay/kubejs/assets/deepdiving/lang/ja_jp.json#L50)
 
 <a id="gn031-runtime-audit"></a>
 

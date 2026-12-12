@@ -1,4 +1,4 @@
-"""Check resolved Japanese from the real client, plus display-only data overrides."""
+"""GN-100: Check resolved Japanese from the real client, plus display-only data overrides."""
 import argparse, json, re, zipfile
 from pathlib import Path
 

@@ -11,6 +11,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 /** A visible, colliding hook pulls a target off a ledge; it never pulls through a wall. */
+// GN-026: Fishing-rod pursuit and pull for eligible zombies.
 public final class RodZombieGoal extends Goal {
     private final Zombie zombie;
     private long nextCast;

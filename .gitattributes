@@ -1,4 +1,6 @@
 * text=auto
+/VERSION text eol=lf
+*.js text eol=lf
 *.java text eol=lf
 *.json text eol=lf
 *.toml text eol=lf

@@ -7,6 +7,7 @@ public final class PrototypeConfig {
     public static final ForgeConfigSpec.BooleanValue DELETE_ON_DEATH, GAS, DAY_ZOMBIES, BREAK_BLOCKS, HYPOXIA, RAIDS;
     public static final ForgeConfigSpec.IntValue GAS_BELOW_Y;
     public static final ForgeConfigSpec.IntValue RAID_INTERVAL, RAID_CAP, FILTER_TICKS;
+    public static final ForgeConfigSpec.IntValue MALL_INFANTRY_LIMIT, MALL_INFANTRY_COOLDOWN;
     public static final ForgeConfigSpec.IntValue STREET_VEHICLE_PERCENT;
     public static final ForgeConfigSpec.IntValue RESPAWN_GRACE, SHELTER_RADIUS, SHELTER_HEIGHT, BED_ATTACK_RANGE, BED_BREAK_TICKS;
     public static final ForgeConfigSpec.BooleanValue ROD_ZOMBIES;
@@ -33,6 +34,11 @@ public final class PrototypeConfig {
         RAIDS=b.define("factionReinforcements",true);
         RAID_INTERVAL=b.defineInRange("raidIntervalTicks",12000,1200,1200000);
         RAID_CAP=b.defineInRange("nearbyRaidEntityCap",16,1,64);
+        // GN-123: The footage shows exhaustion and recovery, but neither value is visible.
+        MALL_INFANTRY_LIMIT=b.comment("Successful spawns per marked mall spawner before it rests.")
+                .defineInRange("mallInfantryLimit",6,1,256);
+        MALL_INFANTRY_COOLDOWN=b.comment("World ticks of rest before normal spawn delays resume.")
+                .defineInRange("mallInfantryCooldownTicks",24000,1,2400000);
         ROTOR_BASE_RADIUS=b.comment("NPC helicopters require a tagged military site within this horizontal distance; original distance unknown.").defineInRange("rotorBaseRadius",96,16,256);
         FILTER_TICKS=b.defineInRange("filterProtectionTicks",12000,200,1200000);
         STREET_VEHICLE_PERCENT=b.comment("One real-model car at most per eligible NEW street chunk, before clearance checks.").defineInRange("streetVehiclePercent",65,0,100);

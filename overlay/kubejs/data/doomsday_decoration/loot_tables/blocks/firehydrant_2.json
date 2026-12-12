@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "doomsday_decoration:blocks/firehydrant_2",
+  "pools": [
+    {
+      "rolls": 1,
+      "conditions": [{ "condition": "minecraft:survives_explosion" }],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "lrtactical:melee",
+          "functions": [{ "function": "minecraft:set_nbt", "tag": "{MeleeWeaponId:\"suffuse:fire_axe\"}" }]
+        }
+      ]
+    }
+  ]
+}

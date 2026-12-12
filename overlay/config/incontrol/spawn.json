@@ -78,13 +78,15 @@
       "chunk_generation"
     ],
     "mob": [
-      "minecraft:pillager"
+      "minecraft:pillager",
+      "tacz_bandits:bandit"
     ],
     "mincount": {
       "amount": 16,
       "perplayer": true,
       "mob": [
-        "minecraft:pillager"
+        "minecraft:pillager",
+        "tacz_bandits:bandit"
       ]
     },
     "result": "deny"

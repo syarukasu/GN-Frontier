@@ -1,7 +1,9 @@
 // r11: video-observed items; unshown manufacturing ratios are reproduction settings.
 ServerEvents.recipes(event => {
+  // GN-011: Require steel for the gas mask.
   event.remove({"id": "survival_instinct:gas_mask_recipe"});
   event.custom({"type":"minecraft:crafting_shaped","category":"equipment","pattern":["aba","bcb","s s"],"key":{"a":{"item":"survival_instinct:tier_ii_kevlar"},"b":{"item":"survival_instinct:polyethylene_sheet"},"c":{"item":"survival_instinct:can"},"s":{"tag":"forge:ingots/steel"}},"result":{"item":"survival_instinct:gas_mask_helmet","count":1}}).id("survival_instinct:gas_mask_recipe");
+  // GN-009: Rework cloth and recycling while keeping the original material IDs.
   event.remove({"id": "survival_instinct:kevlar_i_leather_recipe"});
   event.custom({"type":"minecraft:crafting_shapeless","category":"misc","ingredients":[{"item":"minecraft:leather"},{"item":"minecraft:string"},{"tag":"forge:ingots/steel"}],"result":{"item":"survival_instinct:tier_i_kevlar","count":2}}).id("survival_instinct:kevlar_i_leather_recipe");
   event.remove({"id": "survival_instinct:kevlar_i_recipe"});

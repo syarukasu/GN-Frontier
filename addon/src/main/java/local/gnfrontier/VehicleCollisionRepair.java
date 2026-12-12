@@ -11,6 +11,7 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 /** Worldgen bypasses the native Level.onPlace helper setup. Reuse its original repair hook. */
+// GN-042, GN-049, GN-092: Restore collision helpers on load without regenerating old chunks.
 @Mod.EventBusSubscriber(modid=Frontier.ID)
 public final class VehicleCollisionRepair {
     private static final class Work {

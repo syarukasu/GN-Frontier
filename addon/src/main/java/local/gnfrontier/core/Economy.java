@@ -31,6 +31,7 @@ public final class Economy {
         new Offer("market_energy",Merchant.BLACK,"survival_instinct:energy_can",1,10,0,0,24),
         new Offer("market_wine",Merchant.BLACK,"survival_instinct:wine",1,15,0,0,24),
         new Offer("market_dagger",Merchant.BLACK,"lrtactical:melee",1,50,0,0,8),
+        // GN-124: Keep the Part 5 offer on the existing market entry.
         new Offer("market_french_nail",Merchant.BLACK,"lrtactical:melee",1,50,0,0,8),
         new Offer("market_makarov",Merchant.BLACK,"tacz:modern_kinetic_gun",1,100,0,0,8),
         new Offer("market_repair",Merchant.BLACK,"hbm_m:gun_kit_2",1,300,0,0,8),

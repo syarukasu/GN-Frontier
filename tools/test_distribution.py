@@ -4,6 +4,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import re
 import tempfile
 import unittest
 import zipfile
@@ -101,8 +102,11 @@ class Downloads(unittest.TestCase):
 
 
 def check_archives(directory):
-    receipt = json.loads((directory / 'release.json').read_text('utf-8'))
-    value = receipt['version']
+    # GitHub assets include the lock and checksums. The build receipt stays local.
+    manifest = json.loads((directory / 'downloads.lock.json').read_text('utf-8'))
+    value = manifest['version']
+    assert re.fullmatch(r'\d+\.\d+\.\d+', value), value
+    locked = manifest['files']
     readers = {}
     try:
         for suffix in ['-CurseForge.zip', '.mrpack', '-Server.zip']:
@@ -124,7 +128,6 @@ def check_archives(directory):
         extras = json.loads(cf.read('overrides/GN-Frontier-Setup/downloads.json'))
         index = json.loads(mr.read('modrinth.index.json'))
         server_manifest = json.loads(server.read('GN-Frontier-Setup/downloads.json'))
-        locked = json.loads((directory / 'downloads.lock.json').read_text('utf-8'))['files']
         assert cfm['version'] == index['versionId'] == server_manifest['version'] == value
         by_path = {row['path']: row for row in locked}
         paths = by_path.keys()
@@ -175,14 +178,20 @@ def check_archives(directory):
         assert b'eula=false' in server.read('eula.txt')
         assert b'difficulty=hard' in server.read('server.properties')
         assert b'gn_azzz15flat_nature' in server.read('defaultconfigs/lostcities-server.toml')
-        sums = {}
-        for artifact in receipt['artifacts']:
-            file = directory / artifact['name']
-            assert file.stat().st_size == artifact['size']
-            assert hashlib.sha256(file.read_bytes()).hexdigest() == artifact['sha256']
-            sums[artifact['name']] = artifact['sha256']
+        # Derive the complete set independently so a missing checksum also fails verification.
+        names = [f'GN-Frontier-{value}{suffix}' for suffix in readers] + [core_path, 'downloads.lock.json']
+        sums = {name: hashlib.sha256((directory / name).read_bytes()).hexdigest() for name in names}
         checksum_lines = (directory / 'SHA256SUMS.txt').read_text('utf-8').splitlines()
         assert checksum_lines == [f'{digest}  {name}' for name, digest in sums.items()]
+        receipt_path = directory / 'release.json'
+        if receipt_path.is_file():
+            receipt = json.loads(receipt_path.read_text('utf-8'))
+            assert receipt['version'] == value
+            assert [a['name'] for a in receipt['artifacts']] == names
+            for artifact in receipt['artifacts']:
+                name = artifact['name']
+                assert (directory / name).stat().st_size == artifact['size']
+                assert sums[name] == artifact['sha256']
         print('DISTRIBUTION_OK', value, 'JAR-free archives; client/server manifests cover every dependency')
     finally:
         for archive in readers.values():

@@ -44,6 +44,8 @@ Lost Citiesの条件読み込みと対象外データの保持は `addon` 内で
 
 ## 手元のPrism用ZIP
 
+GitHub Actionsの `gn-frontier-distributions` を使う場合は展開後、`python tools/test_distribution.py --release <展開先>` で配布物5点を `SHA256SUMS.txt` と照合します。ローカルで生成した場合は `release.json` のファイルサイズとハッシュも検査します。
+
 GitHub公開前の専用MODを含む手元専用のインスタンスを作成できます。通常の配布物を作った後、`--cache` にダウンロード済み原版のあるゲームディレクトリを指定します。読み込むのは固定リストのファイルのみです。設定は配布用に作ったものを使い、セーブ、検証MOD、アカウントの情報をコピーしません。
 
 ```sh

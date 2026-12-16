@@ -34,6 +34,13 @@ public final class SalvageLoot extends LootModifier {
         var state=ctx.getParamOrNull(LootContextParams.BLOCK_STATE);var origin=ctx.getParamOrNull(LootContextParams.ORIGIN);
         if(state==null || origin==null)return result;
         boolean car=state.is(Frontier.SALVAGE_VEHICLES),appliance=state.is(Frontier.SALVAGE_APPLIANCES),metal=state.is(Frontier.SALVAGE_METAL);
+        // GN-012, GN-015, GN-121: Only naturally placed fixtures yield stock or money.
+        if (state.is(Frontier.FIXTURE_DROPS)) {
+            if (WorldState.get(ctx.getLevel()).placedBlocks.contains(Gameplay.key(ctx.getLevel(), BlockPos.containing(origin)))) {
+                result.clear();
+            }
+            return result;
+        }
         if(!car && !appliance && !metal)return result;
         if(WorldState.get(ctx.getLevel()).placedBlocks.contains(Gameplay.key(ctx.getLevel(),BlockPos.containing(origin))))return result;
         // Read the actual breaking tool, never an offhand or a nearby player's held item.

@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "survival_instinct:blue_soda"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "survival_instinct:red_soda"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "survival_instinct:lemon_soda"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "survival_instinct:energy_can"
+        }
+      ]
+    }
+  ]
+}

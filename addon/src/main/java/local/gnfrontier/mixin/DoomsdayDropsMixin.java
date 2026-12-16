@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(targets="com.raiiiden.doomsday_decoration.config.BreakRules",remap=false)
 public abstract class DoomsdayDropsMixin {
-    // GN-015, GN-120, GN-121: Preserve only GN salvage and the two dedicated fixture drops.
+    // GN-012, GN-015, GN-120, GN-121: Bypass the blanket drop rule only for tagged fixtures and salvage.
     @Inject(method="dropsNothing",at=@At("HEAD"),cancellable=true)
     private static void gn$salvage(BlockState state,CallbackInfoReturnable<Boolean> cir) {
         var server=ServerLifecycleHooks.getCurrentServer();

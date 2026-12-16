@@ -20,7 +20,7 @@ import net.minecraftforge.event.ForgeEventFactory;
 /** Approach a registered bed, clear only the selected route, then break it in reach. */
 // GN-023: Allow eligible enemies to target a registered bed.
 public final class RegisteredBedGoal extends Goal {
-    private record Permission(Entity actor,BlockPos pos){}
+    private record Permission(Entity actor,BlockPos pos,boolean removingBed){}
     private static final ThreadLocal<Permission> BREAK_CHECK=new ThreadLocal<>();
     private final Mob mob;
     private BlockPos target,cracking;
@@ -39,6 +39,11 @@ public final class RegisteredBedGoal extends Goal {
     public static boolean running(Mob mob){return mob.goalSelector.getRunningGoals().anyMatch(g->g.getGoal() instanceof RegisteredBedGoal);}
     public static boolean checkingBed(Entity actor){Permission p=BREAK_CHECK.get();return p!=null&&p.actor==actor;}
     public static boolean checkingBreak(Entity actor,BlockPos pos){Permission p=BREAK_CHECK.get();return p!=null&&p.actor==actor&&p.pos.equals(pos);}
+    // GN-023, GN-034: Expose the actor only inside the actual bed removal, never during a permission query.
+    static Entity bedBreaker(ServerLevel level, BlockPos head) {
+        Permission p = BREAK_CHECK.get();
+        return p != null && p.removingBed && p.actor.level() == level && p.pos.equals(head) ? p.actor : null;
+    }
     private boolean eligible(){
         if(!(mob.level() instanceof ServerLevel level)||!RespawnRules.enabled(level)||!mob.isAlive()||mob.isPassenger()||!level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING))return false;
         if(human(mob))return PrototypeConfig.HUMAN_BED_ATTACKS.get();
@@ -73,7 +78,7 @@ public final class RegisteredBedGoal extends Goal {
     }
     private boolean griefAllowed(BlockPos pos){
         if(!eligible()||target==null||!RespawnRules.attackableBed((ServerLevel)mob.level(),target,mob))return false;
-        BREAK_CHECK.set(new Permission(mob,pos));
+        BREAK_CHECK.set(new Permission(mob,pos,false));
         try{return ForgeEventFactory.getMobGriefingEvent(mob.level(),mob);}finally{BREAK_CHECK.remove();}
     }
     private void clearCracks(){if(cracking!=null)((ServerLevel)mob.level()).destroyBlockProgress(mob.getId(),cracking,-1);cracking=null;breaking=0;}
@@ -86,8 +91,13 @@ public final class RegisteredBedGoal extends Goal {
         if(breaking%10==0)mob.swing(InteractionHand.MAIN_HAND);
         level.destroyBlockProgress(mob.getId(),pos,Math.min(9,breaking*10/duration));
         if(++breaking<duration)return;
-        BREAK_CHECK.set(new Permission(mob,pos));
-        try{if(state.canEntityDestroy(level,pos,mob)&&ForgeEventFactory.onEntityDestroyBlock(mob,pos,state))level.destroyBlock(pos,!bed,mob);else elapsed=1800;}
+        BREAK_CHECK.set(new Permission(mob,pos,false));
+        try {
+            if (state.canEntityDestroy(level,pos,mob) && ForgeEventFactory.onEntityDestroyBlock(mob,pos,state)) {
+                if (bed) BREAK_CHECK.set(new Permission(mob, pos, true));
+                level.destroyBlock(pos, !bed, mob);
+            } else elapsed=1800;
+        }
         finally{BREAK_CHECK.remove();}
         clearCracks();stalled=0;if(bed)elapsed=1800;
     }

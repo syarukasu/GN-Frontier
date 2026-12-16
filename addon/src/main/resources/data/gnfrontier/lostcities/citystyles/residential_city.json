@@ -237,6 +237,10 @@
       {
         "factor": 0.125,
         "value": "lostcities:floodedmalll3ya"
+      },
+      {
+        "factor": 0.0125,
+        "value": "lostcities:mbd"
       }
     ]
   }

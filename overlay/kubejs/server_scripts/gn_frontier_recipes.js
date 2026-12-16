@@ -9,7 +9,9 @@ ServerEvents.recipes(event => {
   event.remove({"output": "create:propeller"});
   event.remove({"output": "create:encased_fan"});
   event.remove({"output": "create:hand_crank"});
-  event.remove({"output": "create:shaft"});
+  // GN-006, GN-010, GN-119: Remove the two shaft production paths, keep unrelated assembly by-products.
+  event.remove({ id: 'create:crafting/kinetics/shaft' })
+  event.remove({ id: 'create:cutting/andesite_alloy' })
   event.remove({"output": "minecraft:crafting_table"});
   // GN-021: Recolor only an existing white bed. Keep all sixteen vanilla outputs covered.
   const dyes = ['orange', 'magenta', 'light_blue', 'yellow', 'lime', 'pink', 'gray', 'light_gray',
@@ -33,7 +35,8 @@ ServerEvents.recipes(event => {
   // GN-003: Craft the rough iron pickaxe used in the early progression.
   event.custom({"type":"minecraft:crafting_shaped","pattern":["RRR"," W "," S "],"key":{"R":{"item":"gnfrontier:rough_iron_ingot"},"W":{"item":"tfmg:copper_wire"},"S":{"item":"minecraft:stick"}},"result":{"item":"gnfrontier:rough_iron_pickaxe","count":1}}).id("gnfrontier:rough_pickaxe");
   event.custom({"type":"minecraft:crafting_shaped","pattern":["RR","RW"," W"],"key":{"R":{"item":"gnfrontier:rough_iron_ingot"},"W":{"item":"tfmg:copper_wire"}},"result":{"item":"gnfrontier:rough_iron_axe","count":1}}).id("gnfrontier:rough_axe");
-  event.custom({"type":"minecraft:crafting_shaped","pattern":["R","R"],"key":{"R":{"item":"gnfrontier:rough_iron_ingot"}},"result":{"item":"create:shaft","count":8}}).id("gnfrontier:shaft");
+  // GN-010, GN-119 (Part 4 0:40): Salvage shafts before steel. Keep GN's existing two-to-eight ratio.
+  event.shaped('8x create:shaft', ['S', 'S'], { S: 'tfmg:steel_ingot' }).id('gnfrontier:shaft')
   event.custom({"type":"minecraft:crafting_shaped","pattern":["R R"," R "],"key":{"R":{"item":"gnfrontier:rough_iron_ingot"}},"result":{"item":"minecraft:bucket","count":1}}).id("gnfrontier:bucket");
   // GN-006 (Part 5 10:38): Refine rough iron using milled lime sand.
   event.custom({"type":"minecraft:crafting_shapeless","ingredients":[{"item":"gnfrontier:rough_iron_ingot"},{"item":"tfmg:limesand"}],"result":{"item":"gnfrontier:fluxed_iron","count":1}}).id("gnfrontier:fluxed_iron");

@@ -26,7 +26,8 @@ public final class DailyMissionVerification {
             check(Campaign.Mission.load(m.save()).equals(m),"Every issued payload round trips typed NBT");
             check(!m.description().contains("ノア"),"Merchant wording does not imply Noah knowledge");
         }
-        check(kinds.equals(EnumSet.allOf(Campaign.Kind.class)),"All five mission kinds present");
+        check(kinds.equals(EnumSet.of(Campaign.Kind.DELIVERY, Campaign.Kind.HUNT, Campaign.Kind.SOLDIER,
+                Campaign.Kind.SHIP, Campaign.Kind.HELICOPTER)), "All five legacy mission kinds present");
         Campaign.State state=new Campaign.State();Set<String> seen=new HashSet<>(),seenAppearance=new HashSet<>(),seenContents=new HashSet<>();
         int day=0;long started=System.nanoTime();
         while(seenContents.size()<contents.size()&&day<catalog.variants()+2) {
@@ -46,7 +47,7 @@ public final class DailyMissionVerification {
         check(first.dailyMissions.equals(same.dailyMissions),"Same initial UUID/day is stable");check(!first.dailyMissions.equals(other.dailyMissions),"Other players have independent boards");
         String token=Campaign.token(first,0);Campaign.accept(first,0,token);var accepted=first.save();Campaign.refresh(first,player,1);
         check(first.save().equals(accepted),"Reopen/refresh does not reroll an accepted mission");DailyMissions.install(DailyMissions.parse(document));check(first.save().equals(accepted),"Reload keeps issued count/reward/text snapshots");
-        for(Campaign.Kind kind:Campaign.Kind.values()) {
+        for(Campaign.Kind kind:kinds) {
             Campaign.Mission m=null;for(int i=0;i<catalog.variants();i++){var candidate=DailyMissions.variant(catalog,i);if(candidate.kind()==kind){m=candidate;break;}}
             Campaign.State s=new Campaign.State();s.day=0;s.dailyInitialized=true;s.dailyMissions=List.of(m);s.issuedMissions.add(m.id());s.issuedAppearances.add(m.appearance());
             final Campaign.Mission mission=m;String t=Campaign.token(s,0);Economy.State money=new Economy.State();

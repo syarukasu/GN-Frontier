@@ -75,6 +75,17 @@ for row in ledger['entries']:
             else:
                 assert f'id="{fragment}"' in body, (row['id'], reference)
 
+# GN-082: Compare the audited set with the original ledger, independent of subsequent reclassification.
+review = ledger['part5_review']
+assert len(review['ids']) == 72
+if subprocess.check_output(git + ['rev-parse', '--is-shallow-repository']).strip() == b'false':
+    base = json.loads(subprocess.check_output(git + ['show', review['commit'] + ':pack/modification-id-register.json']))
+    assert review['ids'] == [row['id'] for row in base['entries'] if row['coverage'] == 'partial']
+for issue in review['issues']:
+    file, anchor = issue['source_evidence'].split('#')
+    assert file == 'docs/STATUS.md' and f'id="{anchor}"' in (ROOT / file).read_text('utf-8')
+    assert issue['ids'] and issue['previous_gap'] and issue['result'] and issue['evidence']
+
 # Prevent old evidence tables from sending readers to a different GN change after an edit.
 links = {row['id']: set(row.get('implementation', [])) for row in ledger['entries']}
 status = (ROOT / 'docs/STATUS.md').read_text('utf-8')

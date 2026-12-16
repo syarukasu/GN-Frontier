@@ -47,7 +47,20 @@ public final class WorldState extends SavedData {
         refreshAt(overworld.getGameTime(),dailyCycle.day());setDirty();
     }
     public Campaign.State refreshCampaign(UUID player,ServerLevel level){
-        refresh(level);var campaign=campaign(player);Campaign.refreshForDay(campaign,player,dailyCycle.day());return campaign;
+        refresh(level);
+        Campaign.State campaign = campaign(player);
+        // GN-031, GN-063, GN-097: A real rollover replaces both timed boards, regardless of what triggered it.
+        long previous = campaign.day;
+        Campaign.refreshForDay(campaign, player, dailyCycle.day());
+        if (campaign.day != previous) {
+            setDirty();
+            if (previous >= 0) {
+                var owner = level.getServer().getPlayerList().getPlayer(player);
+                if (owner != null && enabled) owner.sendSystemMessage(
+                        net.minecraft.network.chat.Component.translatable("message.gnfrontier.daily_refreshed"));
+            }
+        }
+        return campaign;
     }
     private void refreshAt(long tick,long day){
         if (day > stockDay) { stockDay = day; usedStock.clear(); setDirty(); }

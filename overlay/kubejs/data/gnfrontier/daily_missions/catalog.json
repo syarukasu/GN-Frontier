@@ -1069,6 +1069,50 @@
           "base_reward": 100
         }
       ]
+    },
+    {
+      "id": "junk_dealer",
+      "kind": "DELIVERY",
+      "merchant": "BLACK",
+      "title": "ジャンク屋",
+      "featured": true,
+      "openings": [{"id": "p1", "text": "修理に使える古い基板を買い取っている。"}],
+      "middles": [{"id": "p1", "text": "{target}を{count}{unit}、まとめて持ってきてくれ。"}],
+      "endings": [{"id": "p1", "text": "配線だけのくずは引き取れないぞ。"}],
+      "targets": [{"id": "junk_dealer", "label": "旧式の制御基板", "item": "anomalyzone:control_board", "counts": [8], "unit": "枚", "unit_reward": 37, "base_reward": 4}]
+    },
+    {
+      "id": "armored_route",
+      "kind": "VEHICLE",
+      "merchant": "EAST",
+      "title": "装甲輸送路",
+      "featured": true,
+      "openings": [{"id": "p1", "text": "補給路が寸断され、物資が届かない。"}],
+      "middles": [{"id": "p1", "text": "敵の{target}を{count}{unit}破壊してくれ。"}],
+      "endings": [{"id": "p1", "text": "輸送隊が通れるようになったら連絡を頼む。"}],
+      "targets": [{"id": "armored_route", "label": "BMP-2", "entities": ["superbwarfare:bmp_2"], "counts": [2], "unit": "両", "unit_reward": 1500, "base_reward": 0}]
+    },
+    {
+      "id": "lost_at_sea",
+      "kind": "SHIP",
+      "merchant": "EAST",
+      "title": "海の藻屑",
+      "featured": true,
+      "openings": [{"id": "p1", "text": "沿岸に敵の船が出ている。"}],
+      "middles": [{"id": "p1", "text": "敵の{target}を{count}{unit}沈めてくれ。"}],
+      "endings": [{"id": "p1", "text": "航路を取り戻せば、物資を運び込める。"}],
+      "targets": [{"id": "lost_at_sea", "label": "船舶", "counts": [1], "unit": "隻", "unit_reward": 1500, "base_reward": 0}]
+    },
+    {
+      "id": "pest_in_the_sky",
+      "kind": "HELICOPTER",
+      "merchant": "WEST",
+      "title": "空の害虫",
+      "featured": true,
+      "openings": [{"id": "p1", "text": "上空の見張りがしつこくて、移動もままならない。"}],
+      "middles": [{"id": "p1", "text": "敵の{target}を{count}{unit}撃墜してくれ。"}],
+      "endings": [{"id": "p1", "text": "確認が取れたら報酬を支払う。"}],
+      "targets": [{"id": "pest_in_the_sky", "label": "AH-6", "entities": ["superbwarfare:ah_6"], "counts": [1], "unit": "機", "unit_reward": 3000, "base_reward": 0}]
     }
   ],
   "deliveries": {

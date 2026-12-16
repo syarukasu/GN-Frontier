@@ -20,7 +20,7 @@ public final class PdaScreen {
     private static java.lang.reflect.Field tabField;
     private static String currentTab="MAP";
     private static int updateTick, snapshotAge, category, selected, listScroll, textScroll, quantity=1, guidePage;
-    private static int standingPage;
+    private static int standingPage, refreshNoticeTicks;
     private static boolean special, selling;
     private static final String[] STANDING_PAGES = {"EAST", "WEST", "BLACK"};
     private static int bx,by,left,top,right,bottom,side,sideRight,rowHeight,visibleRows,totalRows,textLines,textVisible;
@@ -34,7 +34,7 @@ public final class PdaScreen {
     public static boolean isNative(Screen screen){return screen!=null&&screen.getClass().getName().equals(NATIVE);}
     public static boolean signalLost(){return snapshot.getBoolean("enabled")&&snapshot.getBoolean("signalLost");}
     public static void signal(boolean enabled,boolean lost){snapshot.putBoolean("enabled",enabled);snapshot.putBoolean("signalLost",lost);hits.clear();}
-    public static void reset(){snapshot=new CompoundTag();snapshotAge=0;standingPage=0;hits.clear();}
+    public static void reset(){snapshot=new CompoundTag();snapshotAge=0;standingPage=refreshNoticeTicks=0;hits.clear();}
     public static String tab(Screen screen){
         if(!isNative(screen))return "MAP";
         try {if(tabField==null){tabField=screen.getClass().getDeclaredField("activeTab");tabField.setAccessible(true);}return ((Enum<?>)tabField.get(screen)).name();}
@@ -42,11 +42,19 @@ public final class PdaScreen {
     }
     public static void opened(){updateTick=0;hits.clear();request("refresh","",0);}
     public static void accept(CompoundTag data){
+        // GN-031, GN-063, GN-099: Show expiry while the PDA covers chat. Keep permanent quests selected.
+        if (snapshot.contains("taskDay") && data.getLong("taskDay") > snapshot.getLong("taskDay")) {
+            refreshNoticeTicks = 100;
+            if ("TASKS".equals(currentTab) && !special) {
+                selected = listScroll = textScroll = 0;
+                hits.clear();
+            }
+        }
         snapshot=data;snapshotAge=0;Minecraft mc=Minecraft.getInstance();
         if(data.getBoolean("open")&&!isNative(mc.screen))try {mc.setScreen((Screen)Class.forName(NATIVE).getConstructor().newInstance());}
         catch(ReflectiveOperationException e){throw new IllegalStateException("Installed PDA unavailable",e);}
     }
-    public static void tick(){snapshotAge++;if(++updateTick>=40){updateTick=0;request("refresh","",0);}}
+    public static void tick(){snapshotAge++;if(refreshNoticeTicks>0)refreshNoticeTicks--;if(++updateTick>=40){updateTick=0;request("refresh","",0);}}
     private static void request(String action,String id,int count){FrontierNetwork.CHANNEL.sendToServer(new FrontierNetwork.Action(action,id,count));}
     public static boolean clicked(double x,double y,int button){
         if(button!=0)return false;
@@ -86,14 +94,16 @@ public final class PdaScreen {
         // GN-030, GN-031: An error from the last tab should not describe the current tab.
         if(!message.isBlank()&&(!snapshot.contains("messageTab")||active.equals(snapshot.getString("messageTab"))))
             text(g,message,left,py(953),right-left,WARN);
+        else if (refreshNoticeTicks > 0 && active.equals("TASKS") && !special)
+            text(g,tr("message.gnfrontier.daily_refreshed"),left,py(953),right-left,WARN);
     }
     // Design coordinates follow Ep.01 07:53-08:05, before the video's editorial zoom.
     private static void shop(GuiGraphics g,int mx,int my){
-        text(g,tr("gui.gnfrontier.market.title",tr("gui.gnfrontier.category."+CATEGORIES[category])),left,top,px(1000)-left,INK);
-        // GN-030: Show the wallet and PDA account separately when a wallet is equipped.
+        text(g,tr("gui.gnfrontier.market.title",tr("gui.gnfrontier.category."+CATEGORIES[category])),left,top,px(810)-left,INK);
+        // GN-030, GN-046, GN-099: Distinguish a missing physical wallet from an empty one.
         String balance = snapshot.contains("walletBalance")
                 ? tr("gui.gnfrontier.balance_with_wallet", snapshot.getLong("balance"), snapshot.getString("walletBalance"))
-                : tr("gui.gnfrontier.balance", snapshot.getLong("balance"));
+                : tr("gui.gnfrontier.wallet_missing", snapshot.getLong("balance"));
         rightText(g,balance,px(1380),top,px(1380)-px(820),MUTED);
         text(g,tr("gui.gnfrontier.market.categories"),side,py(265),sideRight-side,INK);
         for(int i=0;i<CATEGORIES.length;i++){final int n=i;centerButton(g,tr("gui.gnfrontier.category."+CATEGORIES[i]),side,py(295+i*33),sideRight-side,py(327+i*33)-py(295+i*33),true,category==i,mx,my,()->{category=n;selected=listScroll=0;quantity=1;});}
@@ -252,6 +262,13 @@ public final class PdaScreen {
                 lines.add(Component.translatable("gui.gnfrontier." + sideName + "_record", rep[standingPage], alert[standingPage]));
                 lines.add(Component.translatable("gui.gnfrontier.faction.relation", Component.translatable("gui.gnfrontier.faction." + relation)));
                 lines.add(Component.translatable("gui.gnfrontier.faction.force", Component.translatable("gui.gnfrontier.faction.force." + tiers[standingPage])));
+                // GN-023, GN-034, GN-107: Keep the latest defense report on the responsible faction's page.
+                var loss = snapshot.getCompound("campaign").getCompound("raidLoss" + standingPage);
+                if (loss.getInt("total") > 0) {
+                    var pos = net.minecraft.core.BlockPos.of(loss.getLong("position"));
+                    lines.add(Component.translatable("gui.gnfrontier.raid_loss", loss.getInt("total"), loss.getLong("day")));
+                    lines.add(Component.translatable("gui.gnfrontier.raid_loss_location", pos.getX(), pos.getY(), pos.getZ()));
+                }
             }
         } else {
             int[] trader = snapshot.getIntArray("traderReputation");

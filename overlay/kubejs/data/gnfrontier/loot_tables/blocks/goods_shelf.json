@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "survival_instinct:meat_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "survival_instinct:fruit_can"
+        },
+        {
+          "type": "minecraft:item",
+          "name": "survival_instinct:chocolate_bar"
+        }
+      ]
+    }
+  ]
+}

@@ -85,7 +85,8 @@ public final class DailyChecks {
         peer.getMainHandItem().getOrCreateTag();check(TradeService.hasPda(peer),"PDA possession survives empty NBT from other mods");
         peer.getMainHandItem().getOrCreateTag().putString("reviewMarker","incidental NBT");check(TradeService.hasPda(peer),"PDA possession survives unrelated custom NBT");
         peer.getInventory().setItem(0,new ItemStack(Items.PAPER));check(!TradeService.hasPda(peer),"Unrelated item cannot impersonate a PDA");peer.getInventory().setItem(0,new ItemStack(Frontier.PDA.get()));
-        for(Campaign.Kind kind:Campaign.Kind.values()) {
+        // GN-031, GN-069: Legacy catalogs have no named ground vehicle requests.
+        for (var kind : DailyMissions.catalog().templates().stream().map(DailyMissions.Template::kind).distinct().toList()) {
             var mission=first(kind);var c=board(peer,mission);String token=Campaign.token(c,0);
             if(kind==Campaign.Kind.DELIVERY)supply(peer,mission);
             rejectUnchanged(peer,()->TradeService.claim(peer,0,token),"Unaccepted "+kind+" claim refused atomically");
@@ -103,7 +104,8 @@ public final class DailyChecks {
                     new CampaignEvents().killed(new LivingDeathEvent(mob,peer.damageSources().playerAttack(peer)));check(c.progress[0]==i+1,"Repeated death notification for same UUID is ignored");mob.discard();
                 }
             } else {
-                String name=kind==Campaign.Kind.SHIP?"superbwarfare:speedboat":"superbwarfare:ah_6";
+                String name = !mission.entities().isEmpty() ? mission.entities().get(0)
+                        : kind == Campaign.Kind.SHIP ? "superbwarfare:speedboat" : "superbwarfare:ah_6";
                 check(ForgeRegistries.ENTITY_TYPES.containsKey(new ResourceLocation(name)),"Registered vehicle ID exists: "+name);
                 EntityType<?> type=Objects.requireNonNull(ForgeRegistries.ENTITY_TYPES.getValue(new ResourceLocation(name)),name);
                 for(int i=0;i<mission.count();i++) {

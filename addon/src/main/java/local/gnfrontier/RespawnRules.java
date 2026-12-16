@@ -1,6 +1,7 @@
 package local.gnfrontier;
 
 import java.util.*;
+import local.gnfrontier.core.Campaign;
 import local.gnfrontier.core.Economy;
 import local.gnfrontier.core.RespawnPolicy;
 import net.minecraft.core.BlockPos;
@@ -253,6 +254,13 @@ public final class RespawnRules {
         for (var row : data.players.entrySet()) {
             Economy.State account = row.getValue();
             if (!account.spawnDimension.equals(dimension(level)) || account.spawnPosition != head.asLong()) continue;
+            // GN-023, GN-030, GN-034: A real raid loss is reported once. No seizure, debit or credit change.
+            var actor = RegisteredBedGoal.bedBreaker(level, head);
+            int faction = actor == null ? -1 : Campaign.attackingFaction(actor.getPersistentData(), row.getKey(), clock(level));
+            if (faction >= 0) {
+                long day = Math.floorDiv(level.getServer().overworld().getDayTime(), Economy.DAY_TICKS) + 1;
+                data.campaign(row.getKey()).recordLoss(faction, day, head.asLong());
+            }
             RespawnPolicy.loseBed(account);
             RespawnPolicy.State state = data.respawns.get(row.getKey());
             if (state != null) state.useInitial = true;
@@ -262,7 +270,12 @@ public final class RespawnRules {
                 if (p.getRespawnDimension().equals(level.dimension()) && current != null
                         && (current.equals(head) || head.equals(bedHead(level, current))))
                     p.setRespawnPosition(Level.OVERWORLD, null, 0, true, false);
-                p.sendSystemMessage(Component.translatable("message.gnfrontier.bed_lost"));
+                if (faction >= 0) {
+                    p.sendSystemMessage(Component.translatable("message.gnfrontier.raid_lost",
+                            Component.translatable("gui.gnfrontier.merchant." + (faction == 0 ? "east" : "west"))));
+                } else {
+                    p.sendSystemMessage(Component.translatable("message.gnfrontier.bed_lost"));
+                }
             }
             data.setDirty();
         }

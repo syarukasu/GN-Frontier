@@ -5,7 +5,8 @@ import net.minecraft.nbt.*;
 
 /** Persistent mission identities and progression. Timers use elapsed ticks; production boards use DailyCycle. */
 public final class Campaign {
-    public enum Kind { DELIVERY, SHIP, HELICOPTER, SOLDIER, HUNT }
+    // GN-031, GN-069: Distinguish daily ground vehicle objectives from infantry and the blueprint.
+    public enum Kind { DELIVERY, SHIP, HELICOPTER, SOLDIER, HUNT, VEHICLE }
     public record DeliveryItem(String item,String gunId,String label,String unit,int count) {
         public String key(){return item+"|"+gunId;}
         public void validate(){
@@ -69,6 +70,21 @@ public final class Campaign {
         new Mission("steel","軍需用鋼鉄の納入",Kind.DELIVERY,"tfmg:steel_ingot","",8,650,Economy.Merchant.EAST),
         new Mission("electronics","電子部品の回収",Kind.DELIVERY,"survival_instinct:electronic_scrap","",8,300,Economy.Merchant.BLACK)
     );
+    // GN-023, GN-034, GN-107: The report is independent of all account and reputation values.
+    public record RaidLoss(int total, long day, long position) {
+        private CompoundTag save() {
+            var tag = new CompoundTag();
+            tag.putInt("total", total);
+            tag.putLong("day", day);
+            tag.putLong("position", position);
+            return tag;
+        }
+        private static RaidLoss read(CompoundTag tag) {
+            if (tag.getInt("total") < 1) return null;
+            return new RaidLoss(tag.getInt("total"), tag.getLong("day"), tag.getLong("position"));
+        }
+    }
+
     public static final class State {
         public long day=-1, nextRaid=0, nextInterference=0, jamUntil=0;
         public long uplinkUntil=0,deterrenceUntil=0;
@@ -85,6 +101,21 @@ public final class Campaign {
         public final Set<String> issuedMissions=new HashSet<>(),issuedAppearances=new HashSet<>(),issuedContents=new HashSet<>();
         public final List<String> recentObjectives=new ArrayList<>();
         public boolean satellite, deterrence, noahComplete;
+        private final RaidLoss[] losses = new RaidLoss[2];
+
+        public RaidLoss loss(int faction) { return losses[faction]; }
+
+        public void recordLoss(int faction, long day, long bed) {
+            int count = losses[faction] == null ? 0 : losses[faction].total();
+            losses[faction] = new RaidLoss(count + 1, day, bed);
+        }
+
+        private void writeLosses(CompoundTag tag) {
+            for (int i = 0; i < losses.length; ++i) {
+                if (losses[i] != null) tag.put("raidLoss" + i, losses[i].save());
+            }
+        }
+
         public String noahDimension="";
         public long noahAnchor;
         public State copy() {return load(save());}
@@ -116,6 +147,7 @@ public final class Campaign {
             merchantAccepted.forEach(x->acceptedQuests.add(StringTag.valueOf(x)));merchantCompleted.forEach(x->completedQuests.add(StringTag.valueOf(x)));
             n.put("merchantAccepted",acceptedQuests);n.put("merchantCompleted",completedQuests);
             n.put("blueprintContract", blueprint.save());
+            writeLosses(n);
             if(dailyInitialized) {
                 ListTag board=new ListTag();dailyMissions.forEach(m->board.add(m.save()));n.put("dailyMissions",board);
             }
@@ -126,7 +158,9 @@ public final class Campaign {
         }
         public CompoundTag clientSnapshot() {
             CompoundTag n=new CompoundTag();n.putBoolean("satellite",satellite);n.putBoolean("deterrence",deterrence);n.putBoolean("noahComplete",noahComplete);
-            n.putLong("nextRaid",nextRaid);n.putLong("jamUntil",jamUntil);n.putInt("satellitesLaunched",satellitesLaunched);return n;
+            n.putLong("nextRaid",nextRaid);n.putLong("jamUntil",jamUntil);n.putInt("satellitesLaunched",satellitesLaunched);
+            writeLosses(n);
+            return n;
         }
         public static State load(CompoundTag n) {
             State s=new State();s.day=n.contains("day")?n.getLong("day"):-1;s.rotation=n.getInt("rotation");
@@ -142,6 +176,7 @@ public final class Campaign {
             for(Tag t:n.getList("merchantAccepted",Tag.TAG_STRING))s.merchantAccepted.add(t.getAsString());
             for(Tag t:n.getList("merchantCompleted",Tag.TAG_STRING))s.merchantCompleted.add(t.getAsString());
             s.blueprint = BlueprintContract.load(n.getCompound("blueprintContract"));
+            for (int i = 0; i < s.losses.length; ++i) s.losses[i] = RaidLoss.read(n.getCompound("raidLoss" + i));
             s.dailyInitialized=n.contains("dailyMissions",Tag.TAG_LIST);List<Mission> board=new ArrayList<>();for(Tag t:n.getList("dailyMissions",Tag.TAG_COMPOUND))board.add(Mission.load((CompoundTag)t));s.dailyMissions=List.copyOf(board);
             for(Tag t:n.getList("issuedMissions",Tag.TAG_STRING))s.issuedMissions.add(t.getAsString());
             for(Tag t:n.getList("issuedAppearances",Tag.TAG_STRING))s.issuedAppearances.add(t.getAsString());
@@ -202,6 +237,16 @@ public final class Campaign {
         if(account.balance>Economy.MAX_MONEY-m.reward())throw new IllegalArgumentException("残高上限です");
         Economy.State after=account.copy();after.balance+=m.reward();Economy.rewardStanding(after,m.merchant(),5);s.claimed|=1<<slot;return after;
     }
+    // GN-023, GN-034: Only the designated owner can lose to a still-active GN raid.
+    public static int attackingFaction(CompoundTag actor, UUID owner, long now) {
+        if (!actor.getBoolean("gnfrontier_raid") || !actor.hasUUID("gnfrontier_raid_target")
+                || !owner.equals(actor.getUUID("gnfrontier_raid_target"))
+                || now >= actor.getLong("gnfrontier_raid_expires")
+                || !actor.contains("gnfrontier_faction", Tag.TAG_INT)) return -1;
+        int faction = actor.getInt("gnfrontier_faction");
+        return faction == 0 || faction == 1 ? faction : -1;
+    }
+
     public static int raidTier(int alert) {return alert>=85?3:alert>=60?2:alert>=30?1:0;}
     public static boolean satelliteOnline(State c,long tick){return c.satellite && c.uplinkUntil>0 && c.uplinkUntil>=tick && c.uplinkUntil-tick<=100;}
     public static boolean deterrenceOnline(State c,long tick){return c.deterrence && c.deterrenceUntil>0 && c.deterrenceUntil>=tick && c.deterrenceUntil-tick<=100;}

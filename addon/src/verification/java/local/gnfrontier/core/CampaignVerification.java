@@ -9,8 +9,49 @@ public final class CampaignVerification {
     private static int checks;
     private static void check(boolean ok,String why){checks++;if(!ok)throw new AssertionError(why);}
     private static void reject(Runnable op){checks++;try{op.run();}catch(IllegalArgumentException expected){return;}throw new AssertionError("Invalid mission accepted");}
+    // GN-023, GN-030, GN-034, GN-107: Legacy saves, unrelated actors and the financial boundary.
+    private static void verifyRaidLoss(UUID player) {
+        var actor = new CompoundTag();
+        actor.putBoolean("gnfrontier_raid", true);
+        actor.putLong("gnfrontier_raid_expires", 101L);
+        actor.putInt("gnfrontier_faction", 0);
+        check(Campaign.attackingFaction(actor, player, 100) == -1, "Unassigned raid");
+        actor.putUUID("gnfrontier_raid_target", player);
+        check(Campaign.attackingFaction(actor, player, 100) == 0, "Active east raid");
+        check(Campaign.attackingFaction(actor, UUID.randomUUID(), 100) == -1, "Wrong owner");
+        check(Campaign.attackingFaction(actor, player, 101) == -1, "Expired raid");
+        actor.putInt("gnfrontier_faction", 1);
+        check(Campaign.attackingFaction(actor, player, 90) == 1, "Active west raid");
+        actor.putInt("gnfrontier_faction", 3);
+        check(Campaign.attackingFaction(actor, player, 90) == -1, "Unaffiliated actor");
+        actor.remove("gnfrontier_faction");
+        check(Campaign.attackingFaction(actor, player, 90) == -1, "Missing faction");
+        actor.putBoolean("gnfrontier_raid", false);
+        actor.putInt("gnfrontier_faction", 0);
+        check(Campaign.attackingFaction(actor, player, 90) == -1, "Non-raid");
+        var data = new WorldState();
+        var account = data.account(player);
+        account.balance = 12345;
+        account.reputation[0] = -42;
+        account.traderReputation[3] = 56;
+        var before = WorldState.encode(account);
+        var campaign = data.campaign(player);
+        check(Campaign.State.load(campaign.save()).loss(0)==null, "Legacy save has no report");
+        campaign.recordLoss(0,3,24L);
+        campaign.recordLoss(1,5,88L);
+        campaign.recordLoss(0,6,43L);
+        Campaign.refreshForDay(campaign,player,7);
+        var copy = WorldState.load(data.save(new CompoundTag()));
+        check(before.equals(WorldState.encode(copy.account(player))), "No balance, stock or reputation penalty");
+        var c = copy.campaign(player);
+        check(c.loss(0).equals(new Campaign.RaidLoss(2,6,43L)) &&
+                c.loss(1).equals(new Campaign.RaidLoss(1,5,88L)), "Independent persistent loss records");
+        check(c.clientSnapshot().getCompound("raidLoss0").getInt("total")==2, "Reports delivered to PDA");
+    }
+
     public static void main(String[] args) {
         UUID player=UUID.fromString("01234567-89ab-cdef-0123-456789abcdef");
+        verifyRaidLoss(player);
         for(int rotation=0;rotation<Campaign.MISSIONS.size();rotation++)for(int slot=0;slot<3;slot++) {
             final int selected=slot;
             Campaign.State state=new Campaign.State();Campaign.refresh(state,player,0);state.rotation=rotation;

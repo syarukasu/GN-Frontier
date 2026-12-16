@@ -127,8 +127,13 @@ def release_notes():
 
 def lookup(query):
     ledger = json.loads((ROOT / 'pack/modification-id-register.json').read_text('utf-8'))
+    review = ledger['part5_review']
     if re.fullmatch(r'GN-\d+', query, re.IGNORECASE):
         found = [row for row in ledger['entries'] if row['id'].casefold() == query.casefold()]
+        for row in found:
+            if row['id'] in review['ids']:
+                issues = [issue for issue in review['issues'] if row['id'] in issue['ids']]
+                row['part5_review'] = issues or ('GN側の制約・測定範囲' if row['id'] in review['local_limits'] else '本家仕様の確認待ち')
     else:
         lock = json.loads((ROOT / 'pack/runtime.lock.json').read_text('utf-8'))
         needle = query.casefold()
@@ -140,6 +145,9 @@ def lookup(query):
         for row in ledger['entries']:
             if any(needle in row.get(key, '').casefold() for key in ('initial_title', 'current_change', 'pending')):
                 found.append({key: row[key] for key in ('id', 'initial_title', 'coverage', 'current_change', 'pending') if key in row})
+        for issue in review['issues']:
+            if any(needle in issue[key].casefold() for key in ('previous_gap', 'result')):
+                found.append(issue)
     print(json.dumps(found, ensure_ascii=False, indent=2))
 
 

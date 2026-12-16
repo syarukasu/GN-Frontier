@@ -59,6 +59,10 @@ assert.equal(get('gnfrontier:power_belt_mode').output, 'create_biotech:power_bel
 
 // GN-006, GN-009, GN-119: Confirm that all stages connect to the next recipe.
 const kinetics = 'create:crafting/kinetics/'
+// GN-010, GN-119: The mill and fan may still be built before steel, new shafts may not.
+assert(removed.has(kinetics + 'shaft') && removed.has('create:cutting/andesite_alloy'))
+assert(!removed.has('create:shaft'), 'Do not remove unrelated assembly recipes with shaft by-products')
+assert.deepEqual(get('gnfrontier:shaft'), { output: '8x create:shaft', pattern: ['S', 'S'], key: { S: 'tfmg:steel_ingot' } })
 for (const part of ['whisk', 'basin', 'mechanical_mixer', 'millstone', 'mechanical_press']) {
   assert(removed.has(kinetics + part))
   assert.equal(get(kinetics + part).output, 'create:' + part)
@@ -92,12 +96,40 @@ for (const suffix of ['city', 'edge']) {
   for (const building of ['bigmall', 'floodedmalll3ya', 'gianthospital']) {
     assert(choices.some(s => s.value === 'lostcities:' + building && s.factor > 0), suffix + '/' + building)
   }
+  assert.equal(choices.some(s => s.value === 'lostcities:mbd' && s.factor > 0), suffix === 'city')
 }
 const fixtures = json('overlay/kubejs/data/gnfrontier/tags/blocks/fixture_drops.json').values
-assert.deepEqual(fixtures.sort(), ['doomsday_decoration:cashregister', 'doomsday_decoration:firehydrant_2'])
+// GN-012, GN-015, GN-121: The unstocked shelf and second ATM are intentionally absent.
+const shelves = [2, 3, 4, 5, 6].map(n => 'goodsshelves_' + n)
+const machines = ['', '_2', '_3', '_4'].map(s => 'vendingmachine' + s)
+const blocks = ['cashregister', 'firehydrant_2', 'atm', ...shelves, ...machines]
+assert.deepEqual([...fixtures].sort(), blocks.map(name => 'doomsday_decoration:' + name).sort())
+const shipped = new Set(json('pack/source-paths.json').map(row => row.source))
+function poolAt(mod, block) {
+  const file = 'overlay/kubejs/data/' + mod + '/loot_tables/blocks/' + block + '.json'
+  assert(shipped.has(file), file)
+  return json(file).pools[0]
+}
 for (const id of fixtures) {
   const [mod, block] = id.split(':')
-  assert(json('overlay/kubejs/data/' + mod + '/loot_tables/blocks/' + block + '.json').pools.length)
+  const pool = poolAt(mod, block)
+  assert(pool.conditions.some(c => c.condition === 'minecraft:survives_explosion'))
+  if (shelves.includes(block) || machines.includes(block)) {
+    const table = shelves.includes(block) ? 'goods_shelf' : 'vending'
+    assert.deepEqual(pool.entries, [{type: 'minecraft:loot_table', name: 'gnfrontier:blocks/' + table}])
+    const entries = poolAt('gnfrontier', table).entries
+    assert(entries.length && entries.every(row => row.name.startsWith('survival_instinct:')))
+  }
+  if (block === 'atm') assert(pool.entries[0].name.startsWith('jackseconomy:'))
+}
+// GN-031, GN-069: Compare the normal board with the saved, time-coded PDA reference.
+const reference = json('pack/pda-reference-0.2.8.json')
+const catalog = json('overlay/kubejs/data/gnfrontier/daily_missions/catalog.json')
+for (const task of [...reference.observations.filter(row => row.title), reference.additionalReference]) {
+  const template = catalog.templates.find(t => t.featured && t.title === task.title)
+  assert(template, task.title)
+  const target = template.targets[0]
+  assert.equal(target.counts[0] * target.unit_reward + target.base_reward, task.reward, task.title)
 }
 for (const locale of ['ja_jp', 'en_us']) {
   const file = 'assets/gnfrontier/lang/' + locale + '.json'

@@ -9970,5 +9970,53 @@
   {
     "path": "kubejs/assets/tacz_bandits/lang/ja_jp.json",
     "source": "overlay/kubejs/assets/tacz_bandits/lang/ja_jp.json"
+  },
+  {
+    "path": "kubejs/data/doomsday_decoration/loot_tables/blocks/atm.json",
+    "source": "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/atm.json"
+  },
+  {
+    "path": "kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_2.json",
+    "source": "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_2.json"
+  },
+  {
+    "path": "kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_3.json",
+    "source": "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_3.json"
+  },
+  {
+    "path": "kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_4.json",
+    "source": "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_4.json"
+  },
+  {
+    "path": "kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_5.json",
+    "source": "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_5.json"
+  },
+  {
+    "path": "kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_6.json",
+    "source": "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_6.json"
+  },
+  {
+    "path": "kubejs/data/doomsday_decoration/loot_tables/blocks/vendingmachine.json",
+    "source": "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/vendingmachine.json"
+  },
+  {
+    "path": "kubejs/data/doomsday_decoration/loot_tables/blocks/vendingmachine_2.json",
+    "source": "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/vendingmachine_2.json"
+  },
+  {
+    "path": "kubejs/data/doomsday_decoration/loot_tables/blocks/vendingmachine_3.json",
+    "source": "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/vendingmachine_3.json"
+  },
+  {
+    "path": "kubejs/data/doomsday_decoration/loot_tables/blocks/vendingmachine_4.json",
+    "source": "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/vendingmachine_4.json"
+  },
+  {
+    "path": "kubejs/data/gnfrontier/loot_tables/blocks/goods_shelf.json",
+    "source": "overlay/kubejs/data/gnfrontier/loot_tables/blocks/goods_shelf.json"
+  },
+  {
+    "path": "kubejs/data/gnfrontier/loot_tables/blocks/vending.json",
+    "source": "overlay/kubejs/data/gnfrontier/loot_tables/blocks/vending.json"
   }
 ]

@@ -24,6 +24,12 @@ public final class MarketGoods {
 
     private MarketGoods(){}
     public static ItemStack stack(String offer,String item){
+        // GN-032, GN-099: Use the same item identity as existing residential salvage.
+        if (offer.equals("ammo_medium")) {
+            ItemStack stack = new ItemStack(TradeService.item(item));
+            stack.getOrCreateTag().putString("AmmoId", "hamster:medium_ammo");
+            return stack;
+        }
         if(offer.equals("market_milk")){
             var stack=new ItemStack(TradeService.item(item));stack.getOrCreateTag().putString("ConsumableId","lrtactical:condensed_milk");return stack;
         }

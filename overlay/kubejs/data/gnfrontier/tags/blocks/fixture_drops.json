@@ -2,6 +2,16 @@
   "replace": false,
   "values": [
     "doomsday_decoration:firehydrant_2",
-    "doomsday_decoration:cashregister"
+    "doomsday_decoration:cashregister",
+    "doomsday_decoration:goodsshelves_2",
+    "doomsday_decoration:goodsshelves_3",
+    "doomsday_decoration:goodsshelves_4",
+    "doomsday_decoration:goodsshelves_5",
+    "doomsday_decoration:goodsshelves_6",
+    "doomsday_decoration:vendingmachine",
+    "doomsday_decoration:vendingmachine_2",
+    "doomsday_decoration:vendingmachine_3",
+    "doomsday_decoration:vendingmachine_4",
+    "doomsday_decoration:atm"
   ]
 }

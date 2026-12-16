@@ -11,6 +11,55 @@ public final class ModularDeliveryVerification {
     private static void check(boolean ok,String reason){checks++;if(!ok)throw new AssertionError(reason);}
     private static void reject(Runnable action){checks++;try{action.run();}catch(IllegalArgumentException expected){return;}throw new AssertionError("Invalid modular delivery accepted");}
     private static Campaign.State board(Campaign.Mission m){Campaign.State s=new Campaign.State();s.day=0;s.dailyInitialized=true;s.dailyMissions=List.of(m);s.issuedMissions.add(m.id());s.issuedAppearances.add(m.appearance());return s;}
+    // GN-031, GN-063, GN-069: Check normal draws with real NBT round trips, without forcing the board.
+    private static void verifyFeatured(UUID player) {
+        Map<String, Long> payouts = Map.of("ジャンク屋",300L,"装甲輸送路",3000L,"海の藻屑",1500L,"空の害虫",3000L);
+        Set<String> seen = new HashSet<>();
+        var saved = new Campaign.State();
+        for (int day = 0; day < 12; day++) {
+            Campaign.refreshForDay(saved, player, day);
+            int featured = 0;
+            for (int i = 0; i < saved.dailyMissions.size(); ++i) {
+                var m = Campaign.mission(saved, i);
+                if (!payouts.containsKey(m.title())) continue;
+                check(++featured == 1 && seen.add(m.title()), "Only one featured request, issued once");
+                check(m.reward() == payouts.get(m.title()), "Observed reward " + m.title());
+                int slot = i;
+                String token = Campaign.token(saved, slot);
+                Campaign.accept(saved, slot, token);
+                var state = Campaign.State.load(saved.save());
+                var account = new Economy.State();
+                if (m.kind() == Campaign.Kind.DELIVERY) {
+                    check(m.count()==8 && m.item().equals("anomalyzone:control_board"), "Eight intact boards");
+                    reject(() -> Campaign.claim(state, account, slot, token, 7));
+                } else {
+                    String target = switch (m.kind()) {
+                        case VEHICLE -> "superbwarfare:bmp_2";
+                        case HELICOPTER -> "superbwarfare:ah_6";
+                        case SHIP -> "superbwarfare:speedboat";
+                        default -> throw new AssertionError(m.kind());
+                    };
+                    check(m.count()==(m.kind()==Campaign.Kind.VEHICLE ? 2 : 1), "Required count");
+                    check(!Campaign.credit(state,Campaign.Kind.HUNT,UUID.randomUUID(),target), "Wrong family excluded");
+                    if (m.kind() != Campaign.Kind.SHIP)
+                        check(!Campaign.credit(state,m.kind(),UUID.randomUUID(),"minecraft:cow"), "Wrong model refused");
+                    for (int k = 0; k < m.count(); k++) {
+                        UUID entity = UUID.randomUUID();
+                        check(Campaign.credit(state,m.kind(),entity,target), "Correct target credited");
+                        check(!Campaign.credit(state,m.kind(),entity,target), "Repeated entity refused");
+                    }
+                }
+                var paid = Campaign.claim(state,account,slot,token,m.count());
+                check(paid.balance==m.reward() && account.balance==0, "Exact independent reward");
+                reject(() -> Campaign.claim(state,paid,slot,token,m.count()));
+                Campaign.refreshForDay(state, player, day+1);
+                reject(() -> Campaign.accept(state,slot,token));
+            }
+            saved = Campaign.State.load(saved.save());
+        }
+        check(seen.equals(payouts.keySet()), "All four recorded requests reachable");
+    }
+
     private static JsonObject limitFixture(JsonObject source,int firstCount){
         JsonObject doc=source.deepCopy(),m=doc.getAsJsonObject("deliveries");JsonArray selected=new JsonArray(),ids=new JsonArray();
         for(int i=0;i<3;i++){
@@ -61,7 +110,7 @@ public final class ModularDeliveryVerification {
             if(m.requirements().size()==3)multi=m;
         }
         check(sizes.equals(Set.of(1,2,3)),"All requested bundle sizes reachable");check(seenItems.equals(pool.items().keySet()),"Every material reachable");check(seenPurposes.size()==pool.purposes().size(),"Every purpose reachable");
-        DailyMissions.install(catalog);UUID player=new UUID(1,8);Campaign.State s=new Campaign.State(),same=new Campaign.State(),other=new Campaign.State();Campaign.refresh(s,player,0);Campaign.refresh(same,player,0);Campaign.refresh(other,new UUID(1,9),0);
+        DailyMissions.install(catalog);UUID player=new UUID(1,8);verifyFeatured(player);Campaign.State s=new Campaign.State(),same=new Campaign.State(),other=new Campaign.State();Campaign.refresh(s,player,0);Campaign.refresh(same,player,0);Campaign.refresh(other,new UUID(1,9),0);
         check(s.dailyMissions.equals(same.dailyMissions)&&!s.dailyMissions.equals(other.dailyMissions),"Deterministic per-player daily draw");
         for(int user=0;user<4;user++){
             Campaign.State history=new Campaign.State();Set<String> ids=new HashSet<>(),appearances=new HashSet<>(),contents=new HashSet<>();
@@ -87,6 +136,7 @@ public final class ModularDeliveryVerification {
         JsonObject bad=doc.deepCopy();bad.getAsJsonObject("deliveries").getAsJsonArray("titles").get(0).getAsJsonObject().addProperty("text","{missing}");reject(()->DailyMissions.parse(bad));
         JsonObject tiny=doc.deepCopy();var modules=tiny.getAsJsonObject("deliveries");
         for(String key:List.of("items","requesters","purposes","titles","openings","circumstances","instructions","endings")){JsonArray one=new JsonArray();one.add(modules.getAsJsonArray(key).get(0));modules.add(key,one);}
+        tiny.getAsJsonArray("templates").asList().removeIf(t -> t.getAsJsonObject().has("featured"));
         var purpose=modules.getAsJsonArray("purposes").get(0).getAsJsonObject();
         JsonArray soleItem=new JsonArray();soleItem.add(modules.getAsJsonArray("items").get(0).getAsJsonObject().get("id"));purpose.add("items",soleItem);
         JsonArray soleRequester=new JsonArray();soleRequester.add(modules.getAsJsonArray("requesters").get(0).getAsJsonObject().get("id"));purpose.add("requesters",soleRequester);

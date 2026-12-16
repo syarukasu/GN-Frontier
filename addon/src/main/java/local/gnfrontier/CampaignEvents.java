@@ -55,7 +55,9 @@ public final class CampaignEvents {
                 p.sendSystemMessage(Component.translatable("message.gnfrontier.blueprint.progress"));
             }
         }
+        // GN-031, GN-069: Only a hostile vehicle verified above may advance a vehicle objective.
         Campaign.Kind kind=null;
+        if (id.equals("superbwarfare:bmp_2")) kind = Campaign.Kind.VEHICLE;
         if(id.contains("boat") || id.contains("ship") || id.endsWith(":type_22"))kind=Campaign.Kind.SHIP;
         if(id.contains("ah_6") || id.contains("ah_64") || id.contains("mi_24") || id.contains("mi_28") || id.contains("helicopter") || id.contains("uh_60"))kind=Campaign.Kind.HELICOPTER;
         if(kind!=null)credit(p,kind,vehicle.getUUID(),id);

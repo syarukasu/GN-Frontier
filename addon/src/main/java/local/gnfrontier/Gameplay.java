@@ -107,7 +107,7 @@ public final class Gameplay {
     @SubscribeEvent(priority = EventPriority.LOWEST) public void interact(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || !active(p.level()) || event.getHand() != InteractionHand.MAIN_HAND || event.isCanceled()) return;
         ServerLevel level = p.serverLevel(); BlockPos pos = event.getPos(); BlockState state = level.getBlockState(pos);
-        // GN-024: Refuse natural and unhygienic beds.
+        // GN-024: Only the unhygienic tag prevents use. BedLoot handles natural drops.
         if (state.is(Frontier.UNHYGIENIC_BEDS)) {
             event.setCanceled(true); event.setCancellationResult(InteractionResult.FAIL);
             p.displayClientMessage(Component.translatable("message.gnfrontier.unhygienic_bed"), true);
@@ -155,7 +155,9 @@ public final class Gameplay {
     private static void drop(ServerLevel level, BlockPos pos, ItemStack stack) { Block.popResource(level, pos, stack); }
     @SubscribeEvent(priority = EventPriority.LOWEST) public void placed(BlockEvent.EntityPlaceEvent event) {
         if (event.isCanceled() || !(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Player) || !active(level)) return;
-        BlockState state = event.getPlacedBlock(); if (!salvage(state) && !(state.getBlock() instanceof BedBlock)) return;
+        // GN-015, GN-121: Remember player-built shop fixtures just like other placed salvage.
+        BlockState state = event.getPlacedBlock();
+        if (!salvage(state) && !state.is(Frontier.FIXTURE_DROPS) && !(state.getBlock() instanceof BedBlock)) return;
         WorldState data = WorldState.get(level); data.placedBlocks.add(key(level, event.getPos()));
         if (state.getBlock() instanceof BedBlock) {
             BlockPos other = event.getPos().relative(state.getValue(BedBlock.FACING), state.getValue(BedBlock.PART) == BedPart.FOOT ? 1 : -1);

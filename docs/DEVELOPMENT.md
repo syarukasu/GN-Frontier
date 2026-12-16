@@ -23,7 +23,7 @@ python tools/project.py lookup biotech
 
 `video_evidence.py` は確認状況に記録した時刻と該当行だけを返します。新しい回は `--url <YouTube動画URL>` で指定し、手元のVTT/SRTを `--captions <ファイル>` で渡すと、字幕中の候補時刻も抽出します。VTTを `local/video-evidence/<動画ID>.vtt` に置けば次回も使えます。`--media <手元の動画>` を付けると、該当時刻の静止画をFFmpegで切り出し、次回の照合にも使えるよう同じ `local/` 配下に保存します。字幕は候補の絞り込みに使い、アイコンや挙動を確かめた箇所の根拠を確認状況へ追記します。
 
-`project.py lookup` はGN番号で台帳、自由語で改変内容・未確定点と固定配布一覧を検索します。
+`project.py lookup` はGN番号で台帳とPart 5の対応履歴、自由語で改変内容・未確定点・対応履歴・固定配布一覧を検索します。
 
 <a id="inventory"></a>
 
@@ -32,6 +32,7 @@ python tools/project.py lookup biotech
 1. [台帳](../pack/modification-id-register.json)の該当行で `current_change` と `coverage` を更新します。`implemented` は記載した機能を実装、`partial` は一部・暫定、`research` は調査中、`maintenance` は環境・保守です。一部・暫定と調査中では `pending` に残る疑問を記録します。調査中だけ `state` を `investigating` にします。
 2. Java・KubeJSの変更箇所は直前のコメントにGN番号を入れます。JSONなどは `data_sources` に相対パスを記載し、必要なら末尾に `#` とファイル中で一意になる文字列を加えます。`source_evidence` は映像の時刻や原版の照合先、`verification` は検査範囲の記録です。
 3. 下のコマンドで台帳の `implementation` と[改変一覧](INVENTORY.md)を再生成します。行番号を手で更新する必要はありません。CIは更新漏れ、未登録ID、データの参照先、主要な製作経路とモールの候補を検査します。
+4. [0.5.1の一部・暫定72件](PART5_GAPS.md)も同時に生成します。台帳の `part5_review.ids` は当時の対象を固定したものです。確認できた不足は `issues` でGN番号と時刻に結び、動作を反映した項目も本家未特定の値は各行の `pending` に残します。後から調査が進んでも当時の対象番号は消しません。
 
 ```sh
 python tools/project.py lookup 歯車
@@ -41,6 +42,8 @@ node tools/test_progression.js
 ```
 
 Lost Citiesの条件読み込みと対象外データの保持は `addon` 内で `gradlew verifyCityContents` を実行します。
+
+<a id="prism-local"></a>
 
 ## 手元のPrism用ZIP
 

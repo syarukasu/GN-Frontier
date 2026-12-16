@@ -13,15 +13,25 @@ public final class DailyMissions {
     public record Target(String id,String label,String item,String gunId,List<String> entities,
                          List<Integer> counts,String unit,long unitReward,long baseReward) {}
     public record Template(String id,Campaign.Kind kind,Economy.Merchant merchant,String title,
-                           List<Phrase> openings,List<Phrase> middles,List<Phrase> endings,List<Target> targets) {
+                           List<Phrase> openings,List<Phrase> middles,List<Phrase> endings,List<Target> targets,boolean featured) {
         public int variants(){return Math.multiplyExact(openings.size()*middles.size()*endings.size(),targets.stream().mapToInt(t->t.counts.size()).sum());}
     }
     public record Catalog(List<Template> templates,int variants,DeliveryModules.Pool deliveries) {}
-    private record Compiled(Catalog catalog,List<Campaign.Mission> variants) {}
+    private record Compiled(Catalog catalog,List<Campaign.Mission> variants,List<Campaign.Mission> featured) {}
     private static volatile Compiled active;
     private DailyMissions() {}
     public static Catalog catalog(){Compiled data=active;return data==null?null:data.catalog;}
-    public static void install(Catalog catalog){Objects.requireNonNull(catalog);List<Campaign.Mission> variants=new ArrayList<>();for(int i=0;i<catalog.variants;i++)variants.add(variant(catalog,i));active=new Compiled(catalog,List.copyOf(variants));}
+    // GN-031, GN-069: Authored requests participate in normal boards and share the same history.
+    public static void install(Catalog catalog) {
+        List<Campaign.Mission> variants = new ArrayList<>(), featured = new ArrayList<>();
+        int index = 0;
+        for (var template : catalog.templates()) {
+            var pool = template.featured() ? featured : variants;
+            int count = template.variants();
+            for (int i = 0; i < count; i++) pool.add(variant(catalog, index++));
+        }
+        active = new Compiled(catalog, List.copyOf(variants), List.copyOf(featured));
+    }
     private static String id(JsonObject o,String key){String v=o.get(key).getAsString();if(!v.matches("[a-z0-9_]{1,48}"))throw new IllegalArgumentException("Invalid mission ID: "+v);return v;}
     private static String text(JsonObject o,String key,int max){String v=o.get(key).getAsString();if(v.isBlank()||v.length()>max||v.contains("\u00a7"))throw new IllegalArgumentException("Invalid mission text: "+key);return v;}
     private static int number(JsonObject o,String key,int min,int max){int v=o.get(key).getAsBigDecimal().intValueExact();if(v<min||v>max)throw new IllegalArgumentException("Invalid mission number: "+key);return v;}
@@ -45,7 +55,7 @@ public final class DailyMissions {
                 List<String> entities=new ArrayList<>();if(o.has("entities"))for(JsonElement entity:o.getAsJsonArray("entities"))entities.add(resource(entity.getAsString()));
                 if(entities.size()>32||new HashSet<>(entities).size()!=entities.size())throw new IllegalArgumentException("Invalid entity targets");
                 if(kind==Campaign.Kind.DELIVERY?(item.isEmpty()||!entities.isEmpty()):(!item.isEmpty()||!gun.isEmpty()))throw new IllegalArgumentException("Mismatched objective payload");
-                if((kind==Campaign.Kind.HUNT||kind==Campaign.Kind.SOLDIER)&&entities.isEmpty())throw new IllegalArgumentException("A hunt needs explicit entity IDs");
+                if((kind==Campaign.Kind.HUNT||kind==Campaign.Kind.SOLDIER||kind==Campaign.Kind.VEHICLE)&&entities.isEmpty())throw new IllegalArgumentException("A hunt needs explicit entity IDs");
                 if(!gun.isEmpty()&&!item.equals("tacz:modern_kinetic_gun"))throw new IllegalArgumentException("Gun ID requires TaCZ gun item");
                 List<Integer> counts=new ArrayList<>();for(JsonElement count:o.getAsJsonArray("counts")) {
                     int n=count.getAsBigDecimal().intValueExact();if(n<1||n>(kind==Campaign.Kind.DELIVERY?512:64)||counts.contains(n)||counts.size()>=32)throw new IllegalArgumentException("Invalid count variant");counts.add(n);}
@@ -53,7 +63,9 @@ public final class DailyMissions {
                 targets.add(new Target(targetId,text(o,"label",64),item,gun,List.copyOf(entities),List.copyOf(counts),text(o,"unit",8),number(o,"unit_reward",1,100000),number(o,"base_reward",0,100000)));
             }
             if(targets.isEmpty())throw new IllegalArgumentException("No mission targets");
-            Template t=new Template(id,kind,merchant,text(row,"title",80),phrases(row,"openings"),phrases(row,"middles"),phrases(row,"endings"),List.copyOf(targets));
+            Template t=new Template(id,kind,merchant,text(row,"title",80),phrases(row,"openings"),phrases(row,"middles"),phrases(row,"endings"),List.copyOf(targets),
+                    row.has("featured") && row.get("featured").getAsBoolean());
+            if (t.featured && (schema != 2 || t.variants() != 1)) throw new IllegalArgumentException("A featured task must be a single schema 2 variant");
             variants=Math.addExact(variants,t.variants());if(variants>200000)throw new IllegalArgumentException("Daily catalog too large");out.add(t);
             delivery|=kind==Campaign.Kind.DELIVERY;ground|=kind==Campaign.Kind.HUNT||kind==Campaign.Kind.SOLDIER;
         }
@@ -127,6 +139,7 @@ public final class DailyMissions {
         return null;
     }
     private static Campaign.Mission combat(Compiled data,Campaign.State state,Set<String> today,SplittableRandom random,boolean ground){
+        if (data.variants.isEmpty()) return null;
         int start=random.nextInt(data.variants.size());
         for(int pass=0;pass<4;pass++)for(int i=0;i<data.variants.size();i++){
             var mission=data.variants.get((start+i)%data.variants.size());if(mission.kind()==Campaign.Kind.DELIVERY)continue;
@@ -135,13 +148,24 @@ public final class DailyMissions {
         }
         return null;
     }
+    private static Campaign.Mission featured(Compiled data, Campaign.State state, Set<String> today, SplittableRandom random) {
+        if (data.featured.isEmpty()) return null;
+        int start = random.nextInt(data.featured.size());
+        for (int i = 0; i < data.featured.size(); ++i) {
+            var mission = data.featured.get((start + i) % data.featured.size());
+            if (available(state, today, mission, true)) return mission;
+        }
+        return null;
+    }
     private static List<Campaign.Mission> drawModules(Compiled data,Campaign.State state,UUID player,long day){
         for(var mission:state.dailyMissions)state.issuedContents.add(mission.contentKey());
         SplittableRandom random=new SplittableRandom(player.getMostSignificantBits()^Long.rotateLeft(player.getLeastSignificantBits(),19)^day*0x9e3779b97f4a7c15L);
         List<Campaign.Mission> board=new ArrayList<>();Set<String> today=new HashSet<>();
         for(int slot=0;slot<3&&state.issuedMissions.size()<MAX_HISTORY;slot++){
-            Campaign.Mission chosen=null;boolean delivery=slot==0||(slot==2&&random.nextInt(4)!=0);
-            chosen=delivery?delivery(data,state,today,random):combat(data,state,today,random,slot==1);
+            // GN-031, GN-069: Keep the delivery and ground slots. At most one featured request per day.
+            Campaign.Mission chosen = slot == 2 ? featured(data, state, today, random) : null;
+            boolean delivery = slot == 0 || (slot == 2 && random.nextInt(4) != 0);
+            if (chosen == null) chosen=delivery?delivery(data,state,today,random):combat(data,state,today,random,slot==1);
             // Exhaustion never weakens the content guard. Fill spare slots from the other kind.
             if(chosen==null)chosen=delivery?combat(data,state,today,random,false):delivery(data,state,today,random);
             if(chosen==null)continue;

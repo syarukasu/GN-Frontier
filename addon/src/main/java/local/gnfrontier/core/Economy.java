@@ -30,6 +30,8 @@ public final class Economy {
         new Offer("market_milk",Merchant.BLACK,"lrtactical:consumable",1,20,0,0,24),
         new Offer("market_energy",Merchant.BLACK,"survival_instinct:energy_can",1,10,0,0,24),
         new Offer("market_wine",Merchant.BLACK,"survival_instinct:wine",1,15,0,0,24),
+        // GN-030, GN-032, GN-099: Part 3 11:33-11:36, one order is sixteen items for $30.
+        new Offer("ammo_medium", Merchant.BLACK, "tacz:ammo", 16, 30, 0, 0, 24),
         new Offer("market_dagger",Merchant.BLACK,"lrtactical:melee",1,50,0,0,8),
         // GN-124: Keep the Part 5 offer on the existing market entry.
         new Offer("market_french_nail",Merchant.BLACK,"lrtactical:melee",1,50,0,0,8),

@@ -1,4 +1,11 @@
 {
+  "gui.gnfrontier.wallet_missing": "No wallet equipped  /  Account $%s",
+  "gui.gnfrontier.market.name.ammo_medium": "Legacy medium rounds",
+  "gui.gnfrontier.market.description.ammo_medium": "Surplus stock. 16 rounds per pack.",
+  "message.gnfrontier.daily_refreshed": "PDA  Daily requests expired. New requests are available.",
+  "message.gnfrontier.raid_lost": "PDA  Defense failed. %s destroyed your registered bed and its shelter protection is gone.",
+  "gui.gnfrontier.raid_loss": "Defenses lost %s   Latest on day %s",
+  "gui.gnfrontier.raid_loss_location": "Registered bed lost at X %s   Y %s   Z %s",
   "item.gnfrontier.metal_scrap": "Metal Scrap",
   "item.gnfrontier.rough_iron_ingot": "Rough Iron Ingot",
   "item.gnfrontier.aluminum_scrap": "Aluminum Scrap",

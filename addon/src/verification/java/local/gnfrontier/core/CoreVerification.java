@@ -18,6 +18,15 @@ public final class CoreVerification {
     }
     public static void main(String[] args) {
         State s = new State(); s.balance = 1000;
+        // GN-030, GN-032, GN-099: Part 3 11:33-11:36, no account balance for this purchase sequence.
+        var basic = new State();
+        Offer pack = offer("ammo_medium");
+        Trade firstOrder = prepareTrade(basic,pack,Direction.BUY,1,3,0,16,false,65);
+        Trade secondOrder = prepareTrade(firstOrder.after(),pack,Direction.BUY,1,2,0,16,false,65 - firstOrder.walletDebit());
+        check(firstOrder.walletDebit()==30 && secondOrder.walletDebit()==30 && firstOrder.add()==16 && secondOrder.add()==16,
+                "Two orders of sixteen cost 30 dollars each");
+        rejected(() -> prepareTrade(secondOrder.after(),pack,Direction.BUY,1,1,0,16,false,5), "Third purchase is unaffordable");
+        check(secondOrder.after().balance==0, "Failed purchase cannot create funds");
         Offer scrap = offer("scrap");
         Trade buy = prepareTrade(s, scrap, Direction.BUY, 2, 96, 0, 8);
         // GN-030: Confirm both full wallet payment and split payment without altering the input account.

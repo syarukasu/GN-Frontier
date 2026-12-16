@@ -114,6 +114,8 @@ public final class FrontierNetwork {
         n.putBoolean("open", open);
         n.putBoolean("enabled", world.enabled); n.putBoolean("signalLost", Campaign.signalLost(campaign,account,tick)); n.putString("message", message);
         if (!message.isBlank() && !messageTab.isEmpty()) n.putString("messageTab", messageTab);
+        // GN-031, GN-063: A new task day invalidates previous selections and stale claim controls.
+        n.putLong("taskDay", campaign.day);
         n.put("campaign",campaign.clientSnapshot());n.putLong("taskTicksRemaining",world.dailyCycle.remaining());
         n.putBoolean("daylightCycle",player.getServer().overworld().getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DAYLIGHT));
         n.putInt("militaryRank",Campaign.militaryRank(account));n.putBoolean("satelliteOnline",Campaign.satelliteOnline(campaign,tick));n.putBoolean("deterrenceOnline",Campaign.deterrenceOnline(campaign,tick));

@@ -1,4 +1,11 @@
 {
+  "gui.gnfrontier.wallet_missing": "財布が見つかりません　口座 $%s",
+  "gui.gnfrontier.market.name.ammo_medium": "旧式中型弾",
+  "gui.gnfrontier.market.description.ammo_medium": "払い下げ品。1セット16発入り。",
+  "message.gnfrontier.daily_refreshed": "PDA　期限が切れたため、日替わり依頼を更新しました。",
+  "message.gnfrontier.raid_lost": "PDA　防衛失敗。%sに登録ベッドを破壊され、復帰地点の保護が失われました。",
+  "gui.gnfrontier.raid_loss": "防衛失敗 %s回　直近の襲撃は%s日目",
+  "gui.gnfrontier.raid_loss_location": "失った登録ベッドの座標　X %s　Y %s　Z %s",
   "block.gnfrontier.deterrence_station": "戦略抑止拠点",
   "block.gnfrontier.ground_uplink": "衛星通信基地局",
   "block.gnfrontier.mining_rig": "マイニングマシン - 等級Ⅰ",

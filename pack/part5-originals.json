@@ -1,0 +1,452 @@
+{
+  "version": "0.5.3",
+  "archives": {
+    "ad_astra": {
+      "path": "mods/ad_astra-forge-1.20.1-1.15.21.jar",
+      "sha256": "d84dc1182b4c570d955df67b80703dc058ce944c7d9b0702e3577934c96d864c",
+      "members": [
+        "assets/ad_astra/blockstates/launch_pad.json"
+      ]
+    },
+    "anomalyzone": {
+      "path": "mods/Anomaly_Zone-2.1.jar",
+      "sha256": "e80fc6117f0369b3af1ff194abd15a4f6137d5087d436aeacb475e50401b8558",
+      "members": [
+        "com/anomalyzone/EmissionHandler.class",
+        "com/anomalyzone/settings/AzSettings.class",
+        "com/anomalyzone/valhalla/ValhallaBubbleWelcomeHandler.class",
+        "assets/anomalyzone/lang/en_us.json"
+      ]
+    },
+    "campchat": {
+      "path": "mods/campchat-1.0.0.jar",
+      "sha256": "b5068b1d2b41e98dd69c369819b8da0a7d8b5ffc52ead3575092f76fa43e4d4d",
+      "members": [
+        "com/kltyton/campchat/client/gui/CampChatScreen.class",
+        "com/kltyton/campchat/api/CampChatClientApi.class"
+      ]
+    },
+    "chaoszpack": {
+      "path": "mods/chaoszpack v.1.4.1 TacZ.jar",
+      "sha256": "62e8db0ab3748e3dec0cb65467b73e444b4d444ffea2fc9c6ba37442568b5c0b",
+      "members": [
+        "data/lostcities/lostcities/parts/watch_tower1_0_0_0.json",
+        "data/lostcities/lostcities/parts/gianthospital_2_1_3.json",
+        "data/lostcities/lostcities/parts/bigmall_4_2_2.json",
+        "data/lostcities/lostcities/parts/bigmall_4_3_3.json",
+        "data/lostcities/lostcities/parts/floodedmalll3ya_2_1_0.json"
+      ]
+    },
+    "chaoszprojectbandits": {
+      "path": "mods/chaoszproject-bandits-1.0.0-1.20.1.jar",
+      "sha256": "97c9f0d4ee3f5114353af3b23ffa08550682e684f11e853c93930c03881824e8",
+      "members": [
+        "net/chaoscraft/chaoszprojectbandits/PillagerRaidManager.class"
+      ]
+    },
+    "complementary": {
+      "path": "shaderpacks/ComplementaryUnbound_r5.9.3.zip",
+      "sha256": "98ac741dee294d2a3c82d153349148c3bb7fb688c30eb3b49c3b9ac37e968c5a",
+      "members": [
+        "shaders/shaders.properties"
+      ]
+    },
+    "cosmos": {
+      "path": "mods/Cosmic_Horizons_0.0.7.3-forge-1.20.1.jar",
+      "sha256": "46cdac6c72a3788f3ffbd2d6ef0420aad3688a74079c3dbdd84e3e300441c3ca",
+      "members": [
+        "data/cosmos/dimension/earth_moon.json"
+      ]
+    },
+    "create": {
+      "path": "mods/create-1.20.1-6.0.8.jar",
+      "sha256": "6fbb910c367dbce8e4fc7e5bf64b6edd4de980906ed00af8e47e4af843c0d9b0",
+      "members": [
+        "data/create/recipes/crafting/kinetics/hand_crank.json",
+        "data/create/recipes/crafting/kinetics/propeller.json",
+        "data/create/recipes/crafting/kinetics/encased_fan.json",
+        "assets/create/models/block/hand_crank/handle.json"
+      ]
+    },
+    "create_biotech": {
+      "path": "mods/create_biotech-1.20.1-1.3.0.jar",
+      "sha256": "a4a167aeed13841c0b6be43c282f69dadc63c0c7eb4e763d627d2b5c35c18826",
+      "members": [
+        "data/create_biotech/recipes/item_application/power_belt.json",
+        "com/nobodiiiii/createbiotech/content/powerbelt/PowerBeltConversionHandler.class",
+        "com/nobodiiiii/createbiotech/registry/CBConfigs$PowerBelt.class",
+        "com/nobodiiiii/createbiotech/content/powerbelt/PowerBeltBlockEntity.class"
+      ]
+    },
+    "creatingspace": {
+      "path": "mods/creatingspace-1.20.1-1.7.21.jar",
+      "sha256": "1e2f527976cbac9e965adaca6dbc75790341f21dcdf087205748bcc55003e466",
+      "members": [
+        "com/rae/creatingspace/content/life_support/sealer/RoomAtmosphere.class"
+      ]
+    },
+    "curios": {
+      "path": "mods/curios-forge-5.14.1+1.20.1.jar",
+      "sha256": "1e817919a35b37cf30524aaec73f0ca5130452f23f168f844854df282eb8e51f",
+      "members": [
+        "top/theillusivec4/curios/api/CuriosApi.class",
+        "top/theillusivec4/curios/api/type/ISlotType.class"
+      ]
+    },
+    "deepdiving": {
+      "path": "mods/create-deep-diving-forge-1.20.1-1.0.0-beta2.jar",
+      "sha256": "afc1aed2747981aa09ed6f2787cc79a344d3bbcf5968e3de6b4bd4e032b5c4ee",
+      "members": [
+        "assets/deepdiving/textures/mob_effect/hypoxia.png",
+        "assets/deepdiving/textures/mob_effect/blackout.png",
+        "com/diggydwarff/deepdiving/config/DivingConfig.class",
+        "com/diggydwarff/deepdiving/config/PressureProfile.class",
+        "com/diggydwarff/deepdiving/diving/DiverService.class",
+        "com/diggydwarff/deepdiving/client/DivingVision.class"
+      ]
+    },
+    "doomsday_decoration": {
+      "path": "mods/doomsday_decoration-forge-1.20.1-1.2.1.jar",
+      "sha256": "a8727c92e1b15db7c52744c6cc96c1cad50c30cbc06a66b23fabdfbb0cabeb2b",
+      "members": [
+        "assets/doomsday_decoration/blockstates/bed.json",
+        "data/doomsday_decoration/loot_tables/blocks/firehydrant_2.json"
+      ]
+    },
+    "enhancedai": {
+      "path": "mods/enhancedai-3.3.7.5.jar",
+      "sha256": "d0299bf27bdb5f4fa6af1e8fb33b21277f1ba5613a811dd96aecb9f03e941069",
+      "members": [
+        "data/enhancedai/tags/entity_types/mobs/can_equip_fishing_rod.json",
+        "insane96mcp/enhancedai/modules/mobs/fisher/FisherMobs.class",
+        "insane96mcp/enhancedai/modules/mobs/fisher/FishingTargetGoal.class",
+        "insane96mcp/enhancedai/modules/mobs/fisher/FishingHook.class",
+        "insane96mcp/enhancedai/modules/mobs/miner/MinerMobs.class"
+      ]
+    },
+    "evacuation": {
+      "path": "mods/ExfilZones-2.0.jar",
+      "sha256": "4d7c7c67eb5aea6a893f48a2adfedae1b0909bbfbb7dd43c8c75c37f20ce28e5",
+      "members": [
+        "com/example/examplemod/events/ServerEvents.class",
+        "com/example/examplemod/data/PointType.class"
+      ]
+    },
+    "fintastic": {
+      "path": "mods/fintastic-3.2.jar",
+      "sha256": "3759c68e7c28e27f77b921832294267dc9232459ee0744a8e13772b02b635bdc",
+      "members": [
+        "data/fintastic/forge/biome_modifier/add_duckweed.json",
+        "data/fintastic/forge/biome_modifier/add_lotus.json",
+        "data/fintastic/tags/worldgen/biome/duckweed_biomes.json",
+        "data/fintastic/tags/worldgen/biome/lotus_biomes.json",
+        "assets/fintastic/models/block/lotus_pad_flower.json",
+        "assets/fintastic/blockstates/duckweed.json",
+        "assets/fintastic/lang/ja_jp.json",
+        "data/fintastic/advancements/fintastic/insaniquarium.json",
+        "data/fintastic/advancements/fintastic/green_aquatic_thumb.json"
+      ]
+    },
+    "ftbquests": {
+      "path": "mods/ftb-quests-forge-2001.4.22.jar",
+      "sha256": "9ea9d159a78a2724cfe0457b024680fdb52a2126eff9cfa5280a30578f647a68",
+      "members": [
+        "assets/ftbquests/sidebar_buttons.json",
+        "assets/ftbquests/textures/item/book.png",
+        "dev/ftb/mods/ftbquests/quest/task/KillTask.class"
+      ]
+    },
+    "ftbteams": {
+      "path": "mods/ftb-teams-forge-2001.3.2.jar",
+      "sha256": "b1cb4d82ea9f137a87e12a7aaf3329619294b56f7d70337dfd557a76e10b6e07",
+      "members": [
+        "assets/ftbteams/sidebar_buttons.json",
+        "assets/ftbteams/textures/teams.png"
+      ]
+    },
+    "hazardous": {
+      "path": "mods/hazardous-1.20-1.0.3.jar",
+      "sha256": "9bdf4428d63f66c699fdf1909a3ec216c6affee6c5a5fe50be6358bf2f1c4ede",
+      "members": [
+        "mcjty/hazardous/data/objects/HazardSource.class",
+        "mcjty/hazardous/data/DefaultHazardSources.class",
+        "mcjty/hazardous/EventHandlers.class"
+      ]
+    },
+    "immersive_weathering": {
+      "path": "mods/immersive_weathering-1.20.1-2.0.5-forge.jar",
+      "sha256": "b88353d6efe18635bac2d4169e704320987e9678fd683217195dcdcf2c1ca1ba",
+      "members": [
+        "assets/immersive_weathering/blockstates/sand_layer_block.json"
+      ]
+    },
+    "immersivelanterns": {
+      "path": "mods/immersivelanterns-forge-1.0.6-1.20.1.jar",
+      "sha256": "a05339dde22dbb188ee79f634c4737667a983474580208010cf14ea9a74a414d",
+      "members": [
+        "data/curios/tags/items/belt.json",
+        "toni/immersivelanterns/foundation/mixin/DynamicLightsMixin.class",
+        "toni/immersivelanterns/foundation/IrisBridge.class"
+      ]
+    },
+    "incontrol": {
+      "path": "mods/incontrol-1.20-9.5.1.jar",
+      "sha256": "9ec708e1fb194d9fed9ee776b4fb7d44769dce6f3b97b5ba1192b0ebbedfc368",
+      "members": [
+        "mcjty/incontrol/rules/SpawnRule.class"
+      ]
+    },
+    "kick": {
+      "name": "Kick! 1.2.0",
+      "candidate": "Kick-1.2.0.jar",
+      "page": "https://www.curseforge.com/minecraft/mc-mods/kick/files/8856893",
+      "sha256": "f4a40311439427097501dbc4ace1514f2f106dbe08e8596486bf85c744e8096f",
+      "members": [
+        "me/pirot/melee_attack/Config.class",
+        "me/pirot/melee_attack/client/ModKeyBindings.class",
+        "me/pirot/melee_attack/client/render/KickLegRenderer.class",
+        "me/pirot/melee_attack/client/gui/KickCooldownOverlay.class",
+        "me/pirot/melee_attack/server/ServerKickHandler.class"
+      ]
+    },
+    "lootr": {
+      "path": "mods/lootr-forge-1.20-0.7.35.94.jar",
+      "sha256": "01200ee5889e6bcc3c5fa8f32b7b49a4bd58e653699eeb655c6f2dd314e3ce51",
+      "members": [
+        "noobanidus/mods/lootr/config/ConfigManager.class",
+        "noobanidus/mods/lootr/block/LootrBarrelBlock.class",
+        "noobanidus/mods/lootr/block/LootrChestBlock.class"
+      ]
+    },
+    "lostcities": {
+      "path": "mods/lostcities-1.20-7.5.7.jar",
+      "sha256": "1a473ca9e7a1040d5e3b402a42eddd7b2fc34a5f270f9c6d0c604f0c0faa8009",
+      "members": [
+        "mcjty/lostcities/worldgen/lost/cityassets/CityStyle.class",
+        "mcjty/lostcities/worldgen/lost/cityassets/Condition.class"
+      ]
+    },
+    "lrtactical": {
+      "path": "mods/lrtactical-1.20.1-0.4.3.jar",
+      "sha256": "930372cab33e1f563f597c74f9155b5ed25e6f2b0ff7e12dfc86255e1020ef2d",
+      "members": [
+        "me/xjqsh/lrtactical/client/tooltip/ClientMeleeTooltip.class"
+      ]
+    },
+    "mighty_foot": {
+      "name": "Mighty Foot Engaged 1.0.0",
+      "candidate": "mighty-foot-engaged-forge-1.0.0.jar",
+      "page": "https://www.curseforge.com/minecraft/mc-mods/mighty-foot-engaged/files/8811647",
+      "sha256": "84fc776ab8835c22e518069f4162182cf9c1794df56e56b8396c2e0120ecef00",
+      "members": [
+        "com/samuel/mighty_foot/client/MightyFootClient.class",
+        "com/samuel/mighty_foot/network/MightyFootNetworking.class",
+        "assets/mighty_foot/player_animation/kick.animation.json"
+      ]
+    },
+    "miningfarms": {
+      "path": "mods/mining-farms-1.0.2.jar",
+      "sha256": "6659ca421bc082ac434048f28fbbb0c108600519bc8a148bf50b3351e633b2fb",
+      "members": [
+        "acessor/miningfarms/config/HardwareConfig.class",
+        "acessor/miningfarms/entity/FarmEntity.class",
+        "data/miningfarms/recipes/gtx_480.json",
+        "data/miningfarms/recipes/core_2_quad_q6600.json",
+        "assets/miningfarms/lang/en_us.json"
+      ]
+    },
+    "modern_structures": {
+      "path": "mods/modern_structures-1.6.jar",
+      "sha256": "fc83d7ddac4dec14424b289f0b89b33014714c83df267290feb93837aac2c34a",
+      "members": [
+        "data/modern_structures/structures/factory_2.nbt"
+      ]
+    },
+    "oculus": {
+      "path": "mods/oculus-mc1.20.1-1.8.0.jar",
+      "sha256": "0945df0cba0f62b3901dd80c3268e5311b770ece78c78037a45db12ac0425fef",
+      "members": [
+        "net/irisshaders/iris/gui/screen/ShaderPackScreen.class"
+      ]
+    },
+    "parade": {
+      "name": "CMG: Parade Protocol 2.0.0",
+      "candidate": "CMGPP 2.0.0 forge.zip",
+      "page": "https://www.curseforge.com/minecraft/texture-packs/create-military-grade-parade-protocol/files/8132633",
+      "sha256": "60cc817813bfb88cfca53089d5a5837175413ec8e31714cf3484b6876fd1787b",
+      "members": [
+        "assets/create/models/block/hand_crank/handle.json",
+        "assets/create/textures/block/fan_side.png",
+        "assets/create/textures/block/hand_crank_handle.png"
+      ]
+    },
+    "petiteinventory": {
+      "path": "mods/PetiteInventory-TaCZMagazineCompatibilityPatchVIVI2-0.0.1.jar",
+      "sha256": "d08ba5403c16727523d7efefe4d38cd15c2c0609901d8675eeb6a40114302575",
+      "members": [
+        "com/sighs/petiteinventory/init/Area.class",
+        "com/sighs/petiteinventory/loader/EntryLoader.class",
+        "assets/petiteinventory/textures/area.png"
+      ]
+    },
+    "simpleenemymod": {
+      "path": "mods/simpleenemymod-1.20.1-0.1.6-beta-hotfix.jar",
+      "sha256": "503fa7b86fc73b4b64436019635ec2dfba7a5266412d416bd4f48b3f9a072576",
+      "members": [
+        "net/nekoyuni/SimpleEnemyMod/entity/unit/RUunitEntity.class",
+        "net/nekoyuni/SimpleEnemyMod/entity/unit/USunitEntity.class"
+      ]
+    },
+    "skarrier_mobs": {
+      "path": "mods/skarrier_mobs-1.1.2-forge-1.20.1.jar",
+      "sha256": "5d3e067fe9b5ebab5997c64d476ac40e521bcd0dfbf797b65074f132794f1b03",
+      "members": [
+        "data/skarrier_mobs/forge/biome_modifier/slither_matriarch_biome_modifier.json",
+        "data/skarrier_mobs/forge/biome_modifier/slither_spawner_dummy_biome_modifier.json",
+        "net/mcreator/skarriermobs/procedures/SlitherMatriarchNaturalEntitySpawningConditionProcedure.class",
+        "net/mcreator/skarriermobs/procedures/SlitherNaturalEntitySpawningConditionProcedure.class",
+        "net/mcreator/skarriermobs/procedures/SlitherSpawnerDummyOnInitialEntitySpawnProcedure.class",
+        "net/mcreator/skarriermobs/procedures/SlitherMatriarchAttackSummonProcedure.class",
+        "data/skarrier_mobs/loot_tables/entities/slither.json",
+        "data/skarrier_mobs/loot_tables/entities/slither_matriarch.json"
+      ]
+    },
+    "sleeprework": {
+      "path": "mods/sleeprework-FORGE-1.20.1-1.1.0.jar",
+      "sha256": "e124e07bed4d1ff79f42edb33ff09f432117ef748eb40f3fc552070732785347",
+      "members": [
+        "party/lemons/sleeprework/config/SleepReworkConfig.class",
+        "party/lemons/sleeprework/handler/ServerHandler.class",
+        "party/lemons/sleeprework/mixin/ServerLevelMixin.class"
+      ]
+    },
+    "sodiumdynamiclights": {
+      "path": "mods/sodiumdynamiclights-forge-1.0.10-1.20.1.jar",
+      "sha256": "dff5325abb58c0c8526dffb80e764188bde045fd02ca6ed5e2bb76f0897d46f4",
+      "members": [
+        "dev/lambdaurora/lambdynlights/api/DynamicLightHandlers.class"
+      ]
+    },
+    "steel_signal": {
+      "name": "CMG: Steel Signal 2.0.0",
+      "candidate": "CMGSS 2.0.0 forge.zip",
+      "page": "https://modrinth.com/resourcepack/create-military-grade-steel-signal/version/gfEPqm7P",
+      "sha256": "ae50a4b724501a8630f7b2158586faf7d2b6bf3806ef9a4ccf2badd2507f117d",
+      "members": [
+        "assets/create/models/block/hand_crank/handle.json",
+        "assets/create/textures/block/fan_side.png",
+        "assets/create/textures/block/hand_crank_handle.png"
+      ]
+    },
+    "subwild": {
+      "name": "Subterranean Wilderness Revival 1.0.4",
+      "candidate": "subwild-1.0.4-1.20.1.jar",
+      "page": "https://www.curseforge.com/minecraft/mc-mods/subterranean-wilderness-revival/files/7973286",
+      "sha256": "9af7ea45870f481db912b6c561e0b90704bc061d8013ab2d53525e0ed8e6e909",
+      "members": [
+        "assets/subwild/blockstates/sand_patch.json",
+        "assets/subwild/blockstates/gravel_patch.json",
+        "assets/subwild/blockstates/sandstone_pebble.json"
+      ]
+    },
+    "suffuse": {
+      "path": "tacz/Suffuse-GunSmoke-Pack1.0.8-hotfix.zip",
+      "sha256": "16d5ac1f5feaa1ee266463c3834e3b2cb598c3a674250b77c9e41e9d42a317c3",
+      "members": [
+        "assets/suffuse/lang/en_us.json"
+      ]
+    },
+    "survival_instinct": {
+      "path": "mods/survival_instinct-1.0.2-forge-1.20.1.jar",
+      "sha256": "9f73d8ec5fcf6bb6641f46c0484c63dbfc4ed883c73f7dbbad38de8fcc753e62",
+      "members": [
+        "data/survival_instinct/recipes/gas_mask_recipe.json",
+        "assets/survival_instinct/textures/item/stick_with_cloth.png",
+        "net/mcreator/survivalinstinct/procedures/GasMaskHelmetTickEventProcedure.class"
+      ]
+    },
+    "tacz": {
+      "path": "mods/tacz-forge-1.20.1-1.2.0.jar",
+      "sha256": "1c2f2915f76908d396a0da577665c977564c279ccb89d459a00a29225aa45a92",
+      "members": [
+        "com/tacz/guns/client/gameplay/LocalPlayerCrawl.class"
+      ]
+    },
+    "tacz_attributes": {
+      "path": "mods/tacz_attributes-1.4.jar",
+      "sha256": "b15bf462a623d9193046dc382c3e38ac271f385bcac785c389e7e151eb8dd196",
+      "members": [
+        "com/github/leopoko/tacz_attributes/attribute/CustomAttributes.class"
+      ]
+    },
+    "tacz_attributes_addon": {
+      "path": "mods/tacz_attributes_addon-1.5.jar",
+      "sha256": "c24f26fff6ec7bed428a40efc548d4de6140f807f02f51d70aafd81e2edcabe8",
+      "members": [
+        "com/github/leopoko/tacz_attributes_addon/handler/TooltipHandler.class"
+      ]
+    },
+    "tacz_bandits": {
+      "path": "mods/tacz_bandits-1.2.5.jar",
+      "sha256": "348f00909187fc4df69e9f49b07dbf0bc26f028523b9bce117aa1a50a54dcbf1",
+      "members": [
+        "com/stoshka/taczbandits/config/BanditConfig.class",
+        "com/stoshka/taczbandits/entity/BanditEntity.class"
+      ]
+    },
+    "tacz_sewv": {
+      "path": "mods/tacz_sewv-0.1.7.jar",
+      "sha256": "f35d9f65674a19f074c0e09af44cbcafbf9e249ce8014285851f7e7ed9a8a7f8",
+      "members": [
+        "com/neoalive/tacz_sewv/spawn/InfantrySpawner.class",
+        "com/neoalive/tacz_sewv/map/FactionColors.class"
+      ]
+    },
+    "taczexpert": {
+      "path": "mods/taczexpert-0.1.65-1.20.1.jar",
+      "sha256": "072f7be25b99e1e74bbe47453877a8afbf9e01167a8004e2a87cd43470e5bdf2",
+      "members": [
+        "com/ori/taczplus/client/LeanClient.class",
+        "com/ori/taczplus/inventory/InventoryGrid.class"
+      ]
+    },
+    "terralith": {
+      "path": "mods/Terralith_1.20.x_v2.5.4.jar",
+      "sha256": "8f65f309d8f2723754bf4b60c7b5763d3ab6ed04b01c172109ba6564e981b95f",
+      "members": [
+        "data/terralith/worldgen/biome/orchid_swamp.json"
+      ]
+    },
+    "tfmg": {
+      "path": "mods/tfmg-1.0.2f.jar",
+      "sha256": "a789d1519fd4033334d0e217b252c557095b8007922247bfe53ee9db4f76a63d",
+      "members": [
+        "data/tfmg/recipes/crushing/limestone.json",
+        "data/tfmg/recipes/copper_wire_from_ingots_copper_stonecutting.json",
+        "assets/tfmg/textures/item/copper_wire.png"
+      ]
+    },
+    "tinyinv": {
+      "path": "mods/tinyinv-1.20.1-1.1.0.1.jar",
+      "sha256": "c014733c81d6363ed078208a29ca5a12c4d924f8b770cfe0c842597c28c2f0ba",
+      "members": [
+        "nuparu/tinyinv/config/ServerConfig.class",
+        "nuparu/tinyinv/world/entity/player/PlayerSlots.class"
+      ]
+    },
+    "trench": {
+      "path": "tacz/Trench_Tactics v0.05.zip",
+      "sha256": "3d3efcd3e4252768d3bf16a17c3975e654d134b05103fd90ad55a0f0c2276b3e",
+      "members": [
+        "assets/gwg/lang/en_us.json"
+      ]
+    },
+    "xaeroworldmap": {
+      "path": "mods/xaeroworldmap-forge-1.20.1-1.47.0.jar",
+      "sha256": "88c6d844163c95a94d92bc6d87d9011cc840bd6207c3099a81b113d4450a3f6b",
+      "members": [
+        "xaero/map/WorldMap.class"
+      ]
+    }
+  }
+}

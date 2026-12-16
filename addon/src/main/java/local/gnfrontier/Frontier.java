@@ -65,7 +65,8 @@ public final class Frontier {
     public static final RegistryObject<Item> DETERRENCE = ITEMS.register("deterrence_controller", () -> new CampaignDevice("deterrence"));
     public static final RegistryObject<Item> NOAH = ITEMS.register("noah_seed", () -> new CampaignDevice("noah"));
     public static final RegistryObject<Item> PRYBAR = ITEMS.register("prybar", () -> new Item(new Item.Properties().durability(192)));
-    public static final RegistryObject<Item> ROUGH_PICKAXE = ITEMS.register("rough_iron_pickaxe", () -> new PickaxeItem(Tiers.STONE, 1, -2.8f, new Item.Properties()));
+    // GN-003 (Part 1 6:11): Match the displayed 4 / 1.2 and keep the current harvest tier and durability.
+    public static final RegistryObject<Item> ROUGH_PICKAXE = ITEMS.register("rough_iron_pickaxe", () -> new PickaxeItem(Tiers.STONE, 2, -2.8f, new Item.Properties()));
     public static final RegistryObject<Item> ROUGH_AXE = ITEMS.register("rough_iron_axe", () -> new AxeItem(Tiers.STONE, 5, -3.2f, new Item.Properties()));
     public static final RegistryObject<Item> PDA = ITEMS.register("pda", () -> new Item(new Item.Properties().stacksTo(1)) {
         @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {

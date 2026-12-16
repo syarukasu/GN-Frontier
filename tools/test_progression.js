@@ -131,6 +131,27 @@ for (const task of [...reference.observations.filter(row => row.title), referenc
   const target = template.targets[0]
   assert.equal(target.counts[0] * target.unit_reward + target.base_reward, task.reward, task.title)
 }
+// GN-019, GN-126: Fintastic 3.2 and the corrected resources must ship on the appropriate sides.
+assert(loaded.has('fintastic'))
+for (const [name, item, count] of [['insaniquarium', 'baby_coelacanth_bucket', 15], ['green_aquatic_thumb', 'amazon_sword', 12]]) {
+  const file = 'overlay/kubejs/data/fintastic/advancements/fintastic/' + name + '.json'
+  assert(shipped.has(file), file)
+  const advancement = json(file)
+  const condition = advancement.criteria[advancement.requirements[0][0]]
+  const items = new Set(condition.conditions.items.flatMap(ingredient => ingredient.items))
+  assert.equal(items.size, count)
+  assert(items.has('fintastic:' + item))
+}
+const ceiling = 'overlay/kubejs/assets/fintastic/blockstates/anubias.json'
+assert(shipped.has(ceiling))
+const variants = json(ceiling).variants
+assert.equal(Object.keys(variants).length, 4)
+for (const side of ['north', 'south', 'east', 'west']) assert.equal(variants['face=ceiling,facing=' + side].x, 180)
+// GN-022, GN-037: Exact on-screen wording from Part 2 and consistent terminology.
+assert.equal(json('overlay/kubejs/assets/gnfrontier/lang/ja_jp.json')['message.gnfrontier.shelter_enter'], 'セーフゾーンに入りました')
+const zone = json('overlay/kubejs/assets/anomalyzone/lang/ja_jp.json')
+assert.equal(zone['anomalyzone.emission.warning'], 'エミッション警報。屋内に避難してください')
+assert(!Object.values(zone).some(v => v.includes('大放出')))
 for (const locale of ['ja_jp', 'en_us']) {
   const file = 'assets/gnfrontier/lang/' + locale + '.json'
   const core = json('addon/src/main/resources/' + file)

@@ -60,7 +60,8 @@ public final class PrototypeConfig {
         HUMAN_BED_ATTACKS=b.comment("Armed factions and marked ChaosZ bandits approach registered beds and break them by hand. Uses the existing bed search radius and break duration.").define("humanBedAttacks",true);
         BED_APPROACH_BREAKING=b.comment("Allow only the selected route to a registered bed. Unbreakable blocks, fluids and other beds remain excluded; Forge vetoes and mobGriefing still apply.").define("bedApproachBlockBreaking",true);
         b.pop();
-        b.comment("Fishing-rod enemy behavior is observed; spawn frequency, range and timing are reproduction settings.").push("rodZombie");
+        // GN-026: These settings are not read when Enhanced AI is installed.
+        b.comment("Fallback for installations without Enhanced AI. In the pack configure Fisher mobs in enhancedai/common.toml.").push("rodZombie");
         ROD_ZOMBIES=b.define("enabled",true);
         ROD_RANGE=b.defineInRange("range",16,4,32);
         ROD_COOLDOWN=b.defineInRange("cooldownTicks",100,40,1200);

@@ -220,6 +220,7 @@ public final class Gameplay {
         if (!(event.getEntity() instanceof Zombie z) || !(event.getLevel() instanceof ServerLevel level) || !active(level)) return;
         if (z.goalSelector.getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof RegisteredBedGoal))
             z.goalSelector.addGoal(1, new RegisteredBedGoal(z));
+        // GN-026: Enhanced AI owns both equipment and reeling in the normal pack. This is the fallback.
         if (!EnhancedAiCompat.present() && z.goalSelector.getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof RodZombieGoal))
             z.goalSelector.addGoal(1, new RodZombieGoal(z));
         if (!z.getPersistentData().getBoolean(MARKER)) {

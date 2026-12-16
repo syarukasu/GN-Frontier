@@ -29,8 +29,18 @@ public final class RespawnPolicy {
         public boolean useInitial = true;
         public long graceStarted = -1, graceUntil = -1;
 
+        // GN-022: Entry is a session event, not a permanent flag or an extension of respawn grace.
+        private boolean insideShelter;
+
+        public boolean enteredShelter(boolean inside) {
+            boolean entered = inside && !insideShelter;
+            insideShelter = inside;
+            return entered;
+        }
+
         public void beginGrace(long now, int ticks) {
             if (now < 0 || ticks < 0) throw new IllegalArgumentException("Invalid protection interval");
+            insideShelter = false;
             graceStarted = now;
             graceUntil = Math.addExact(now, ticks);
         }

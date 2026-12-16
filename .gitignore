@@ -35,6 +35,7 @@
 !/tools/build_release.py
 !/tools/verify_repository.py
 !/tools/inventory.py
+!/tools/verify_originals.py
 !/tools/prism_local.py
 !/tools/test_progression.js
 !/tools/video_evidence.py
@@ -48,6 +49,7 @@
 !/docs/STATUS.md
 !/docs/INVENTORY.md
 !/docs/PART5_GAPS.md
+!/docs/PART5_SOURCES.md
 !/docs/CURSEFORGE.md
 !/docs/SERVER.md
 !/docs/SPEC_AUDIT_0.2.6.md

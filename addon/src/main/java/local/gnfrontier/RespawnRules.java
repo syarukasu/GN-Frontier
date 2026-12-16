@@ -79,7 +79,9 @@ public final class RespawnRules {
 
     public static void loggedIn(ServerPlayer p, boolean firstJoin) {
         initialize(p, firstJoin);
-        Economy.State account = WorldState.get(p.serverLevel()).account(p.getUUID());
+        WorldState world = WorldState.get(p.serverLevel());
+        world.respawns.get(p.getUUID()).enteredShelter(false);
+        Economy.State account = world.account(p.getUUID());
         // An offline owner's old player.dat may still name a bed that was destroyed and then rebuilt.
         if (account.respawnChangedAt >= 0 && account.spawnDimension.isEmpty()
                 && p.getRespawnPosition() != null && !p.isRespawnForced())
@@ -194,19 +196,23 @@ public final class RespawnRules {
         if (!enabled(level)) return false;
         WorldState data = WorldState.get(level);
         String dim = dimension(level);
+        int radius = PrototypeConfig.SHELTER_RADIUS.get(), height = PrototypeConfig.SHELTER_HEIGHT.get();
         for (var row : data.players.entrySet()) {
             Economy.State account = row.getValue();
-            BlockPos center = null;
-            if (account.spawnDimension.equals(dim)) {
-                BlockPos head = BlockPos.of(account.spawnPosition);
-                if (intactBed(level, head)) center = head;
-            } else if (account.spawnDimension.isEmpty()) {
+            boolean bed = account.spawnDimension.equals(dim);
+            BlockPos center;
+            if (bed) {
+                center = BlockPos.of(account.spawnPosition);
+            } else {
+                if (!account.spawnDimension.isEmpty()) continue;
                 RespawnPolicy.State state = data.respawns.get(row.getKey());
-                if (state != null && state.useInitial && state.initialDimension.equals(dim)) center = BlockPos.of(state.initialPosition);
+                if (state == null || !state.useInitial || !state.initialDimension.equals(dim)) continue;
+                center = BlockPos.of(state.initialPosition);
             }
-            if (center != null && RespawnPolicy.inside(point.x, point.y, point.z,
-                    center.getX() + .5, center.getY(), center.getZ() + .5,
-                    PrototypeConfig.SHELTER_RADIUS.get(), PrototypeConfig.SHELTER_HEIGHT.get())) return true;
+            // GN-022: Avoid looking up bed blocks for distant or unloaded shelters.
+            if (RespawnPolicy.inside(point.x, point.y, point.z,
+                    center.getX() + .5, center.getY(), center.getZ() + .5, radius, height)
+                    && (!bed || intactBed(level, center))) return true;
         }
         return false;
     }
@@ -326,7 +332,20 @@ public final class RespawnRules {
             if (p != null) reconcile(p);
         }
         pendingSpawnChanges.clear();
-        if (clock(e.getServer().overworld()) % 20 != 0) return;
+        // GN-022 (Part 2 4:20): One green action-bar message per visit to the protected area.
+        long now = clock(e.getServer().overworld());
+        if (now % 5 != 0) return;
+        WorldState world = WorldState.get(e.getServer().overworld());
+        for (ServerPlayer player : e.getServer().getPlayerList().getPlayers()) {
+            var state = world.respawns.get(player.getUUID());
+            if (state == null) continue;
+            boolean inside = player.isAlive() && !player.isSpectator() && withinArea(player.serverLevel(), player.position());
+            if (state.enteredShelter(inside)) {
+                player.displayClientMessage(Component.translatable("message.gnfrontier.shelter_enter")
+                        .withStyle(net.minecraft.ChatFormatting.GREEN), true);
+            }
+        }
+        if (now % 20 != 0) return;
         // Covers old save entries and block replacement paths from other mods; never force-loads a home.
         for (ServerLevel level : e.getServer().getAllLevels()) {
             List<BlockPos> missing = new ArrayList<>();

@@ -8,6 +8,7 @@ import re
 from urllib.parse import quote
 
 from project import ROOT, version
+from verify_originals import REPORT as ORIGINS, source_report
 
 REGISTER = ROOT / 'pack/modification-id-register.json'
 REPORT = ROOT / 'docs/INVENTORY.md'
@@ -30,7 +31,8 @@ def code_references():
     files = list((ROOT / 'addon/src/main/java').rglob('*.java'))
     files += list((ROOT / 'overlay/kubejs').rglob('*.js'))
     files += list((ROOT / 'overlay').rglob('*.toml'))
-    files += [ROOT / 'tools' / name for name in ('project.py', 'build_release.py', 'verify_advancement_locales.py', 'prism_local.py')]
+    files += [ROOT / 'tools' / name for name in ('project.py', 'build_release.py', 'verify_advancement_locales.py',
+                                                'prism_local.py', 'verify_originals.py', 'video_evidence.py')]
     for file in sorted(files, key=lambda f: f.relative_to(ROOT).as_posix()):
         path = file.relative_to(ROOT).as_posix()
         for number, line in enumerate(lines(path), 1):
@@ -97,7 +99,7 @@ def report(rows):
               '「調査中」は元の仕様や提供元の特定を含む課題です。「環境・保守」は配布、互換対応、性能などを扱います。', '',
               '各行の「照合」はソース・設定の確認です。「実機等」のリンク先には実測した範囲を記載しています。'
               '全項目の実機確認や動画の構成との完全一致を意味しません。', '',
-              '[0.5.1の一部・暫定72件を分類](PART5_GAPS.md) · [Part 5の時刻と根拠](STATUS.md#ep05-status) · [Part 1〜4の比較](STATUS.md#ep01-04-status) · '
+              '[52件の元MODと原版照合](PART5_SOURCES.md) · [0.5.1の一部・暫定72件を分類](PART5_GAPS.md) · [Part 5の時刻と根拠](STATUS.md#ep05-status) · [Part 1〜4の比較](STATUS.md#ep01-04-status) · '
               '[提供元が未確定の要素](STATUS.md#video-uncertainties) · [ID台帳](../pack/modification-id-register.json)', '',
               'この一覧は台帳とソースコメントから生成します。[更新手順](DEVELOPMENT.md#inventory)', '',
               '調査中の項目へ移動　' + ' · '.join(f'[{r["id"]}](#{r["id"].lower()})'
@@ -110,6 +112,8 @@ def report(rows):
         verification = row['verification']
         label = '照合' if verification.endswith('#inventory-check') else '実機等'
         refs = [f'[{label}](../{verification})']
+        if 'source_match' in row and not row.get('source_evidence', '').startswith('docs/PART5_SOURCES.md'):
+            refs.append(f'[原版照合](PART5_SOURCES.md#{row["id"].lower()})')
         if 'source_evidence' in row:
             refs.append(f'[根拠](../{row["source_evidence"]})')
         if 'implementation_plan' in row:
@@ -139,9 +143,11 @@ def gap_report(rows, review):
         f'[{review["baseline"]}時点の台帳](https://github.com/syarukasu/GN-Frontier/blob/{review["commit"]}/docs/INVENTORY.md)で'
         f'一部・暫定だった{len(baseline)}件を対象に、{review["reviewed_in"]}で確認しました。'
         '番号を押すと、[改変一覧](INVENTORY.md)のソース・設定・原版に移動できます。', '',
+        '**0.5.3の追跡結果**　[本家の仕様確認を残した52件の分類と原版照合](PART5_SOURCES.md)。'
+        'この表の分類は0.5.2時点で固定し、各番号の残件は現在の台帳に合わせています。', '',
         '| 分類 | GN番号の数 | 読み方 |', '| --- | ---: | --- |',
         f'| [確認できた動作が欠けていた](#known) | {len(known)} | 下の対応表に修正前と現在の差を掲載。同じ番号でも、数値や元MODが分からない部分は分けて残します。 |',
-        f'| [本家の仕様確認が中心](#unknown) | {len(unknown)} | 確認済みの映像・台帳から、現時点で追加すべき動作を特定できなかった項目です。 |',
+        f'| [本家の仕様確認が中心](#unknown) | {len(unknown)} | 0.5.2時点で追加すべき動作の特定に至らなかった項目です。[元MOD別に見る](PART5_SOURCES.md) |',
         f'| [GN側の制約・測定範囲](#limits) | {len(local)} | 既存ワールドへの適用範囲や統計上の制約です。 |', '',
         '## 確認できた動作と対応', '',
         f'以下は機能単位で{len(issues)}件。' + '、'.join(f'{title} {counts[key]}件' for key, title in states.items()) +
@@ -193,14 +199,15 @@ def inventory(write=False):
         raise ValueError(f'Unregistered GN comments: {sorted(code)}')
     body = report(rows)
     gaps = gap_report(rows, ledger['part5_review'])
+    documents = [(REPORT, body), (GAPS, gaps), (ORIGINS, source_report(ledger))]
     if write:
         data = json.dumps(ledger, ensure_ascii=False, indent=2)
         data = re.sub(r'\[\n        "[^\n]+(?:,\n        "[^\n]+)*\n      \]',
                       lambda m: json.dumps(json.loads(m[0]), ensure_ascii=False), data)
         REGISTER.write_text(data + '\n', 'utf-8', newline='\n')
-        REPORT.write_text(body, 'utf-8', newline='\n')
-        GAPS.write_text(gaps, 'utf-8', newline='\n')
-    elif stale or any(not path.exists() or path.read_text('utf-8') != content for path, content in [(REPORT, body), (GAPS, gaps)]):
+        for path, content in documents:
+            path.write_text(content, 'utf-8', newline='\n')
+    elif stale or any(not path.exists() or path.read_text('utf-8') != content for path, content in documents):
         raise ValueError(f'Run python tools/inventory.py --write to refresh inventory, gaps and GN links: {stale}')
     print('INVENTORY_OK', len(rows), dict(Counter(r['coverage'] for r in rows)),
           'links', sum(len(r.get('implementation', [])) for r in rows))

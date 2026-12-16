@@ -1,0 +1,24 @@
+{
+  "variants": {
+    "face=ceiling,facing=north": {
+      "model": "fintastic:block/anubias/anubias",
+      "x": 180,
+      "y": 0
+    },
+    "face=ceiling,facing=east": {
+      "model": "fintastic:block/anubias/anubias",
+      "x": 180,
+      "y": 90
+    },
+    "face=ceiling,facing=south": {
+      "model": "fintastic:block/anubias/anubias",
+      "x": 180,
+      "y": 180
+    },
+    "face=ceiling,facing=west": {
+      "model": "fintastic:block/anubias/anubias",
+      "x": 180,
+      "y": 270
+    }
+  }
+}

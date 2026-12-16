@@ -133,7 +133,7 @@ def lookup(query):
         for row in found:
             if row['id'] in review['ids']:
                 issues = [issue for issue in review['issues'] if row['id'] in issue['ids']]
-                row['part5_review'] = issues or ('GN側の制約・測定範囲' if row['id'] in review['local_limits'] else '本家仕様の確認待ち')
+                row['part5_review'] = issues or ('GN側の制約・測定範囲' if row['id'] in review['local_limits'] else '原版照合の対象')
     else:
         lock = json.loads((ROOT / 'pack/runtime.lock.json').read_text('utf-8'))
         needle = query.casefold()
@@ -143,8 +143,11 @@ def lookup(query):
             if any(needle in label.casefold() for label in labels):
                 found.append({key: row[key] for key in ('name', 'path', 'side', 'page', 'delivery') if key in row})
         for row in ledger['entries']:
-            if any(needle in row.get(key, '').casefold() for key in ('initial_title', 'current_change', 'pending')):
-                found.append({key: row[key] for key in ('id', 'initial_title', 'coverage', 'current_change', 'pending') if key in row})
+            origin = row.get('source_match', {})
+            labels = [row.get(key, '') for key in ('initial_title', 'current_change', 'pending')]
+            labels += [origin.get(key, '') for key in ('provider', 'comparison', 'observation')] + origin.get('archives', [])
+            if any(needle in label.casefold() for label in labels):
+                found.append({key: row[key] for key in ('id', 'initial_title', 'coverage', 'current_change', 'pending', 'source_match') if key in row})
         for issue in review['issues']:
             if any(needle in issue[key].casefold() for key in ('previous_gap', 'result')):
                 found.append(issue)

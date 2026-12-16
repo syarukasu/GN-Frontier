@@ -113,6 +113,7 @@
   "tooltip.gnfrontier.uplink": "自分の衛星を打ち上げ、基地局へ20 FE/tを供給すると通信妨害を回避できます。",
   "tooltip.gnfrontier.wreck": "ツルハシかCreateのレンチで一括解体できます。",
   "tooltip.gnfrontier.wrench": "廃車の解体に使えます。",
+  "message.gnfrontier.shelter_enter": "セーフゾーンに入りました",
   "message.gnfrontier.initial_spawn": "初期スポーン地点を記録しました。ベッドを登録するまで、周囲%sブロックが保護されます。",
   "message.gnfrontier.invalid_bed": "このベッドは避難所に登録できません。",
   "message.gnfrontier.bed_denied": "リスポーン地点を変更できませんでした。",

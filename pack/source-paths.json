@@ -10018,5 +10018,17 @@
   {
     "path": "kubejs/data/gnfrontier/loot_tables/blocks/vending.json",
     "source": "overlay/kubejs/data/gnfrontier/loot_tables/blocks/vending.json"
+  },
+  {
+    "path": "kubejs/data/fintastic/advancements/fintastic/insaniquarium.json",
+    "source": "overlay/kubejs/data/fintastic/advancements/fintastic/insaniquarium.json"
+  },
+  {
+    "path": "kubejs/data/fintastic/advancements/fintastic/green_aquatic_thumb.json",
+    "source": "overlay/kubejs/data/fintastic/advancements/fintastic/green_aquatic_thumb.json"
+  },
+  {
+    "path": "kubejs/assets/fintastic/blockstates/anubias.json",
+    "source": "overlay/kubejs/assets/fintastic/blockstates/anubias.json"
   }
 ]

@@ -1,7 +1,7 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "created_at": "2026-11-12T23:34:24.310863+09:00",
-  "next_sequence": 126,
+  "next_sequence": 127,
   "rules": [
     "IDは登録時に固定し、名称・分類・実装状態が変わっても変更しない。",
     "新規項目には未使用の次番号を登録する。削除・統合したIDは廃止記録を残して再利用しない。",
@@ -18,11 +18,22 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "バニラ6系統の道具、6系統の防具と亀の甲羅の製作経路を外し、探索品として残す。",
-      "pending": "本家の制限対象に含む素材と他MODの装備。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
+      "pending": "他素材の道具・防具の制限範囲、他MOD装備の扱い。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-001",
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": [],
-      "implementation": ["overlay/kubejs/server_scripts/gn_frontier_vanilla_tools.js#L1"]
+      "implementation": ["overlay/kubejs/server_scripts/gn_frontier_vanilla_tools.js#L1"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "制限をかける実装は未特定",
+        "scenes": [
+          "1@5:53",
+          "1@6:11"
+        ],
+        "observation": "先に作業台と粗悪な工具を製作。通常道具の全素材は映らない。",
+        "comparison": "GNではKubeJSでバニラの出力を除外。製作画面だけではレシピ削除と進行制限を区別できない。",
+        "archives": []
+      }
     },
     {
       "id": "GN-002",
@@ -31,11 +42,22 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "粗悪な鉄2個と板材2枚を上下に並べ、手元の2×2枠で作業台を作れる。",
-      "pending": "映像の赤黒い作業台が別ブロックか、テクスチャー差しか。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
+      "pending": "別ブロックか別リソースパックか。工具台の名前空間が必要。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-002",
       "verification": "docs/STATUS.md#ep05-verification",
       "related_ids": [],
-      "implementation": ["overlay/kubejs/server_scripts/gn_frontier_recipes.js#L23"]
+      "implementation": ["overlay/kubejs/server_scripts/gn_frontier_recipes.js#L23"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "作業台の外観は未特定",
+        "scenes": [
+          "1@5:53",
+          "1@6:02"
+        ],
+        "observation": "上段に粗悪な鉄2、下段に板材2。完成品は赤系の天板と暗い四隅。",
+        "comparison": "GNは minecraft:crafting_table。採用済みの追加配布物にバニラ作業台の標準モデル・画像を置き換える同名ファイルは見当たらない。",
+        "archives": []
+      }
     },
     {
       "id": "GN-003",
@@ -43,13 +65,26 @@
       "first_recorded_revision": "car-integrity-r17",
       "state": "active",
       "coverage": "partial",
-      "current_change": "上段に粗悪な鉄3個、中央に銅線、下に棒を使うツルハシを追加。",
-      "pending": "原素材の提供元と採掘性能の数値。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
+      "current_change": "粗悪な鉄3個・銅線・棒を使う。主手の表示を4・1.2に修正。GNでの採掘速度4、耐久131は従来どおり。",
+      "pending": "素材のID、採掘段階、採掘速度と耐久。4と1.2は採掘値ではない。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-003",
       "data_sources": ["overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#\"item.gnfrontier.rough_iron_pickaxe\""],
-      "verification": "docs/STATUS.md#ep05-verification",
+      "verification": "docs/STATUS.md#source-early",
       "related_ids": [],
-      "implementation": ["overlay/kubejs/server_scripts/gn_frontier_recipes.js#L35", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L88"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/Frontier.java#L68", "overlay/kubejs/server_scripts/gn_frontier_recipes.js#L35", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L88"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "粗悪な工具と素材の提供元が未特定",
+        "scenes": [
+          "1@6:10",
+          "1@6:11"
+        ],
+        "observation": "粗悪な鉄3、銅線、棒。ツルハシの主手欄は4と1.2。",
+        "comparison": "元のTFMG銅線の図柄だけでは画面の輪状の素材を特定できない。GNのツルハシを3から4へ補正し、1.2・採掘速度・耐久は維持。",
+        "archives": [
+          "tfmg"
+        ]
+      }
     },
     {
       "id": "GN-004",
@@ -58,11 +93,27 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "粗悪な鉄3個とTFMGの銅線でCreateのハンドクランクを作る。",
-      "pending": "本家の素材IDと互換レシピ。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
-      "verification": "docs/STATUS.md#ep05-verification",
+      "pending": "銅線の本家ID、同種素材の許容、外観を変更するリソースパックの特定。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-004",
+      "verification": "docs/STATUS.md#source-native",
       "related_ids": [],
-      "implementation": ["overlay/kubejs/server_scripts/gn_frontier_recipes.js#L33"]
+      "implementation": ["overlay/kubejs/server_scripts/gn_frontier_recipes.js#L33"],
+      "source_match": {
+        "status": "base_matched",
+        "provider": "Createのハンドクランク",
+        "scenes": [
+          "2@11:10",
+          "2@11:52"
+        ],
+        "observation": "クランクの製作と手動で回す場面。",
+        "comparison": "Create 6.0.8原版は板材3と安山岩合金1。GNでは同じ配置を粗悪な鉄3と銅線1へ変更。赤いグリップはCMGの2種類とも比較。",
+        "archives": [
+          "create",
+          "tfmg",
+          "parade",
+          "steel_signal"
+        ]
+      }
     },
     {
       "id": "GN-005",
@@ -71,12 +122,27 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "アルミくず4個と粗悪な鉄でプロペラを作り、周囲を粗悪な鉄8個で囲んでケース入りファンにする。",
-      "pending": "ファンの回収経路と元の素材ID。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
+      "pending": "本家での素材ID、完成品を回収できる設備、外装変更の配布元。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-005",
       "data_sources": ["overlay/kubejs/assets/create/lang/ja_jp.json#\"block.create.encased_fan\""],
-      "verification": "docs/STATUS.md#ep05-verification",
+      "verification": "docs/STATUS.md#source-native",
       "related_ids": [],
-      "implementation": ["overlay/kubejs/server_scripts/gn_frontier_recipes.js#L30", "overlay/kubejs/assets/create/lang/ja_jp.json#L41"]
+      "implementation": ["overlay/kubejs/server_scripts/gn_frontier_recipes.js#L30", "overlay/kubejs/assets/create/lang/ja_jp.json#L41"],
+      "source_match": {
+        "status": "base_matched",
+        "provider": "Createのプロペラとケース入りファン",
+        "scenes": [
+          "2@11:10",
+          "2@11:55"
+        ],
+        "observation": "製作したファンと溶岩、クランクを組み合わせて加工。",
+        "comparison": "原版は鉄板4＋安山岩合金でプロペラ、シャフト・ケース・プロペラの縦置きでファン。GNではアルミくずと粗悪な鉄を使う別配列。",
+        "archives": [
+          "create",
+          "parade",
+          "steel_signal"
+        ]
+      }
     },
     {
       "id": "GN-006",
@@ -85,12 +151,27 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "金属くず9個を束ねて溶岩ファンで粗鉄に加工。石臼で作るTFMGの石灰砂を混ぜ、再加熱で鉄にする。戦利品の鉄も粗鉄へ置換。",
-      "pending": "鉱石の別経路、本家の精製比率と製鋼の全工程。",
+      "pending": "スクラップの元ID、精製比率、別の鉱石経路と製鋼の残り工程。",
       "source_evidence": "docs/STATUS.md#ep05-industry",
       "data_sources": ["overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#\"item.gnfrontier.fluxed_iron\"", "addon/src/main/resources/assets/gnfrontier/lang/ja_jp.json#\"item.gnfrontier.fluxed_iron\""],
-      "verification": "docs/STATUS.md#ep05-verification",
+      "verification": "docs/STATUS.md#source-native",
       "related_ids": [],
-      "implementation": ["addon/src/main/java/local/gnfrontier/BedLoot.java#L25", "overlay/kubejs/server_scripts/gn_frontier_part5.js#L9", "overlay/kubejs/server_scripts/gn_frontier_recipes.js#L12", "overlay/kubejs/server_scripts/gn_frontier_recipes.js#L26", "overlay/kubejs/server_scripts/gn_frontier_recipes.js#L41", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L74", "addon/src/main/resources/assets/gnfrontier/lang/ja_jp.json#L5"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/BedLoot.java#L25", "overlay/kubejs/server_scripts/gn_frontier_part5.js#L9", "overlay/kubejs/server_scripts/gn_frontier_recipes.js#L12", "overlay/kubejs/server_scripts/gn_frontier_recipes.js#L26", "overlay/kubejs/server_scripts/gn_frontier_recipes.js#L41", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L74", "addon/src/main/resources/assets/gnfrontier/lang/ja_jp.json#L5"],
+      "source_match": {
+        "status": "base_matched",
+        "provider": "Create・TFMGの製鉄工程",
+        "scenes": [
+          "2@11:48",
+          "5@10:33",
+          "5@10:38"
+        ],
+        "observation": "送風と溶岩での加工、石灰岩を石臼で砕いて鉄の精製に使用。",
+        "comparison": "TFMGの石灰岩→石灰砂は粉砕ホイール。GNは石臼加工と精製材をKubeJSで追加し、実機で両経路を区別。",
+        "archives": [
+          "create",
+          "tfmg"
+        ]
+      }
     },
     {
       "id": "GN-007",
@@ -99,11 +180,23 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "かまどと溶鉱炉のレシピを削除。GN有効時は自然生成品も投入物や燃料を消費する前に処理を止める。",
-      "pending": "修理後の再稼働条件はGN-044・053で調査中。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
+      "pending": "通常かまど・溶鉱炉の対象範囲、修理の可否と再開条件。GN-044・053も参照。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-007",
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-044", "GN-053"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/Gameplay.java#L122", "addon/src/main/java/local/gnfrontier/mixin/FurnaceMixin.java#L16", "overlay/kubejs/server_scripts/gn_frontier_recipes.js#L3"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/Gameplay.java#L122", "addon/src/main/java/local/gnfrontier/mixin/FurnaceMixin.java#L16", "overlay/kubejs/server_scripts/gn_frontier_recipes.js#L3"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "かまどの利用制限を行う実装が未特定",
+        "scenes": [
+          "2@11:48"
+        ],
+        "observation": "送風と溶岩を使った加工。修理完了から再稼働までの操作は未確認。",
+        "comparison": "Createの送風処理とは別に、GNはレシピ削除と専用MODでの稼働停止を併用。稼働停止の提供元はこの画面から特定できない。",
+        "archives": [
+          "create"
+        ]
+      }
     },
     {
       "id": "GN-008",
@@ -112,11 +205,24 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "布切れと棒から未点火の松明を作成。火打石と打ち金で松明4本にし、着火具は耐久を1消費して返す。",
-      "pending": "数量と着火具の対象範囲。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
+      "pending": "本家の中間品ID、完成数、着火具と耐久消費。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-008",
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": [],
-      "implementation": ["addon/src/main/java/local/gnfrontier/TorchLightingRecipe.java#L14", "overlay/kubejs/server_scripts/gn_frontier_recipes.js#L46"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/TorchLightingRecipe.java#L14", "overlay/kubejs/server_scripts/gn_frontier_recipes.js#L46"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "松明の点火処理が未特定",
+        "scenes": [
+          "3@11:54",
+          "5@11:21"
+        ],
+        "observation": "ランタンの材料に松明を使う。松明の製作に関する言及もある。",
+        "comparison": "Survival Instinctには布と棒の画像があるが、当該原版にその名前の点火レシピは確認できない。GN側は独自の未点火品と着火具の返却処理。",
+        "archives": [
+          "survival_instinct"
+        ]
+      }
     },
     {
       "id": "GN-009",
@@ -125,12 +231,27 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "回収素材の再資源化を追加。廃バッテリーは鉢付きプレスで金属くずと酸1,000 mBを取り出せる。従来の粉砕経路も残す。",
-      "pending": "本家の酸のID・量、粉砕と圧搾の使い分け。",
+      "pending": "酸と接着剤の本家ID、出力量、加工時間、別の粉砕経路が本家にもあるか。",
       "source_evidence": "docs/STATUS.md#ep05-industry",
       "data_sources": ["overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#\"fluid.gnfrontier.weak_acid\""],
       "verification": "docs/STATUS.md#ep05-verification",
       "related_ids": ["GN-029", "GN-047", "GN-055"],
-      "implementation": ["overlay/kubejs/server_scripts/gn_frontier_part5.js#L17", "overlay/kubejs/server_scripts/gn_frontier_recipes.js#L21", "overlay/kubejs/server_scripts/gn_frontier_video_fixes.js#L6", "overlay/kubejs/startup_scripts/gn_frontier_part5.js#L1", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L15"]
+      "implementation": ["overlay/kubejs/server_scripts/gn_frontier_part5.js#L17", "overlay/kubejs/server_scripts/gn_frontier_recipes.js#L21", "overlay/kubejs/server_scripts/gn_frontier_video_fixes.js#L6", "overlay/kubejs/startup_scripts/gn_frontier_part5.js#L1", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L15"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "廃バッテリーと酸の出所が未特定",
+        "scenes": [
+          "2@10:36",
+          "5@10:45",
+          "5@10:52"
+        ],
+        "observation": "鉢付きプレスで金属くずと液体を回収し、牛乳・石灰砂との混合に使う。",
+        "comparison": "Createの圧搾・混合方式は一致。TFMGにも酸があるが、GNの粗悪な酸性液体と同一とするID表示はない。GNの粉砕経路も別物。",
+        "archives": [
+          "create",
+          "tfmg"
+        ]
+      }
     },
     {
       "id": "GN-010",
@@ -152,11 +273,25 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "防毒マスクの製作に鋼鉄を要求。鋼鉄の入手を記録してからPDAで買える。",
-      "pending": "本家でも購入に入手履歴を使うか、ほかの必要素材。",
+      "pending": "本家のマスクID、鋼鉄が直接の材料か中間素材か、購入の解放条件。",
       "source_evidence": "docs/STATUS.md#ep05-industry",
-      "verification": "docs/STATUS.md#inventory-check",
+      "verification": "docs/STATUS.md#source-native",
       "related_ids": [],
-      "implementation": ["addon/src/main/java/local/gnfrontier/IndustrialProgress.java#L11", "overlay/kubejs/server_scripts/gn_frontier_video_fixes.js#L3"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/IndustrialProgress.java#L11", "overlay/kubejs/server_scripts/gn_frontier_video_fixes.js#L3"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "マスク本体と解放処理の提供元が未特定",
+        "scenes": [
+          "2@2:54",
+          "5@12:54"
+        ],
+        "observation": "地下へ進むためにマスクと製鋼が必要との説明。",
+        "comparison": "採用中のSurvival Instinct原版のマスクは樹脂シート、防護素材、缶で、鋼鉄を直接は要求しない。GNは同じレシピIDに鋼鉄を追加。購入の履歴判定はGN独自。",
+        "archives": [
+          "survival_instinct",
+          "hazardous"
+        ]
+      }
     },
     {
       "id": "GN-012",
@@ -170,7 +305,7 @@
       "data_sources": ["addon/src/main/resources/data/gnfrontier/loot_tables/chests/residential.json", "addon/src/main/resources/data/gnfrontier/tags/blocks/loot_furniture.json", "overlay/kubejs/data/gnfrontier/loot_tables/blocks/goods_shelf.json", "overlay/kubejs/data/gnfrontier/loot_tables/blocks/vending.json"],
       "verification": "docs/STATUS.md#audit-fixtures",
       "related_ids": [],
-      "implementation": ["addon/src/main/java/local/gnfrontier/BedLoot.java#L25", "addon/src/main/java/local/gnfrontier/ChestLoot.java#L14", "addon/src/main/java/local/gnfrontier/Frontier.java#L79", "addon/src/main/java/local/gnfrontier/NaturalLoot.java#L13", "addon/src/main/java/local/gnfrontier/SalvageLoot.java#L37", "addon/src/main/java/local/gnfrontier/mixin/DoomsdayDropsMixin.java#L10", "addon/src/main/resources/data/gnfrontier/loot_tables/chests/residential.json", "addon/src/main/resources/data/gnfrontier/tags/blocks/loot_furniture.json", "overlay/kubejs/data/gnfrontier/loot_tables/blocks/goods_shelf.json", "overlay/kubejs/data/gnfrontier/loot_tables/blocks/vending.json"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/BedLoot.java#L25", "addon/src/main/java/local/gnfrontier/ChestLoot.java#L14", "addon/src/main/java/local/gnfrontier/Frontier.java#L80", "addon/src/main/java/local/gnfrontier/NaturalLoot.java#L13", "addon/src/main/java/local/gnfrontier/SalvageLoot.java#L37", "addon/src/main/java/local/gnfrontier/mixin/DoomsdayDropsMixin.java#L10", "addon/src/main/resources/data/gnfrontier/loot_tables/chests/residential.json", "addon/src/main/resources/data/gnfrontier/tags/blocks/loot_furniture.json", "overlay/kubejs/data/gnfrontier/loot_tables/blocks/goods_shelf.json", "overlay/kubejs/data/gnfrontier/loot_tables/blocks/vending.json"]
     },
     {
       "id": "GN-013",
@@ -179,12 +314,25 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "標準収納はLootr、対応する家具はGNで各プレイヤーの未回収品と開封状態を保存。",
-      "pending": "動画側の個人別対象と再補充間隔。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
+      "pending": "対象の収納種別、個人間の共有、再補充の有無と間隔。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-013",
       "data_sources": ["overlay/config/lootr-common.toml", "pack/runtime.lock.json#\"path\": \"mods/lootr-forge-1.20-0.7.35.94.jar\""],
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": [],
-      "implementation": ["addon/src/main/java/local/gnfrontier/NaturalLoot.java#L13", "addon/src/main/java/local/gnfrontier/PersonalFurnitureLoot.java#L24", "overlay/config/lootr-common.toml", "pack/runtime.lock.json#L2736"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/NaturalLoot.java#L13", "addon/src/main/java/local/gnfrontier/PersonalFurnitureLoot.java#L24", "overlay/config/lootr-common.toml", "pack/runtime.lock.json#L2736"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "Lootrは候補。個人別の範囲は未特定",
+        "scenes": [
+          "3@4:32",
+          "5@9:00"
+        ],
+        "observation": "収納を開ける映像。別人が同じ収納を開けたときの差を確認できない。",
+        "comparison": "Lootr原版のチェストと樽の変換に加え、GNは家具も個別管理。refresh_value は24000だが全再補充は無効で、指定リストも空。",
+        "archives": [
+          "lootr"
+        ]
+      }
     },
     {
       "id": "GN-014",
@@ -193,11 +341,25 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "緑屋根の工場はModern Structuresの建物を工業都市に配置。初期拠点との同一性は確認できていない。",
-      "pending": "本家の緑屋根拠点の構造物ID、配置条件と開始地点との関係。",
+      "pending": "開始拠点の構造物ID、同型建物の配置条件、初期位置との関係。",
       "data_sources": ["addon/city-template-sources.json#\"asset\": \"industrial_green_factory\"", "addon/src/main/resources/data/gnfrontier/lostcities/multibuildings/industrial_green_factory.json"],
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": [],
-      "implementation": ["addon/city-template-sources.json#L26", "addon/src/main/resources/data/gnfrontier/lostcities/multibuildings/industrial_green_factory.json"]
+      "implementation": ["addon/city-template-sources.json#L26", "addon/src/main/resources/data/gnfrontier/lostcities/multibuildings/industrial_green_factory.json"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "緑屋根の開始拠点は未特定",
+        "scenes": [
+          "1@5:50",
+          "2@11:52"
+        ],
+        "observation": "仮拠点の内部と設備配置。建物全体の座標やIDがない。",
+        "comparison": "GNの緑屋根工場はModern Structuresのfactory_2に一致する。45×15×31の元テンプレートを3×2区画に変換。開始拠点と同じ建物という証拠は得られない。",
+        "archives": [
+          "modern_structures"
+        ]
+      },
+      "source_evidence": "docs/PART5_SOURCES.md#gn-014"
     },
     {
       "id": "GN-015",
@@ -211,7 +373,7 @@
       "data_sources": ["addon/src/main/resources/data/gnfrontier/tags/blocks/salvage_appliances.json", "addon/src/main/resources/data/gnfrontier/tags/blocks/salvage_metal.json", "addon/src/main/resources/data/gnfrontier/tags/blocks/salvage_vehicles.json", "overlay/kubejs/data/gnfrontier/tags/blocks/fixture_drops.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_2.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_3.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_4.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_5.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_6.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/vendingmachine.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/vendingmachine_2.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/vendingmachine_3.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/vendingmachine_4.json"],
       "verification": "docs/STATUS.md#audit-fixtures",
       "related_ids": ["GN-042", "GN-049"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/Frontier.java#L79", "addon/src/main/java/local/gnfrontier/Gameplay.java#L158", "addon/src/main/java/local/gnfrontier/SalvageLoot.java#L18", "addon/src/main/java/local/gnfrontier/SalvageLoot.java#L37", "addon/src/main/java/local/gnfrontier/mixin/DoomsdayDropsMixin.java#L10", "addon/src/main/resources/data/gnfrontier/tags/blocks/salvage_appliances.json", "addon/src/main/resources/data/gnfrontier/tags/blocks/salvage_metal.json", "addon/src/main/resources/data/gnfrontier/tags/blocks/salvage_vehicles.json", "overlay/kubejs/data/gnfrontier/tags/blocks/fixture_drops.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_2.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_3.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_4.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_5.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_6.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/vendingmachine.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/vendingmachine_2.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/vendingmachine_3.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/vendingmachine_4.json"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/Frontier.java#L80", "addon/src/main/java/local/gnfrontier/Gameplay.java#L158", "addon/src/main/java/local/gnfrontier/SalvageLoot.java#L18", "addon/src/main/java/local/gnfrontier/SalvageLoot.java#L37", "addon/src/main/java/local/gnfrontier/mixin/DoomsdayDropsMixin.java#L10", "addon/src/main/resources/data/gnfrontier/tags/blocks/salvage_appliances.json", "addon/src/main/resources/data/gnfrontier/tags/blocks/salvage_metal.json", "addon/src/main/resources/data/gnfrontier/tags/blocks/salvage_vehicles.json", "overlay/kubejs/data/gnfrontier/tags/blocks/fixture_drops.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_2.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_3.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_4.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_5.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/goodsshelves_6.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/vendingmachine.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/vendingmachine_2.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/vendingmachine_3.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/vendingmachine_4.json"]
     },
     {
       "id": "GN-016",
@@ -220,12 +382,25 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "ゾンビと一部兵士に追加の戦利品を適用し、遺体で管理するNPCの二重払いを防止。",
-      "pending": "本家の敵種ごとの内容と確率。",
+      "pending": "本家で追加した対象、個数、確率、地面と遺体の振り分け。",
       "source_evidence": "docs/STATUS.md#ep05-mall",
       "data_sources": ["addon/src/main/resources/data/gnfrontier/loot_tables/entities/zombie.json", "addon/src/main/resources/data/gnfrontier/loot_tables/entities/soldier.json"],
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": [],
-      "implementation": ["addon/src/main/java/local/gnfrontier/EnemyDrops.java#L11", "addon/src/main/resources/data/gnfrontier/loot_tables/entities/zombie.json", "addon/src/main/resources/data/gnfrontier/loot_tables/entities/soldier.json"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/EnemyDrops.java#L11", "addon/src/main/resources/data/gnfrontier/loot_tables/entities/zombie.json", "addon/src/main/resources/data/gnfrontier/loot_tables/entities/soldier.json"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "敵の追加ドロップを決める実装が未特定",
+        "scenes": [
+          "4@4:30",
+          "5@3:55"
+        ],
+        "observation": "交戦後の地面の品と敵の種類。倒した個体ごとの出所は読めない。",
+        "comparison": "Skarrier Mobsには通常個体と母体で異なる原版の戦利品表がある。GNのゾンビ・兵士の追加表と遺体管理は別経路。",
+        "archives": [
+          "skarrier_mobs"
+        ]
+      }
     },
     {
       "id": "GN-017",
@@ -234,11 +409,27 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "新規ワールドでLost Citiesのgn_azzz15flat_natureを指定。都市半径は1,500〜2,000。",
-      "pending": "本家のプリセットとシード。",
+      "pending": "本家のプリセット、シード、都市の半径と頻度。採用区画の一致からワールド全体の数値は決められない。",
       "data_sources": ["overlay/config/lostcities/profiles/gn_azzz15flat_nature.json#\"cityMinRadius\"", "pack/runtime.lock.json#\"path\": \"mods/lostcities-1.20-7.5.7.jar\"", "pack/runtime.lock.json#\"path\": \"mods/chaoszpack v.1.4.1 TacZ.jar\""],
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-018", "GN-019", "GN-051", "GN-052"],
-      "implementation": ["overlay/defaultconfigs/lostcities-server.toml#L6", "overlay/config/lostcities/profiles/gn_azzz15flat_nature.json#L4", "pack/runtime.lock.json#L2772", "pack/runtime.lock.json#L511"]
+      "implementation": ["overlay/defaultconfigs/lostcities-server.toml#L6", "overlay/config/lostcities/profiles/gn_azzz15flat_nature.json#L4", "pack/runtime.lock.json#L2772", "pack/runtime.lock.json#L511"],
+      "source_match": {
+        "status": "base_matched",
+        "provider": "Lost CitiesとChaosZPackの都市",
+        "scenes": [
+          "2@8:39",
+          "4@8:37",
+          "5@3:27"
+        ],
+        "observation": "連続した都市と、モールの厨房・収納・周辺区画が一致。",
+        "comparison": "建物を選ぶLost Citiesと、区画データを持つChaosZPackを区別。GNの既定プリセットはgn_azzz15flat_natureで都市半径1500〜2000。",
+        "archives": [
+          "lostcities",
+          "chaoszpack"
+        ]
+      },
+      "source_evidence": "docs/PART5_SOURCES.md#gn-017"
     },
     {
       "id": "GN-018",
@@ -247,11 +438,27 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "TerralithとArboriaの生成データを併用し、都市境界に住宅系スタイルを指定。",
-      "pending": "地形MODの組み合わせと本家の境界条件。",
+      "pending": "地形MODの組み合わせと境界条件。特に砂利の層や小石の名前空間を示す表示が必要。",
       "data_sources": ["overlay/config/lostcities/profiles/gn_azzz15flat_nature.json#\"cityStyleAlternative\"", "addon/src/main/resources/data/gnfrontier/lostcities/worldstyles/ruined_city.json", "pack/runtime.lock.json#\"path\": \"mods/Terralith_1.20.x_v2.5.4.jar\""],
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-017", "GN-019", "GN-051", "GN-052", "GN-065", "GN-066", "GN-068"],
-      "implementation": ["overlay/defaultconfigs/lostcities-server.toml#L6", "overlay/config/lostcities/profiles/gn_azzz15flat_nature.json#L13", "addon/src/main/resources/data/gnfrontier/lostcities/worldstyles/ruined_city.json", "pack/runtime.lock.json#L4392"]
+      "implementation": ["overlay/defaultconfigs/lostcities-server.toml#L6", "overlay/config/lostcities/profiles/gn_azzz15flat_nature.json#L13", "addon/src/main/resources/data/gnfrontier/lostcities/worldstyles/ruined_city.json", "pack/runtime.lock.json#L4392"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "地形生成と植生の組み合わせが未特定",
+        "scenes": [
+          "1@0:53",
+          "5@10:35"
+        ],
+        "observation": "沼と市街地、石灰岩の回収箇所。薄い砂利と小石の候補は推測記事から。",
+        "comparison": "GN側ではTerralithとArboriaを併用。砂の薄層は既存のImmersive Weatheringにもある。Subterranean Wilderness Revivalにも薄い砂・砂利・小石があり、砂だけでは決められない。",
+        "archives": [
+          "terralith",
+          "immersive_weathering",
+          "subwild"
+        ]
+      },
+      "source_evidence": "docs/PART5_SOURCES.md#gn-018"
     },
     {
       "id": "GN-019",
@@ -259,12 +466,30 @@
       "first_recorded_revision": "car-integrity-r17",
       "state": "active",
       "coverage": "partial",
-      "current_change": "湿地とマングローブの沼地に草木や泥の地表生成データを適用。",
-      "pending": "動画の植生密度、スリザーの巣との関係。",
-      "data_sources": ["overlay/kubejs/data/minecraft/worldgen/biome/swamp.json", "overlay/kubejs/data/minecraft/worldgen/biome/mangrove_swamp.json"],
-      "verification": "docs/STATUS.md#inventory-check",
-      "related_ids": ["GN-017", "GN-018", "GN-051", "GN-052"],
-      "implementation": ["overlay/kubejs/data/minecraft/worldgen/biome/swamp.json", "overlay/kubejs/data/minecraft/worldgen/biome/mangrove_swamp.json"]
+      "current_change": "湿地の地表はArboria由来のデータを継続。ウキクサとハスはFintastic 3.2、スリザーはSkarrier Mobs 1.1.2を使う。",
+      "pending": "原版と異なる密度、建物の各階や地下に集まった経緯。本家の版と地形の組み合わせ。",
+      "data_sources": ["overlay/kubejs/data/minecraft/worldgen/biome/swamp.json", "overlay/kubejs/data/minecraft/worldgen/biome/mangrove_swamp.json", "pack/runtime.lock.json#\"path\": \"mods/fintastic-3.2.jar\"", "pack/runtime.lock.json#\"path\": \"mods/skarrier_mobs-1.1.2-forge-1.20.1.jar\""],
+      "verification": "docs/STATUS.md#source-swamp",
+      "related_ids": ["GN-017", "GN-018", "GN-051", "GN-052", "GN-126"],
+      "implementation": ["overlay/kubejs/data/minecraft/worldgen/biome/swamp.json", "overlay/kubejs/data/minecraft/worldgen/biome/mangrove_swamp.json", "pack/runtime.lock.json#L5377", "pack/runtime.lock.json#L3816"],
+      "source_match": {
+        "status": "base_matched",
+        "provider": "Fintasticの水草、Skarrier Mobsの個体",
+        "scenes": [
+          "1@0:53",
+          "2@3:48",
+          "2@3:54",
+          "5@1:56",
+          "5@7:08"
+        ],
+        "observation": "立体的な花、浮かぶ小葉と根、沼で群れとクイーンが登場。",
+        "comparison": "Fintasticのハスとウキクサが同じ湿地に登録される。Skarrierの群れは湿地2種のY60以上、母体の通常出現はマングローブの沼地のY60以上。",
+        "archives": [
+          "fintastic",
+          "skarrier_mobs"
+        ]
+      },
+      "source_evidence": "docs/PART5_SOURCES.md#gn-019"
     },
     {
       "id": "GN-020",
@@ -276,7 +501,7 @@
       "source_evidence": "docs/STATUS.md#ep01-04-status",
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-021", "GN-022", "GN-023", "GN-024", "GN-026", "GN-057"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/RespawnRules.java#L151"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/RespawnRules.java#L153"]
     },
     {
       "id": "GN-021",
@@ -285,12 +510,26 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "布切れと接着剤を合わせた丈夫な布3枚の下に原木3本を置いて白色のベッドを作る。登録先の変更には3日待つ。",
-      "pending": "木材の対象タグ、破壊後の再登録例外。",
+      "pending": "元の登録処理、寝床を失った直後の例外、ベッド製作に使える木材の範囲。",
       "source_evidence": "docs/STATUS.md#ep05-industry",
       "data_sources": ["overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#\"item.gnfrontier.tough_cloth\""],
       "verification": "docs/STATUS.md#ep05-verification",
       "related_ids": ["GN-020", "GN-022", "GN-023", "GN-024", "GN-026", "GN-057"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/RespawnRules.java#L90", "overlay/kubejs/server_scripts/gn_frontier_recipes.js#L16", "overlay/kubejs/server_scripts/gn_frontier_recipes.js#L49", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L91"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/RespawnRules.java#L92", "overlay/kubejs/server_scripts/gn_frontier_recipes.js#L16", "overlay/kubejs/server_scripts/gn_frontier_recipes.js#L49", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L91"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "復帰地点の登録制限を行う実装が未特定",
+        "scenes": [
+          "1@7:32",
+          "3@5:00",
+          "5@11:06"
+        ],
+        "observation": "登録してから3日は変更できず、寝ても時間は進まない。",
+        "comparison": "Sleep Reworkは疲労度と就寝条件を扱う。照合版にGNの3日間の登録変更制限をそのまま担う設定は確認できない。GNは経過72000 tick。",
+        "archives": [
+          "sleeprework"
+        ]
+      }
     },
     {
       "id": "GN-022",
@@ -298,12 +537,28 @@
       "first_recorded_revision": "car-integrity-r17",
       "state": "active",
       "coverage": "partial",
-      "current_change": "初期地点と登録済みベッドの周囲を保護し、復帰直後に一時的な保護を付与。",
-      "pending": "既定は半径5、上下5、復帰保護200 tick。元の寸法と時間。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
-      "verification": "docs/STATUS.md#inventory-check",
+      "current_change": "初期地点か登録ベッドの周囲に入ると緑の入場表示を1回出す。GNの保護範囲は半径5、上下5。復帰時の200 tickの猶予は別判定。",
+      "pending": "範囲の形と大きさ、猶予時間、緑の演出と右上のアイコンの効果。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-022",
+      "verification": "docs/STATUS.md#source-shelter",
       "related_ids": ["GN-020", "GN-021", "GN-023", "GN-024", "GN-026", "GN-057"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/Gameplay.java#L50", "addon/src/main/java/local/gnfrontier/RespawnRules.java#L151"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/Gameplay.java#L50", "addon/src/main/java/local/gnfrontier/RespawnRules.java#L153", "addon/src/main/java/local/gnfrontier/RespawnRules.java#L212", "addon/src/main/java/local/gnfrontier/RespawnRules.java#L335", "addon/src/main/java/local/gnfrontier/core/RespawnPolicy.java#L32", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L116"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "セーフゾーンの実装が未特定",
+        "scenes": [
+          "2@4:20",
+          "2@4:30",
+          "2@4:42"
+        ],
+        "observation": "緑色の入場表示と周囲の緑色の演出。復帰周辺の保護を説明。",
+        "comparison": "ExfilZones原版で確認したのは地点・定員・退避・転送。GNは保護範囲への入場を緑色で表示し、復帰直後の猶予と区別。",
+        "archives": [
+          "evacuation",
+          "sleeprework"
+        ]
+      },
+      "data_sources": ["overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#\"message.gnfrontier.shelter_enter\""]
     },
     {
       "id": "GN-023",
@@ -317,7 +572,7 @@
       "data_sources": ["addon/src/main/resources/data/gnfrontier/tags/blocks/zombie_breakable.json"],
       "verification": "docs/STATUS.md#audit-defense",
       "related_ids": ["GN-020", "GN-021", "GN-022", "GN-024", "GN-026", "GN-057"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/BedBreachPath.java#L11", "addon/src/main/java/local/gnfrontier/RegisteredBedGoal.java#L21", "addon/src/main/java/local/gnfrontier/RegisteredBedGoal.java#L32", "addon/src/main/java/local/gnfrontier/RegisteredBedGoal.java#L42", "addon/src/main/java/local/gnfrontier/RespawnRules.java#L257", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L265", "addon/src/main/java/local/gnfrontier/core/Campaign.java#L73", "addon/src/main/java/local/gnfrontier/core/Campaign.java#L240", "addon/src/main/resources/data/gnfrontier/tags/blocks/zombie_breakable.json"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/BedBreachPath.java#L11", "addon/src/main/java/local/gnfrontier/RegisteredBedGoal.java#L21", "addon/src/main/java/local/gnfrontier/RegisteredBedGoal.java#L32", "addon/src/main/java/local/gnfrontier/RegisteredBedGoal.java#L42", "addon/src/main/java/local/gnfrontier/RespawnRules.java#L263", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L265", "addon/src/main/java/local/gnfrontier/core/Campaign.java#L73", "addon/src/main/java/local/gnfrontier/core/Campaign.java#L240", "addon/src/main/resources/data/gnfrontier/tags/blocks/zombie_breakable.json"]
     },
     {
       "id": "GN-024",
@@ -326,12 +581,27 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "不衛生な寝床のタグが付くDoomsday Decorationのベッドは使用を拒否。自然生成の通常ベッドは持ち帰れないが、壊れていなければ復帰地点として登録できる。",
-      "pending": "本家が使用を拒否する寝床の正確な種類と判定元。病院の通常ベッドとの違い。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
+      "pending": "本家の使用不可タグや判定条件。自然生成品すべてを禁止とは限らない。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-024",
       "verification": "docs/STATUS.md#audit-bed",
       "related_ids": ["GN-020", "GN-021", "GN-022", "GN-023", "GN-026", "GN-057"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/BedLoot.java#L16", "addon/src/main/java/local/gnfrontier/Gameplay.java#L110", "overlay/kubejs/data/gnfrontier/tags/blocks/unhygienic_beds.json"],
-      "data_sources": ["overlay/kubejs/data/gnfrontier/tags/blocks/unhygienic_beds.json"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/BedLoot.java#L16", "addon/src/main/java/local/gnfrontier/Gameplay.java#L110", "overlay/kubejs/data/gnfrontier/tags/blocks/unhygienic_beds.json", "pack/runtime.lock.json#L1267"],
+      "data_sources": ["overlay/kubejs/data/gnfrontier/tags/blocks/unhygienic_beds.json", "pack/runtime.lock.json#\"path\": \"mods/doomsday_decoration-forge-1.20.1-1.2.1.jar\""],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "寝床の衛生判定が未特定",
+        "scenes": [
+          "1@3:32",
+          "3@5:00"
+        ],
+        "observation": "使用を拒否する寝床と、病院で実際に登録できるベッドがある。",
+        "comparison": "原版の病院には複数色の通常ベッドと別MODの病院ベッドが共存。GNはDoomsdayの特定の寝床を使用不可にし、通常ベッドの持ち帰りを別に制限。",
+        "archives": [
+          "chaoszpack",
+          "doomsday_decoration",
+          "sleeprework"
+        ]
+      }
     },
     {
       "id": "GN-025",
@@ -340,11 +610,21 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "GN有効時の死亡で所持品・装備と同一ディメンションの読み込み済みの本人の投棄品を消去。保管済みの品は対象外。",
-      "pending": "未読み込みの場所や他プレイヤーが拾った品の扱い。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
+      "pending": "別ディメンション、未読み込みの投棄品、別人が拾った後の扱い。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-025",
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": [],
-      "implementation": ["addon/src/main/java/local/gnfrontier/DeathRules.java#L20", "addon/src/main/java/local/gnfrontier/DeathRules.java#L45", "addon/src/main/java/local/gnfrontier/mixin/LooseDeathDropMixin.java#L13", "addon/src/main/java/local/gnfrontier/mixin/PlayerLooseDropMixin.java#L14"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/DeathRules.java#L20", "addon/src/main/java/local/gnfrontier/DeathRules.java#L45", "addon/src/main/java/local/gnfrontier/mixin/LooseDeathDropMixin.java#L13", "addon/src/main/java/local/gnfrontier/mixin/PlayerLooseDropMixin.java#L14"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "投棄品の追跡・消去元が未特定",
+        "scenes": [
+          "3@2:02"
+        ],
+        "observation": "死亡時に捨てた品も消え、保管が必要という説明。",
+        "comparison": "通常の所持品消去と地面の品の所有者追跡は別。GNは本人が捨てたアイテムに印を付け、読み込み中の同一ディメンションだけで消去。",
+        "archives": []
+      }
     },
     {
       "id": "GN-026",
@@ -352,12 +632,23 @@
       "first_recorded_revision": "car-integrity-r17",
       "state": "active",
       "coverage": "partial",
-      "current_change": "釣り竿を持つゾンビの引き寄せと復帰保護を接続。Enhanced AIとの干渉も抑制。",
-      "pending": "本家の担当MOD、射程や頻度。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
-      "verification": "docs/STATUS.md#inventory-check",
+      "current_change": "Enhanced AIの釣り竿処理を使い、GNの復帰保護を接続。専用MODの抽選・引き寄せは同MOD未導入時の予備処理。",
+      "pending": "本家の担当MODを示す固有表示、難易度別の頻度・射程・持ち物への影響。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-026",
+      "verification": "docs/STATUS.md#source-native",
       "related_ids": ["GN-020", "GN-021", "GN-022", "GN-023", "GN-024", "GN-057"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/RodZombieGoal.java#L14", "addon/src/main/java/local/gnfrontier/ScavengerHook.java#L18", "addon/src/main/java/local/gnfrontier/mixin/EnhancedFisherGoalMixin.java#L9", "addon/src/main/java/local/gnfrontier/mixin/EnhancedFishingHookMixin.java#L9"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/Gameplay.java#L223", "addon/src/main/java/local/gnfrontier/PrototypeConfig.java#L63", "addon/src/main/java/local/gnfrontier/RodZombieGoal.java#L14", "addon/src/main/java/local/gnfrontier/ScavengerHook.java#L18", "addon/src/main/java/local/gnfrontier/mixin/EnhancedFisherGoalMixin.java#L9", "addon/src/main/java/local/gnfrontier/mixin/EnhancedFishingHookMixin.java#L9", "pack/runtime.lock.json#L1417"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "Enhanced AIが有力",
+        "scenes": [],
+        "observation": "既存の記録では、釣り竿を持つゾンビがプレイヤーを引き寄せる。",
+        "comparison": "Enhanced AIには釣り竿を持てる4種のタグと引き寄せ処理があり、GN実機では装備抽選0.07、射程24。GNの16ブロック設定は同MODがないときだけ。",
+        "archives": [
+          "enhancedai"
+        ]
+      },
+      "data_sources": ["pack/runtime.lock.json#\"path\": \"mods/enhancedai-3.3.7.5.jar\""]
     },
     {
       "id": "GN-027",
@@ -366,12 +657,25 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "視線方向2ブロック以内のガラス窓と木のトラップドアをVキーで蹴破る。はしごの上方にも対応。",
-      "pending": "木製の通常扉、個別の道具によるガラス破壊と蹴りの区別。",
-      "source_evidence": "docs/STATUS.md#kick-targets",
+      "pending": "本家の実装名と設定。VキーはGNの割り当てであり本家採用の証拠には含めない。",
+      "source_evidence": "docs/STATUS.md#source-kick",
       "data_sources": ["addon/src/main/resources/data/gnfrontier/tags/blocks/kickable_windows.json"],
       "verification": "docs/STATUS.md#audit-ladder",
       "related_ids": ["GN-047"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/WindowKick.java#L23", "addon/src/main/java/local/gnfrontier/WindowKick.java#L66", "addon/src/main/java/local/gnfrontier/client/KickClient.java#L25", "addon/src/main/java/local/gnfrontier/mixin/HumanoidKickMixin.java#L13", "addon/src/main/resources/data/gnfrontier/tags/blocks/kickable_windows.json"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/WindowKick.java#L23", "addon/src/main/java/local/gnfrontier/WindowKick.java#L66", "addon/src/main/java/local/gnfrontier/client/KickClient.java#L25", "addon/src/main/java/local/gnfrontier/mixin/HumanoidKickMixin.java#L13", "addon/src/main/resources/data/gnfrontier/tags/blocks/kickable_windows.json"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "Kick!が有力。木製扉は未確認",
+        "scenes": [
+          "1@2:35.500"
+        ],
+        "observation": "足が映り、ガラスが割れる。ハシゴ上の木製トラップドアの破壊はユーザー報告。",
+        "comparison": "Kick! 1.2.0はガラス破壊が既定で有効。木製扉とトラップドアの完全破壊は共通設定で既定無効。Mighty Foot Engagedはトラップドアを開く。両方とも未導入。",
+        "archives": [
+          "kick",
+          "mighty_foot"
+        ]
+      }
     },
     {
       "id": "GN-028",
@@ -380,12 +684,28 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "TaCZ Attributes系の補正とTaCZ Expertの姿勢操作を併用。特定アイテムのみGN側の調整を適用。",
-      "pending": "各補正値と姿勢の原設定。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
+      "pending": "本家で表示を作る追加MOD、各表示と姿勢の原設定。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-028",
       "data_sources": ["pack/runtime.lock.json#\"path\": \"mods/tacz_attributes-1.4.jar\"", "pack/runtime.lock.json#\"path\": \"mods/tacz_attributes_addon-1.5.jar\""],
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": [],
-      "implementation": ["addon/src/main/java/local/gnfrontier/GunTuning.java#L8", "addon/src/main/java/local/gnfrontier/mixin/GunTuningMixin.java#L8", "overlay/config/taczexpert-common.toml#L73", "pack/runtime.lock.json#L4104", "pack/runtime.lock.json#L4140"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/GunTuning.java#L8", "addon/src/main/java/local/gnfrontier/mixin/GunTuningMixin.java#L8", "overlay/config/taczexpert-common.toml#L73", "pack/runtime.lock.json#L4104", "pack/runtime.lock.json#L4140"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "表示と姿勢の組み合わせが未特定",
+        "scenes": [
+          "2@0:26",
+          "2@0:54"
+        ],
+        "observation": "色の付いた補正と所持品の表示。",
+        "comparison": "TaCZ本体の姿勢処理、属性系追加MODとExpertで扱う機能が異なる。GNでは併用しており、色だけで担当を1本に絞れない。",
+        "archives": [
+          "tacz",
+          "tacz_attributes",
+          "tacz_attributes_addon",
+          "taczexpert"
+        ]
+      }
     },
     {
       "id": "GN-029",
@@ -394,12 +714,28 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "Petite InventoryのTaCZ互換版で複数枠を使う所持品を管理。TinyInvの5枠制限に合わせる。",
-      "pending": "動画の互換版と品目別の占有サイズ。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
-      "data_sources": ["overlay/config/PetiteInventory/border_items.json", "pack/runtime.lock.json#\"path\": \"mods/PetiteInventory-TaCZMagazineCompatibilityPatchVIVI2-0.0.1.jar\""],
+      "pending": "本家の互換版、品目別寸法の決定元と5枠の制御元。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-029",
+      "data_sources": ["overlay/config/PetiteInventory/border_items.json", "pack/runtime.lock.json#\"path\": \"mods/PetiteInventory-TaCZMagazineCompatibilityPatchVIVI2-0.0.1.jar\"", "overlay/defaultconfigs/tinyinv-server.toml#hotbar_slots =", "overlay/config/taczexpert-common.toml#itemSizes ="],
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-009", "GN-047", "GN-055"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/mixin/TinyInvHotbarMixin.java#L6", "addon/src/main/java/local/gnfrontier/mixin/TinyInvSlotRulesMixin.java#L7", "overlay/config/petiteinventory-common.toml#L1", "overlay/config/PetiteInventory/border_items.json", "pack/runtime.lock.json#L3312"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/mixin/TinyInvHotbarMixin.java#L6", "addon/src/main/java/local/gnfrontier/mixin/TinyInvSlotRulesMixin.java#L7", "overlay/config/petiteinventory-common.toml#L1", "overlay/config/PetiteInventory/border_items.json", "pack/runtime.lock.json#L3312", "overlay/defaultconfigs/tinyinv-server.toml#L4", "overlay/config/taczexpert-common.toml#L11"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "PetiteInventoryとTinyInvが有力",
+        "scenes": [
+          "1@5:53",
+          "2@0:26",
+          "2@0:54"
+        ],
+        "observation": "複数マスの所持品と5枠のホットバーが映る。",
+        "comparison": "PetiteInventoryのAreaとTinyInvのスロット制限は別。Expertにも格子状の機能があるが、GNではitemSizesを無効化。専用MODが枠を補う。",
+        "archives": [
+          "petiteinventory",
+          "tinyinv",
+          "taczexpert"
+        ]
+      }
     },
     {
       "id": "GN-030",
@@ -413,7 +749,7 @@
       "data_sources": ["overlay/kubejs/assets/jackseconomy/lang/ja_jp.json", "pack/runtime.lock.json#\"path\": \"mods/jackseconomy-forked-1.2.2-1.6.1-all.jar\"", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#\"gui.gnfrontier.wallet_missing\""],
       "verification": "docs/STATUS.md#audit-pda",
       "related_ids": ["GN-031", "GN-032", "GN-046", "GN-056"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/FrontierNetwork.java#L46", "addon/src/main/java/local/gnfrontier/FrontierNetwork.java#L111", "addon/src/main/java/local/gnfrontier/PdaWallet.java#L13", "addon/src/main/java/local/gnfrontier/PdaWallet.java#L22", "addon/src/main/java/local/gnfrontier/RespawnRules.java#L257", "addon/src/main/java/local/gnfrontier/TradeService.java#L15", "addon/src/main/java/local/gnfrontier/TradeService.java#L56", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L94", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L103", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L128", "addon/src/main/java/local/gnfrontier/core/Economy.java#L8", "addon/src/main/java/local/gnfrontier/core/Economy.java#L33", "addon/src/main/java/local/gnfrontier/core/Economy.java#L134", "overlay/config/jackseconomy-client.toml#L5", "overlay/kubejs/server_scripts/gn_frontier_part3.js#L2", "overlay/kubejs/assets/jackseconomy/lang/ja_jp.json", "pack/runtime.lock.json#L5232", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L2"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/FrontierNetwork.java#L46", "addon/src/main/java/local/gnfrontier/FrontierNetwork.java#L111", "addon/src/main/java/local/gnfrontier/PdaWallet.java#L13", "addon/src/main/java/local/gnfrontier/PdaWallet.java#L22", "addon/src/main/java/local/gnfrontier/RespawnRules.java#L263", "addon/src/main/java/local/gnfrontier/TradeService.java#L15", "addon/src/main/java/local/gnfrontier/TradeService.java#L56", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L94", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L103", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L128", "addon/src/main/java/local/gnfrontier/core/Economy.java#L8", "addon/src/main/java/local/gnfrontier/core/Economy.java#L33", "addon/src/main/java/local/gnfrontier/core/Economy.java#L134", "overlay/config/jackseconomy-client.toml#L5", "overlay/kubejs/server_scripts/gn_frontier_part3.js#L2", "overlay/kubejs/assets/jackseconomy/lang/ja_jp.json", "pack/runtime.lock.json#L5232", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L2"]
     },
     {
       "id": "GN-031",
@@ -450,12 +786,26 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "監視塔の廃端末からPC部品を回収し、GNのリグでQ6600などを使用できる。",
-      "pending": "本家の電源、部品の入手率、収益と設計図の関係。",
+      "pending": "本家の回収率、電源、収益の計算、設計図との関係と装置本体のID。",
       "source_evidence": "docs/STATUS.md#ep03-implementation",
       "data_sources": ["addon/src/main/resources/data/gnfrontier/loot_tables/blocks/abandoned_terminal.json"],
-      "verification": "docs/STATUS.md#inventory-check",
+      "verification": "docs/STATUS.md#source-native",
       "related_ids": ["GN-114"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/Infrastructure.java#L27", "addon/src/main/java/local/gnfrontier/Infrastructure.java#L30", "addon/src/main/java/local/gnfrontier/Infrastructure.java#L121", "addon/src/main/java/local/gnfrontier/mixin/PartThreeCityLootMixin.java#L23", "overlay/kubejs/server_scripts/gn_frontier_progression.js#L120", "addon/src/main/resources/data/gnfrontier/loot_tables/blocks/abandoned_terminal.json"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/Infrastructure.java#L27", "addon/src/main/java/local/gnfrontier/Infrastructure.java#L30", "addon/src/main/java/local/gnfrontier/Infrastructure.java#L121", "addon/src/main/java/local/gnfrontier/mixin/PartThreeCityLootMixin.java#L23", "overlay/kubejs/server_scripts/gn_frontier_progression.js#L120", "addon/src/main/resources/data/gnfrontier/loot_tables/blocks/abandoned_terminal.json"],
+      "source_match": {
+        "status": "base_matched",
+        "provider": "Mining Farmsの部品とChaosZPackの監視塔",
+        "scenes": [
+          "3@0:16",
+          "3@0:55"
+        ],
+        "observation": "塔で部品を入手し、PC部品の名称・演算能力を表示。",
+        "comparison": "原版の監視塔と部品を分けて確認。GNでは専用端末を塔に配置。GNリグはスコアと電力から口座に入金し、原版の採掘機とは処理が異なる。",
+        "archives": [
+          "miningfarms",
+          "chaoszpack"
+        ]
+      }
     },
     {
       "id": "GN-034",
@@ -468,7 +818,7 @@
       "source_evidence": "docs/STATUS.md#ep05-mall",
       "verification": "docs/STATUS.md#audit-defense",
       "related_ids": [],
-      "implementation": ["addon/src/main/java/local/gnfrontier/RaidBridge.java#L11", "addon/src/main/java/local/gnfrontier/RegisteredBedGoal.java#L42", "addon/src/main/java/local/gnfrontier/RespawnRules.java#L257", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L265", "addon/src/main/java/local/gnfrontier/core/Campaign.java#L73", "addon/src/main/java/local/gnfrontier/core/Campaign.java#L240", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L6"],
+      "implementation": ["addon/src/main/java/local/gnfrontier/RaidBridge.java#L11", "addon/src/main/java/local/gnfrontier/RegisteredBedGoal.java#L42", "addon/src/main/java/local/gnfrontier/RespawnRules.java#L263", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L265", "addon/src/main/java/local/gnfrontier/core/Campaign.java#L73", "addon/src/main/java/local/gnfrontier/core/Campaign.java#L240", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L6"],
       "data_sources": ["overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#\"message.gnfrontier.raid_lost\""]
     },
     {
@@ -478,11 +828,26 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "既定で地上世界のY40未満に有毒ガス。装着したマスクのフィルターを消費し、不足時に状態異常を付与。",
-      "pending": "本家の境界高度、持続時間と提供元。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
+      "pending": "本家の高度・フィルター消費と担当MOD。水中の暗転だけでは特定できない。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-035",
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": [],
-      "implementation": ["addon/src/main/java/local/gnfrontier/EnvironmentEvents.java#L46", "overlay/kubejs/server_scripts/gn_frontier_progression.js#L118"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/EnvironmentEvents.java#L46", "overlay/kubejs/server_scripts/gn_frontier_progression.js#L118"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "高度による地下ガスの実装が未特定",
+        "scenes": [
+          "2@2:54",
+          "2@3:01"
+        ],
+        "observation": "一定高度以下でマスクが必要。直後には別の低酸素アイコンも映る。",
+        "comparison": "Hazardousには危険源と防護具があるが、確認した設定に地上世界Y40固定の判定はない。GNはY40未満で専用判定。水中の低酸素とは別。",
+        "archives": [
+          "hazardous",
+          "survival_instinct",
+          "deepdiving"
+        ]
+      }
     },
     {
       "id": "GN-036",
@@ -490,13 +855,27 @@
       "first_recorded_revision": "car-integrity-r17",
       "state": "active",
       "coverage": "partial",
-      "current_change": "Create: Deep Divingの低酸素、失神、圧力処理を優先。導入時はGNの旧低酸素処理を停止。",
-      "pending": "症状が出る深度、ガスの設定と動画のバージョン。",
+      "current_change": "Create: Deep Diving原版に低酸素、失神、圧力を任せる。GN独自の旧低酸素処理は無効。",
+      "pending": "本家の発症・回復設定、装備の条件、ガス配合と採用版。",
       "source_evidence": "docs/STATUS.md#ep05-market",
       "data_sources": ["overlay/kubejs/assets/deepdiving/lang/ja_jp.json#\"effect.deepdiving.blackout\"", "pack/runtime.lock.json#\"path\": \"mods/create-deep-diving-forge-1.20.1-1.0.0-beta2.jar\""],
-      "verification": "docs/STATUS.md#inventory-check",
+      "verification": "docs/STATUS.md#source-native",
       "related_ids": [],
-      "implementation": ["addon/src/main/java/local/gnfrontier/EnvironmentEvents.java#L53", "addon/src/main/java/local/gnfrontier/Hypoxia.java#L19", "addon/src/main/java/local/gnfrontier/PrototypeConfig.java#L32", "overlay/kubejs/assets/deepdiving/lang/ja_jp.json#L55", "pack/runtime.lock.json#L979"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/EnvironmentEvents.java#L53", "addon/src/main/java/local/gnfrontier/Hypoxia.java#L19", "addon/src/main/java/local/gnfrontier/PrototypeConfig.java#L32", "overlay/kubejs/assets/deepdiving/lang/ja_jp.json#L55", "pack/runtime.lock.json#L979"],
+      "source_match": {
+        "status": "base_matched",
+        "provider": "Create: Deep Diving",
+        "scenes": [
+          "2@3:01",
+          "5@0:43",
+          "5@5:07"
+        ],
+        "observation": "低酸素のアイコン、上下からの暗転、水流降下時の圧力と潜水ガスの説明。",
+        "comparison": "原版には低酸素と失神の別アイコンがある。GN実機は局所水面基準、直線モードで10ブロックごとにゲーム内圧力が1増える。GNの旧低酸素処理は停止。",
+        "archives": [
+          "deepdiving"
+        ]
+      }
     },
     {
       "id": "GN-037",
@@ -504,13 +883,26 @@
       "first_recorded_revision": "car-integrity-r17",
       "state": "active",
       "coverage": "partial",
-      "current_change": "Anomaly Zoneのエミッション周期を保存・復元し、初回ログイン時の強制ポータル生成を抑止。",
-      "pending": "本家の周期と初回移動条件。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
-      "data_sources": ["pack/runtime.lock.json#\"path\": \"mods/Anomaly_Zone-2.1.jar\""],
-      "verification": "docs/STATUS.md#inventory-check",
+      "current_change": "原版のエミッションの状態を保存・復元。GNの間隔は60〜90分。警報と手引きの呼称をエミッションに統一。初回ポータルはGNで抑止。",
+      "pending": "本家の周期、警報猶予と初回移動条件。砂地の炎の原因は別件。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-037",
+      "data_sources": ["pack/runtime.lock.json#\"path\": \"mods/Anomaly_Zone-2.1.jar\"", "overlay/config/anomalyzone-settings.json", "overlay/kubejs/assets/anomalyzone/lang/ja_jp.json#\"anomalyzone.emission.warning\""],
+      "verification": "docs/STATUS.md#source-native",
       "related_ids": [],
-      "implementation": ["addon/src/main/java/local/gnfrontier/EnvironmentEvents.java#L68", "overlay/kubejs/startup_scripts/gn_initial_spawn_compat.js#L1", "pack/runtime.lock.json#L79"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/EnvironmentEvents.java#L68", "overlay/kubejs/startup_scripts/gn_initial_spawn_compat.js#L1", "pack/runtime.lock.json#L79", "overlay/config/anomalyzone-settings.json", "overlay/kubejs/assets/anomalyzone/lang/ja_jp.json#L665"],
+      "source_match": {
+        "status": "base_matched",
+        "provider": "Anomaly Zoneのエミッション",
+        "scenes": [
+          "2@8:06",
+          "2@8:14"
+        ],
+        "observation": "警報、屋内への退避、継続ダメージ。8:14には警報文が映る。",
+        "comparison": "原版の間隔は90〜120分、GNの設定は60〜90分。屋根保護と2秒間隔は同じ。警報の日本語を修正。初回ポータル抑止はGN独自。",
+        "archives": [
+          "anomalyzone"
+        ]
+      }
     },
     {
       "id": "GN-038",
@@ -519,11 +911,25 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "GNの打ち上げ設備と地上中継器を追加し、衛星通信・妨害状態をPDAに反映。",
-      "pending": "通信範囲、妨害の解除条件と本家での担当MOD。",
+      "pending": "本家の通信不能範囲、発生条件、衛星・地上設備の役割と復旧条件。",
       "source_evidence": "docs/STATUS.md#pda-linkage-evidence",
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-039", "GN-045", "GN-054"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/Infrastructure.java#L34", "addon/src/main/java/local/gnfrontier/PdaSignals.java#L14"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/Infrastructure.java#L34", "addon/src/main/java/local/gnfrontier/PdaSignals.java#L14"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "PDAの通信途絶を起こす実装が未特定",
+        "scenes": [
+          "1@9:14",
+          "1@9:24"
+        ],
+        "observation": "地図にSIGNAL LOSTと表示。",
+        "comparison": "CampChatの地図表示と通信途絶を発生させる仕組みは別。GNは警戒度、通信障害と中継器を組み合わせて地図と取引を制限。",
+        "archives": [
+          "campchat",
+          "xaeroworldmap"
+        ]
+      }
     },
     {
       "id": "GN-039",
@@ -532,12 +938,28 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "Ad Astraの対象惑星でGNのNoah設備による大気改変と局所緑化を提供。",
-      "pending": "地球そのものの複製や本家の進行処理は未再現。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
+      "pending": "本家の宇宙MOD構成、装置のIDと到達条件。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-039",
       "data_sources": ["pack/runtime.lock.json#\"path\": \"mods/ad_astra-forge-1.20.1-1.15.21.jar\"", "pack/runtime.lock.json#\"path\": \"mods/creatingspace-1.20.1-1.7.21.jar\""],
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-038", "GN-045", "GN-054"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/Infrastructure.java#L147", "pack/runtime.lock.json#L7", "pack/runtime.lock.json#L1159"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/Infrastructure.java#L147", "pack/runtime.lock.json#L7", "pack/runtime.lock.json#L1159"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "Project Noahの提供元が未特定",
+        "scenes": [
+          "1@2:10",
+          "1@2:35.500",
+          "3@0:02"
+        ],
+        "observation": "地球が自己を複製するという説明と、OPの上昇する機体。",
+        "comparison": "Ad AstraやCreating Spaceに宇宙移動・大気処理はあるが、本家固有の進行を示すIDは読めない。GNの装置と大気改変は代替実装。",
+        "archives": [
+          "ad_astra",
+          "creatingspace",
+          "cosmos"
+        ]
+      }
     },
     {
       "id": "GN-040",
@@ -548,10 +970,10 @@
       "current_change": "KubeJSの日本語辞書で鉢、歯車、石灰砂などを統一。空棚と商品入りの棚を区別し、PDAの新商品・期限切れ・襲撃記録も日本語化。",
       "pending": "ほかの未訳アイテム、アイコンや本家の表示との対応。",
       "source_evidence": "docs/STATUS.md#ep01-04-status",
-      "data_sources": ["overlay/kubejs/assets/gnfrontier/lang/ja_jp.json", "addon/src/main/resources/assets/gnfrontier/lang/ja_jp.json", "overlay/kubejs/assets/create/lang/ja_jp.json#\"block.create.basin\"", "overlay/kubejs/assets/tfmg/lang/ja_jp.json#\"block.tfmg.steel_cogwheel\"", "overlay/kubejs/assets/doomsday_decoration/lang/ja_jp.json#\"block.doomsday_decoration.goodsshelves\"", "overlay/kubejs/assets/hamster/lang/ja_jp.json#\"hamster.ammo.medium_ammo.name\"", "overlay/kubejs/assets/anomalyzone/lang/ja_jp.json#\"item.anomalyzone.control_board\""],
+      "data_sources": ["overlay/kubejs/assets/gnfrontier/lang/ja_jp.json", "addon/src/main/resources/assets/gnfrontier/lang/ja_jp.json", "overlay/kubejs/assets/create/lang/ja_jp.json#\"block.create.basin\"", "overlay/kubejs/assets/tfmg/lang/ja_jp.json#\"block.tfmg.steel_cogwheel\"", "overlay/kubejs/assets/doomsday_decoration/lang/ja_jp.json#\"block.doomsday_decoration.goodsshelves\"", "overlay/kubejs/assets/hamster/lang/ja_jp.json#\"hamster.ammo.medium_ammo.name\"", "overlay/kubejs/assets/anomalyzone/lang/ja_jp.json#\"item.anomalyzone.control_board\"", "overlay/kubejs/assets/anomalyzone/lang/ja_jp.json#\"anomalyzone.emission.warning\""],
       "verification": "docs/STATUS.md#audit-pda",
       "related_ids": ["GN-047", "GN-048"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/mixin/GunTooltipJapaneseMixin.java#L12", "addon/src/main/java/local/gnfrontier/mixin/JapanesePackPriorityMixin.java#L24", "overlay/kubejs/client_scripts/gn_frontier_japanese.js#L1", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json", "addon/src/main/resources/assets/gnfrontier/lang/ja_jp.json", "overlay/kubejs/assets/create/lang/ja_jp.json#L7", "overlay/kubejs/assets/tfmg/lang/ja_jp.json#L389", "overlay/kubejs/assets/doomsday_decoration/lang/ja_jp.json#L397", "overlay/kubejs/assets/hamster/lang/ja_jp.json#L2", "overlay/kubejs/assets/anomalyzone/lang/ja_jp.json#L206"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/mixin/GunTooltipJapaneseMixin.java#L12", "addon/src/main/java/local/gnfrontier/mixin/JapanesePackPriorityMixin.java#L24", "overlay/kubejs/client_scripts/gn_frontier_japanese.js#L1", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json", "addon/src/main/resources/assets/gnfrontier/lang/ja_jp.json", "overlay/kubejs/assets/create/lang/ja_jp.json#L7", "overlay/kubejs/assets/tfmg/lang/ja_jp.json#L389", "overlay/kubejs/assets/doomsday_decoration/lang/ja_jp.json#L397", "overlay/kubejs/assets/hamster/lang/ja_jp.json#L2", "overlay/kubejs/assets/anomalyzone/lang/ja_jp.json#L206", "overlay/kubejs/assets/anomalyzone/lang/ja_jp.json#L665"]
     },
     {
       "id": "GN-041",
@@ -560,12 +982,28 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "Oculusの影の描画距離を32に設定。GN向けのシェーダー設定を選択。",
-      "pending": "本家の光源と描画設定。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
+      "pending": "本家のシェーダー名、影の範囲、遮蔽と動的光源の組み合わせ。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-041",
       "data_sources": ["overlay/config/oculus.properties#maxShadowRenderDistance=", "pack/runtime.lock.json#\"path\": \"shaderpacks/ComplementaryUnbound_r5.9.3.zip\""],
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-058"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/client/ShaderPresetAlias.java#L15", "addon/src/main/java/local/gnfrontier/mixin/OculusShaderPresetMixin.java#L12", "overlay/config/oculus.properties#L6", "pack/runtime.lock.json#L4849"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/client/ShaderPresetAlias.java#L15", "addon/src/main/java/local/gnfrontier/mixin/OculusShaderPresetMixin.java#L12", "overlay/config/oculus.properties#L6", "pack/runtime.lock.json#L4849"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "シェーダーと光源設定が未特定",
+        "scenes": [
+          "3@11:57",
+          "4@7:38"
+        ],
+        "observation": "腰の光源、矢が左側の光を遮るという説明。",
+        "comparison": "GNはOculusとComplementary Unboundの調整版。ランタン側にも動的照明連携があるため、見える光だけでシェーダーは特定できない。",
+        "archives": [
+          "oculus",
+          "complementary",
+          "immersivelanterns",
+          "sodiumdynamiclights"
+        ]
+      }
     },
     {
       "id": "GN-042",
@@ -610,11 +1048,26 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "対象惑星の半径64ブロックを少しずつ緑化。設置物や未読み込みチャンクを避ける。",
-      "pending": "本家の「地球の複製」の意味、地形や建物の複写範囲。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
+      "pending": "本家で複製する対象が大気・生態・地形・建物のどこまでか。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-045",
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-038", "GN-039", "GN-054"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/NoahLandscape.java#L13"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/NoahLandscape.java#L13"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "地球の複製を行う実装が未特定",
+        "scenes": [
+          "1@2:35.500",
+          "3@0:02"
+        ],
+        "observation": "複製という台詞は確認できる。完了後の地形や建物の実例はない。",
+        "comparison": "GNの局所緑化は半径64ブロック。原版の惑星や部屋の大気管理だけでは、地形や設置物まで複写する処理だと判断できない。",
+        "archives": [
+          "ad_astra",
+          "creatingspace",
+          "cosmos"
+        ]
+      }
     },
     {
       "id": "GN-046",
@@ -817,11 +1270,25 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "闇商人の専用任務を抽選・管理し、PDAから進捗を確認できる。",
-      "pending": "本家の依頼構成、更新と報酬の詳細。",
+      "pending": "専用任務が通常依頼と同じ仕組みか、前提、品目、報酬と更新条件。",
       "source_evidence": "docs/STATUS.md#pda-linkage-evidence",
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-031", "GN-063", "GN-069"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/MerchantQuestData.java#L14", "addon/src/main/java/local/gnfrontier/core/MerchantQuests.java#L7"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/MerchantQuestData.java#L14", "addon/src/main/java/local/gnfrontier/core/MerchantQuests.java#L7"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "闇商人の専用任務の提供元が未特定",
+        "scenes": [
+          "1@8:00",
+          "4@3:45"
+        ],
+        "observation": "期限付き依頼の画面と闇取引の解放への言及。",
+        "comparison": "CampChat原版のTasksは追加の連携が必要。FTBのアイコンだけでは闇商人の任務の保存先は分からない。GNは独自の専用任務表を使用。",
+        "archives": [
+          "campchat",
+          "ftbquests"
+        ]
+      }
     },
     {
       "id": "GN-063",
@@ -950,12 +1417,28 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "東西・PMC・通常の敵・バンディットの関係を判定。雇用中のPMCは一般の襲撃対象から除く。",
-      "pending": "本家の陣営ごとの例外、同士討ちとスリザーの出現条件。",
+      "pending": "東西・PMC・バンディットの例外、同士討ち、共通の敵が消えた後の優先順位。",
       "source_evidence": "docs/STATUS.md#ep05-mall",
       "data_sources": ["overlay/kubejs/data/gnfrontier/tags/entity_types/armed_factions.json", "pack/runtime.lock.json#\"path\": \"mods/chaoszproject-bandits-1.0.0-1.20.1.jar\""],
       "verification": "docs/STATUS.md#ep05-verification",
       "related_ids": ["GN-034", "GN-071"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/FactionHostility.java#L27", "addon/src/main/java/local/gnfrontier/FactionRelations.java#L10", "overlay/kubejs/data/gnfrontier/tags/entity_types/armed_factions.json", "pack/runtime.lock.json#L583"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/FactionHostility.java#L27", "addon/src/main/java/local/gnfrontier/FactionRelations.java#L10", "overlay/kubejs/data/gnfrontier/tags/entity_types/armed_factions.json", "pack/runtime.lock.json#L583"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "敵対関係を決める実装が未特定",
+        "scenes": [
+          "4@7:53",
+          "5@3:55"
+        ],
+        "observation": "バンディットが他の敵と交戦し、その後にプレイヤーへ標的を戻す。",
+        "comparison": "TACZ Banditsの個体とChaosZProjectの略奪者襲撃は別。Skarrierの召集処理も独立しており、全陣営を統一して制御する証拠はない。",
+        "archives": [
+          "tacz_bandits",
+          "chaoszprojectbandits",
+          "skarrier_mobs",
+          "simpleenemymod"
+        ]
+      }
     },
     {
       "id": "GN-074",
@@ -1026,12 +1509,28 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "TaCZ用パック6本と関連装備を原版で固定。固有IDを維持し、主要な名称を日本語化。",
-      "pending": "本家の各パックの版と実際の採用品目。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
+      "pending": "未照合の追加パック、各版、実際に有効な品目。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-079",
       "data_sources": ["overlay/kubejs/assets/suffuse/lang/ja_jp.json", "pack/runtime.lock.json#\"path\": \"tacz/GunpowderRevolution_gunpack v1.5.4hf1_1.zip\"", "pack/runtime.lock.json#\"path\": \"tacz/Trench_Tactics v0.05.zip\"", "pack/runtime.lock.json#\"path\": \"tacz/Ra1k_gunpack_v2.0.6_hotfix.zip\"", "pack/runtime.lock.json#\"path\": \"tacz/Cold War from 1947-1991 v0.51.zip\"", "pack/runtime.lock.json#\"path\": \"tacz/Apocalypse_v1.1.7_G.zip\"", "pack/runtime.lock.json#\"path\": \"tacz/Suffuse-GunSmoke-Pack1.0.8-hotfix.zip\""],
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": [],
-      "implementation": ["overlay/kubejs/assets/suffuse/lang/ja_jp.json", "pack/runtime.lock.json#L4876", "pack/runtime.lock.json#L4893", "pack/runtime.lock.json#L4968", "pack/runtime.lock.json#L4986", "pack/runtime.lock.json#L5004", "pack/runtime.lock.json#L5022"]
+      "implementation": ["overlay/kubejs/assets/suffuse/lang/ja_jp.json", "pack/runtime.lock.json#L4876", "pack/runtime.lock.json#L4893", "pack/runtime.lock.json#L4968", "pack/runtime.lock.json#L4986", "pack/runtime.lock.json#L5004", "pack/runtime.lock.json#L5022"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "一部パックは一致。採用一式は未特定",
+        "scenes": [
+          "3@3:58",
+          "3@11:15",
+          "4@3:06",
+          "5@0:19"
+        ],
+        "observation": "複数の固有商品・アイコンを確認。全パックを並べた一覧はない。",
+        "comparison": "Suffuse・Trench Tacticsの既存照合は個別の表示に限る。GNの導入6本を丸ごと本家の構成とは扱わない。",
+        "archives": [
+          "suffuse",
+          "trench"
+        ]
+      }
     },
     {
       "id": "GN-080",
@@ -1063,11 +1562,11 @@
       "first_recorded_revision": "version-control-r39",
       "state": "active",
       "coverage": "maintenance",
-      "current_change": "VERSIONからパック・専用MODの版を同期。GN台帳から該当行を再生成し、検証時にずれを検出。",
-      "data_sources": ["VERSION", "tools/inventory.py"],
+      "current_change": "パックと専用MODの版を同期。GN番号、根拠、原版の照合結果を一覧にし、行番号と分類を自動検査。",
+      "data_sources": ["VERSION", "tools/inventory.py", "pack/part5-originals.json"],
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": [],
-      "implementation": ["tools/project.py#L26", "VERSION", "tools/inventory.py"]
+      "implementation": ["tools/project.py#L26", "tools/verify_originals.py#L1", "tools/video_evidence.py#L91", "VERSION", "tools/inventory.py", "pack/part5-originals.json"]
     },
     {
       "id": "GN-083",
@@ -1100,11 +1599,21 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "TaCZ Expertの通常防具による防御補正を無効にし、防弾装備の消耗をGNで扱う。",
-      "pending": "本家の防具別補正と消耗係数。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
+      "pending": "本家の設定元と表示・消耗の差。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-085",
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-077"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/BallisticWear.java#L16", "addon/src/main/java/local/gnfrontier/mixin/ExpertBulletArmorMixin.java#L9", "overlay/config/taczexpert-common.toml#L65"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/BallisticWear.java#L16", "addon/src/main/java/local/gnfrontier/mixin/ExpertBulletArmorMixin.java#L9", "overlay/config/taczexpert-common.toml#L65"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "防具に関する補正の提供元が未特定",
+        "scenes": [],
+        "observation": "既存の調整・試験記録。効果量を比較できる時刻付きの対照場面なし。",
+        "comparison": "GNはExpertの設定と専用MODの処理を組み合わせている。原版に設定があることだけでは本家の処理や数値を説明できない。",
+        "archives": [
+          "taczexpert"
+        ]
+      }
     },
     {
       "id": "GN-086",
@@ -1113,11 +1622,25 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "東西の兵士の装備と携行品を実際のインベントリに保存し、遺体で共有。非正規兵には原版の装備を使う。",
-      "pending": "元の装備配分と所持品の確率。",
+      "pending": "本家の持ち物の決定元、共有・回収の範囲と分配。",
       "source_evidence": "docs/STATUS.md#ep05-mall",
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-085", "GN-078"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/FallenSoldier.java#L22", "addon/src/main/java/local/gnfrontier/NpcEquipment.java#L31", "addon/src/main/java/local/gnfrontier/NpcInventory.java#L15", "addon/src/main/java/local/gnfrontier/mixin/NpcInventoryCapabilityMixin.java#L13", "addon/src/main/java/local/gnfrontier/mixin/NpcNativeDropsMixin.java#L9"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/FallenSoldier.java#L22", "addon/src/main/java/local/gnfrontier/NpcEquipment.java#L31", "addon/src/main/java/local/gnfrontier/NpcInventory.java#L15", "addon/src/main/java/local/gnfrontier/mixin/NpcInventoryCapabilityMixin.java#L13", "addon/src/main/java/local/gnfrontier/mixin/NpcNativeDropsMixin.java#L9"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "兵士の携行品と遺体管理の提供元が未特定",
+        "scenes": [
+          "5@3:55"
+        ],
+        "observation": "特殊個体の存在は確認。全兵種の持ち物と別プレイヤーの表示は未観測。",
+        "comparison": "原版NPCの生成とGNが持たせている共有インベントリは別。特殊個体の候補一致から東西軍の分配規則までは推定できない。",
+        "archives": [
+          "simpleenemymod",
+          "tacz_sewv",
+          "tacz_bandits"
+        ]
+      }
     },
     {
       "id": "GN-087",
@@ -1126,11 +1649,21 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "遺体から装備を回収すると外観に反映。収納品には時間制の捜索を適用。",
-      "pending": "本家の捜索時間と表示範囲、防具を外した後の外観差。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
+      "pending": "元の捜索画面、捜索時間、他者が回収した場合の同期と外観。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-087",
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-086"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/CorpseSearch.java#L6", "addon/src/main/java/local/gnfrontier/FallenSoldier.java#L22", "addon/src/main/java/local/gnfrontier/client/CorpseBodyLayers.java#L17", "addon/src/main/java/local/gnfrontier/client/CorpseScreen.java#L12"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/CorpseSearch.java#L6", "addon/src/main/java/local/gnfrontier/FallenSoldier.java#L22", "addon/src/main/java/local/gnfrontier/client/CorpseBodyLayers.java#L17", "addon/src/main/java/local/gnfrontier/client/CorpseScreen.java#L12"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "遺体の時間制捜索の提供元が未特定",
+        "scenes": [],
+        "observation": "既存の遺体捜索画面と回収の検証記録。動画側の1枠の所要時間は未計測。",
+        "comparison": "GNの専用画面で装備と収納を分け、既定は品あり30 tick、空2 tick。原版のNPCが同じ画面を提供するという根拠はない。",
+        "archives": [
+          "simpleenemymod"
+        ]
+      }
     },
     {
       "id": "GN-088",
@@ -1139,12 +1672,25 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "In Control!で自然湧きとチャンク生成時の数を制限。東西は各8、PMCは16、バンディットと略奪者は合計16をプレイヤー単位の基準にする。",
-      "pending": "自然出現の本家の陣営別上限とプレイヤー数による補正。モールのスポナーとは別。",
+      "pending": "本家もIn Control!を使うか、陣営別上限、人数補正。",
       "source_evidence": "docs/STATUS.md#ep05-mall",
       "data_sources": ["overlay/config/incontrol/spawn.json", "pack/runtime.lock.json#\"path\": \"mods/incontrol-1.20-9.5.1.jar\""],
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-086"],
-      "implementation": ["overlay/config/incontrol/spawn.json", "pack/runtime.lock.json#L5115"]
+      "implementation": ["overlay/config/incontrol/spawn.json", "pack/runtime.lock.json#L5115"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "In Control!は制限手段の候補",
+        "scenes": [
+          "4@9:43",
+          "5@1:19"
+        ],
+        "observation": "モールのスポナーの停止と再開。自然出現の正確な上限は見えない。",
+        "comparison": "GNのIn Control!設定は自然出現とチャンク生成に適用。スポナー単位の成功回数・休止はGN-123で別に保存。",
+        "archives": [
+          "incontrol"
+        ]
+      }
     },
     {
       "id": "GN-089",
@@ -1242,11 +1788,24 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "地上世界で夜に新規出現したゾンビに体力・攻撃・移動速度の下限や倍率を適用。古い個体を再分類しない。",
-      "pending": "発生時刻と強化係数はGNの暫定設定。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
+      "pending": "時刻・出現時条件・係数・日中の解除有無。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-096",
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-057", "GN-071"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/NightZombies.java#L12"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/NightZombies.java#L12"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "夜間の強化を決める実装が未特定",
+        "scenes": [
+          "1@9:50",
+          "4@5:08"
+        ],
+        "observation": "追跡中の移動速度や夜の強い個体を確認。",
+        "comparison": "Enhanced AIなどの有無だけで夜生まれ判定は特定できない。GNは新規個体に移動速度1.35倍などを付け、朝も保持。",
+        "archives": [
+          "enhancedai"
+        ]
+      }
     },
     {
       "id": "GN-097",
@@ -1302,11 +1861,21 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "GNの整備画面で手持ち品を選び、記録済みの付属データを維持して耐久を復元。",
-      "pending": "動画の暗色ケースの原版IDと回復量。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
+      "pending": "本家の表示IDと決済後の画面。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-101",
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-099", "GN-100"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/WeaponRepairKit.java#L21"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/WeaponRepairKit.java#L21"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "修理ケースの提供元が未特定",
+        "scenes": [
+          "1@7:54"
+        ],
+        "observation": "暗色のケースと300ドルの価格表示。",
+        "comparison": "以前の原版比較でも同じ表示を確認できず、GNで代替している。価格の一致だけで元MODを断定しない。",
+        "archives": []
+      }
     },
     {
       "id": "GN-102",
@@ -1361,12 +1930,27 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "蹴り足の打点と視線を同期。はしごで上を蹴るときは前進しない。リーンはTaCZ Expertの既定値を利用。",
-      "pending": "本家のリーン角度、横移動量、他の姿勢MOD。",
-      "source_evidence": "docs/STATUS.md#kick-targets",
+      "pending": "担当MODの組み合わせ、角度と横移動量、姿勢ごとの挙動。",
+      "source_evidence": "docs/STATUS.md#source-kick",
       "data_sources": ["addon/src/main/resources/assets/gnfrontier/lang/ja_jp.json#\"key.gnfrontier.kick\"", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#\"key.gnfrontier.kick\""],
       "verification": "docs/STATUS.md#audit-ladder",
       "related_ids": ["GN-027", "GN-028", "GN-097"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/WindowKick.java#L23", "addon/src/main/java/local/gnfrontier/WindowKick.java#L66", "addon/src/main/java/local/gnfrontier/client/KickClient.java#L25", "addon/src/main/java/local/gnfrontier/mixin/HumanoidKickMixin.java#L13", "overlay/config/taczexpert-common.toml#L73", "addon/src/main/resources/assets/gnfrontier/lang/ja_jp.json#L34", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L95"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/WindowKick.java#L23", "addon/src/main/java/local/gnfrontier/WindowKick.java#L66", "addon/src/main/java/local/gnfrontier/client/KickClient.java#L25", "addon/src/main/java/local/gnfrontier/mixin/HumanoidKickMixin.java#L13", "overlay/config/taczexpert-common.toml#L73", "addon/src/main/resources/assets/gnfrontier/lang/ja_jp.json#L34", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L95"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "蹴り・姿勢表示の組み合わせが未特定",
+        "scenes": [
+          "1@2:35.500",
+          "2@0:26"
+        ],
+        "observation": "足が表示される時間と視線方向を確認。入力キーは映らない。",
+        "comparison": "GNは専用の蹴り描画とExpertのリーンを併用。候補の一人称描画や操作割り当てが異なる。GN-027も参照。",
+        "archives": [
+          "kick",
+          "mighty_foot",
+          "taczexpert"
+        ]
+      }
     },
     {
       "id": "GN-107",
@@ -1439,11 +2023,19 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "光学スコープ表示に接眼部の影と移動時のぼけを加える。",
-      "pending": "本家の強度と有効になる条件。",
-      "source_evidence": "docs/STATUS.md#ep01-04-status",
+      "pending": "本家での有無、提供元、効果の強さと表示される条件。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-112",
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-077"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/client/ScopeEyeRelief.java#L29", "addon/src/main/java/local/gnfrontier/mixin/ExpertScopeEyeReliefMixin.java#L14", "addon/src/main/java/local/gnfrontier/mixin/TaczScopeEyeReliefMixin.java#L14"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/client/ScopeEyeRelief.java#L29", "addon/src/main/java/local/gnfrontier/mixin/ExpertScopeEyeReliefMixin.java#L14", "addon/src/main/java/local/gnfrontier/mixin/TaczScopeEyeReliefMixin.java#L14"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "視野エフェクトの出所が未特定",
+        "scenes": [],
+        "observation": "既存の参考映像は別の投稿。Part 1〜5で同条件の比較場面を記録できていない。",
+        "comparison": "GNの表示処理は試作。外部の参考映像を本家での採用根拠には含めない。",
+        "archives": []
+      }
     },
     {
       "id": "GN-113",
@@ -1465,12 +2057,25 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "Mining Farms原版を導入し、回収部品・保存済みGN部品との互換、名称と説明の日本語化に対応。",
-      "pending": "本家の消費電力、組み立てと製造条件。",
+      "pending": "本家の製造条件・消費・冷却の調整と採用版。原版の設定値を動画側の値とは断定しない。",
       "source_evidence": "docs/STATUS.md#ep03-implementation",
       "data_sources": ["overlay/kubejs/assets/miningfarms/lang/ja_jp.json", "pack/runtime.lock.json#\"path\": \"mods/mining-farms-1.0.2.jar\""],
-      "verification": "docs/STATUS.md#inventory-check",
+      "verification": "docs/STATUS.md#source-native",
       "related_ids": ["GN-033"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/Infrastructure.java#L115", "addon/src/main/java/local/gnfrontier/client/MiningHardwareTooltip.java#L13", "addon/src/main/java/local/gnfrontier/mixin/MiningFarmJapaneseMixin.java#L12", "overlay/kubejs/server_scripts/gn_frontier_mining_farms.js#L1", "overlay/kubejs/assets/miningfarms/lang/ja_jp.json", "pack/runtime.lock.json#L2916"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/Infrastructure.java#L115", "addon/src/main/java/local/gnfrontier/client/MiningHardwareTooltip.java#L13", "addon/src/main/java/local/gnfrontier/mixin/MiningFarmJapaneseMixin.java#L12", "overlay/kubejs/server_scripts/gn_frontier_mining_farms.js#L1", "overlay/kubejs/assets/miningfarms/lang/ja_jp.json", "pack/runtime.lock.json#L2916"],
+      "source_match": {
+        "status": "base_matched",
+        "provider": "Mining FarmsのCPU・GPU",
+        "scenes": [
+          "3@0:34",
+          "3@0:55"
+        ],
+        "observation": "NVIDIA GTX 480の表示と演算能力0.30が一致。",
+        "comparison": "速度補正は原版・GN実機ともGTX 480が0.30、Q6600が0.18。GNは百分率を小数に整形。部品5種では原版の製造レシピを既存品との相互変換に変更。",
+        "archives": [
+          "miningfarms"
+        ]
+      }
     },
     {
       "id": "GN-115",
@@ -1479,11 +2084,26 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "新規生成の大型病院Lab Room 4Aにある空スポナー2基だけをブレイズ用にする。",
-      "pending": "原版の設定元、出現数や再出現の条件。",
+      "pending": "映像の部屋との完全一致、本家の指定方法、再出現条件と箱ごとの戦利品。",
       "source_evidence": "docs/STATUS.md#ep03-implementation",
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-012", "GN-056", "GN-094"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/CityContents.java#L37", "addon/src/main/java/local/gnfrontier/mixin/PartThreeCityLootMixin.java#L37"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/CityContents.java#L37", "addon/src/main/java/local/gnfrontier/mixin/PartThreeCityLootMixin.java#L37"],
+      "source_match": {
+        "status": "base_matched",
+        "provider": "ChaosZPackの大型病院・Lost Cities",
+        "scenes": [
+          "3@3:28",
+          "3@4:32",
+          "5@6:41"
+        ],
+        "observation": "大型病院での実験体探しとスポナーへの言及。",
+        "comparison": "原版Lab Room 4Aの対象2基の出現先は空。GNは出現先だけをブレイズに指定し、設定済みのものを維持。",
+        "archives": [
+          "chaoszpack",
+          "lostcities"
+        ]
+      }
     },
     {
       "id": "GN-116",
@@ -1492,12 +2112,27 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "鉄と松明を縦に置くレシピを追加。Immersive LanternsとCuriosのベルト枠、動的照明を併用。",
-      "pending": "動画側の光源設定とシェーダー適用時の見え方。",
+      "pending": "本家の動的光源実装と、矢で片側が暗くなる条件。",
       "source_evidence": "docs/STATUS.md#ep03-implementation",
       "data_sources": ["overlay/kubejs/assets/immersivelanterns/lang/ja_jp.json", "pack/runtime.lock.json#\"path\": \"mods/immersivelanterns-forge-1.0.6-1.20.1.jar\"", "pack/runtime.lock.json#\"path\": \"mods/sodiumdynamiclights-forge-1.0.10-1.20.1.jar\""],
-      "verification": "docs/STATUS.md#ep05-verification",
+      "verification": "docs/STATUS.md#source-native",
       "related_ids": ["GN-041", "GN-058"],
-      "implementation": ["overlay/kubejs/server_scripts/gn_frontier_part3.js#L11", "overlay/kubejs/assets/immersivelanterns/lang/ja_jp.json", "pack/runtime.lock.json#L5269", "pack/runtime.lock.json#L5305"]
+      "implementation": ["overlay/kubejs/server_scripts/gn_frontier_part3.js#L11", "overlay/kubejs/assets/immersivelanterns/lang/ja_jp.json", "pack/runtime.lock.json#L5269", "pack/runtime.lock.json#L5305"],
+      "source_match": {
+        "status": "base_matched",
+        "provider": "Immersive LanternsとCurios",
+        "scenes": [
+          "3@11:54",
+          "4@7:38"
+        ],
+        "observation": "通常ランタンのベルト枠と腰の光源。",
+        "comparison": "原版にベルトタグと動的照明への登録処理があり、実機で通常・魂のランタンがタグ対象。鉄と松明から作る配列はGN側。",
+        "archives": [
+          "immersivelanterns",
+          "curios",
+          "sodiumdynamiclights"
+        ]
+      }
     },
     {
       "id": "GN-117",
@@ -1506,12 +2141,27 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "FTB QuestsとFTB Teamsを原版で導入。主要な画面を日本語化し、財布の残高をアイコンの下に移動。",
-      "pending": "PDA依頼との連携元や進捗の保存先。",
+      "pending": "本家でPDAとFTBの進捗が同期するか。ボタンだけでは保存先を特定できない。",
       "source_evidence": "docs/STATUS.md#pda-linkage-evidence",
       "data_sources": ["overlay/kubejs/assets/ftbquests/lang/ja_jp.json", "overlay/kubejs/assets/ftbteams/lang/ja_jp.json", "pack/runtime.lock.json#\"path\": \"mods/ftb-quests-forge-2001.4.22.jar\"", "pack/runtime.lock.json#\"path\": \"mods/ftb-teams-forge-2001.3.2.jar\""],
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-031", "GN-046", "GN-063"],
-      "implementation": ["overlay/config/jackseconomy-client.toml#L5", "overlay/kubejs/assets/ftbquests/lang/ja_jp.json", "overlay/kubejs/assets/ftbteams/lang/ja_jp.json", "pack/runtime.lock.json#L1915", "pack/runtime.lock.json#L1951"]
+      "implementation": ["overlay/config/jackseconomy-client.toml#L5", "overlay/kubejs/assets/ftbquests/lang/ja_jp.json", "overlay/kubejs/assets/ftbteams/lang/ja_jp.json", "pack/runtime.lock.json#L1915", "pack/runtime.lock.json#L1951"],
+      "source_match": {
+        "status": "base_matched",
+        "provider": "FTB Quests・FTB Teamsの入口",
+        "scenes": [
+          "2@1:18",
+          "3@3:50"
+        ],
+        "observation": "本・チームのアイコンに一致。日替わりは独自のPDA画面に表示。",
+        "comparison": "原版のサイドバーボタンを確認。FTBの標準KillTaskはLivingEntity向け。GNの依頼進捗は専用MODで保存。",
+        "archives": [
+          "ftbquests",
+          "ftbteams",
+          "campchat"
+        ]
+      }
     },
     {
       "id": "GN-118",
@@ -1520,12 +2170,27 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "Create: Biotech 1.3.0の走行動力を利用。通常ベルト1個からの変換をKubeJSで追加し、名称と説明を日本語化。",
-      "pending": "本家が使用する版、速度と応力の設定。",
+      "pending": "本家の上限、応力、動物の扱いが原版と同一か、採用版。",
       "source_evidence": "docs/STATUS.md#ep04-industry",
       "data_sources": ["overlay/kubejs/assets/create_biotech/lang/ja_jp.json#\"item.create_biotech.power_belt_connector\"", "pack/runtime.lock.json#\"path\": \"mods/create_biotech-1.20.1-1.3.0.jar\""],
-      "verification": "docs/STATUS.md#ep05-verification",
+      "verification": "docs/STATUS.md#source-native",
       "related_ids": ["GN-004", "GN-005", "GN-006"],
-      "implementation": ["overlay/kubejs/server_scripts/gn_frontier_part4.js#L2", "overlay/kubejs/assets/create_biotech/lang/ja_jp.json#L3", "pack/runtime.lock.json#L943"]
+      "implementation": ["overlay/kubejs/server_scripts/gn_frontier_part4.js#L2", "overlay/kubejs/assets/create_biotech/lang/ja_jp.json#L3", "pack/runtime.lock.json#L943"],
+      "source_match": {
+        "status": "base_matched",
+        "provider": "Create: Biotech",
+        "scenes": [
+          "4@1:45",
+          "4@2:22",
+          "4@2:48"
+        ],
+        "observation": "ベルトを手元で変換。走行・動物・過負荷と速度調整を確認。",
+        "comparison": "原版の変換は安山岩合金を使う。1個のベルトを手元で変換する経路はGN追加。実機で原版の速度係数24、上限256 RPM、応力係数4を確認。",
+        "archives": [
+          "create_biotech",
+          "create"
+        ]
+      }
     },
     {
       "id": "GN-119",
@@ -1549,13 +2214,28 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "Suffuse GunSmokeの原版を固定。壁型の消防設備を破壊すると消防斧1本を回収。ドロップ抑止から対象タグだけを除外。",
-      "pending": "同型設備のある学校にも適用。消防斧そのもので切れる対象は未確認。",
+      "pending": "モール以外での回収規則と、ガラスなどの破壊が別操作か。",
       "source_evidence": "docs/STATUS.md#ep05-mall",
       "data_sources": ["overlay/kubejs/assets/suffuse/lang/ja_jp.json#\"item.suffuse.fire_axe\"", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/firehydrant_2.json", "overlay/kubejs/data/gnfrontier/tags/blocks/fixture_drops.json", "pack/runtime.lock.json#\"path\": \"tacz/Suffuse-GunSmoke-Pack1.0.8-hotfix.zip\"", "addon/src/main/resources/data/gnfrontier/lostcities/citystyles/residential_city.json#\"lostcities:floodedmalll3ya\"", "addon/src/main/resources/data/gnfrontier/lostcities/citystyles/residential_edge.json#\"lostcities:floodedmalll3ya\""],
       "implementation_plan": "docs/STATUS.md#gn-120-plan",
       "verification": "docs/STATUS.md#ep05-verification",
       "related_ids": ["GN-012", "GN-027", "GN-059", "GN-063", "GN-079"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/Frontier.java#L79", "addon/src/main/java/local/gnfrontier/mixin/DoomsdayDropsMixin.java#L10", "overlay/kubejs/assets/suffuse/lang/ja_jp.json#L4", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/firehydrant_2.json", "overlay/kubejs/data/gnfrontier/tags/blocks/fixture_drops.json", "pack/runtime.lock.json#L5022", "addon/src/main/resources/data/gnfrontier/lostcities/citystyles/residential_city.json#L239", "addon/src/main/resources/data/gnfrontier/lostcities/citystyles/residential_edge.json#L239"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/Frontier.java#L80", "addon/src/main/java/local/gnfrontier/mixin/DoomsdayDropsMixin.java#L10", "overlay/kubejs/assets/suffuse/lang/ja_jp.json#L4", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/firehydrant_2.json", "overlay/kubejs/data/gnfrontier/tags/blocks/fixture_drops.json", "pack/runtime.lock.json#L5022", "addon/src/main/resources/data/gnfrontier/lostcities/citystyles/residential_city.json#L239", "addon/src/main/resources/data/gnfrontier/lostcities/citystyles/residential_edge.json#L239"],
+      "source_match": {
+        "status": "base_matched",
+        "provider": "Doomsday Decorationの壁型設備・Suffuse",
+        "scenes": [
+          "4@3:06",
+          "5@5:23"
+        ],
+        "observation": "灰色の枠と赤い側面、木の柱、水没状態と回収品。",
+        "comparison": "原版の水没モールにはfirehydrant_2がある。原版の設備の配置と、GNが回収品を出すルートテーブルは区別。",
+        "archives": [
+          "chaoszpack",
+          "doomsday_decoration",
+          "suffuse"
+        ]
+      }
     },
     {
       "id": "GN-121",
@@ -1570,7 +2250,7 @@
       "implementation_plan": "docs/STATUS.md#gn-121-plan",
       "verification": "docs/STATUS.md#audit-fixtures",
       "related_ids": ["GN-012", "GN-030", "GN-056"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/Frontier.java#L79", "addon/src/main/java/local/gnfrontier/Gameplay.java#L158", "addon/src/main/java/local/gnfrontier/SalvageLoot.java#L37", "addon/src/main/java/local/gnfrontier/mixin/DoomsdayDropsMixin.java#L10", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/cashregister.json", "overlay/kubejs/data/gnfrontier/tags/blocks/fixture_drops.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/atm.json", "addon/src/main/resources/data/gnfrontier/lostcities/citystyles/residential_city.json#L243"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/Frontier.java#L80", "addon/src/main/java/local/gnfrontier/Gameplay.java#L158", "addon/src/main/java/local/gnfrontier/SalvageLoot.java#L37", "addon/src/main/java/local/gnfrontier/mixin/DoomsdayDropsMixin.java#L10", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/cashregister.json", "overlay/kubejs/data/gnfrontier/tags/blocks/fixture_drops.json", "overlay/kubejs/data/doomsday_decoration/loot_tables/blocks/atm.json", "addon/src/main/resources/data/gnfrontier/lostcities/citystyles/residential_city.json#L243"]
     },
     {
       "id": "GN-122",
@@ -1592,13 +2272,29 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "モール地上1・2階の指定した空スポナーで成功した出現だけを数え、6体で24,000 tick休止。保存・再読込後も個別に継続。",
-      "pending": "原版の提供元、出現上限、回復時間、各区画の兵種は未特定。両方の数値を設定可能。",
+      "pending": "本家の兵種、上限、回復条件と制御元。",
       "source_evidence": "docs/STATUS.md#ep05-mall",
       "implementation_plan": "docs/STATUS.md#gn-123-plan",
       "verification": "docs/STATUS.md#ep05-verification",
       "related_ids": ["GN-073", "GN-088", "GN-094", "GN-125"],
       "implementation": ["addon/src/main/java/local/gnfrontier/CityContents.java#L37", "addon/src/main/java/local/gnfrontier/PrototypeConfig.java#L37", "addon/src/main/java/local/gnfrontier/mixin/MallSpawnerMixin.java#L18", "addon/src/main/java/local/gnfrontier/mixin/PartThreeCityLootMixin.java#L37", "addon/src/main/resources/data/gnfrontier/lostcities/citystyles/residential_city.json#L235", "addon/src/main/resources/data/gnfrontier/lostcities/citystyles/residential_edge.json#L235"],
-      "data_sources": ["addon/src/main/resources/data/gnfrontier/lostcities/citystyles/residential_city.json#\"lostcities:bigmall\"", "addon/src/main/resources/data/gnfrontier/lostcities/citystyles/residential_edge.json#\"lostcities:bigmall\""]
+      "data_sources": ["addon/src/main/resources/data/gnfrontier/lostcities/citystyles/residential_city.json#\"lostcities:bigmall\"", "addon/src/main/resources/data/gnfrontier/lostcities/citystyles/residential_edge.json#\"lostcities:bigmall\""],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "スポナーの回数制限を担う実装が未特定",
+        "scenes": [
+          "4@9:43",
+          "5@1:19",
+          "5@3:15"
+        ],
+        "observation": "累計出現後に停止し、残したものが再開すると説明。",
+        "comparison": "ChaosZPack原版の該当60基は出現先未指定。GNは地上37＋4基に限り6体成功後24000 tick休止。原版建物と休止制御は別。",
+        "archives": [
+          "chaoszpack",
+          "tacz_bandits",
+          "incontrol"
+        ]
+      }
     },
     {
       "id": "GN-124",
@@ -1607,12 +2303,26 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "PDAで50ドルのフレンチネイルのみに通常19・強28.5相当の補正を付ける。主手に限り適用。",
-      "pending": "映像の強攻撃の説明は28。丸めの有無と窓を割ったときの入力。",
+      "pending": "表示値の丸め方、ガラスが割れたときの入力と本家の補正方法。",
       "source_evidence": "docs/STATUS.md#ep05-market",
       "data_sources": ["overlay/kubejs/assets/gwg/lang/ja_jp.json#\"item.gwg.french_nail\"", "pack/runtime.lock.json#\"path\": \"tacz/Trench_Tactics v0.05.zip\""],
       "verification": "docs/STATUS.md#ep05-verification",
       "related_ids": ["GN-027", "GN-030", "GN-079", "GN-099", "GN-120"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/MarketGoods.java#L46", "addon/src/main/java/local/gnfrontier/core/Economy.java#L36", "overlay/kubejs/assets/gwg/lang/ja_jp.json#L3", "pack/runtime.lock.json#L4893"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/MarketGoods.java#L46", "addon/src/main/java/local/gnfrontier/core/Economy.java#L36", "overlay/kubejs/assets/gwg/lang/ja_jp.json#L3", "pack/runtime.lock.json#L4893"],
+      "source_match": {
+        "status": "base_matched",
+        "provider": "Trench TacticsのPDA掲載品",
+        "scenes": [
+          "5@0:19",
+          "5@0:34"
+        ],
+        "observation": "商品名と50ドルの価格、画面で説明された数値を確認。",
+        "comparison": "既存の商品定義を利用。PDAの品揃えと本品だけの補正はGN側。表示の整数と内部値が一致するかは未確認。",
+        "archives": [
+          "trench",
+          "lrtactical"
+        ]
+      }
     },
     {
       "id": "GN-125",
@@ -1621,12 +2331,40 @@
       "state": "active",
       "coverage": "partial",
       "current_change": "TACZ Bandits 1.2.5 Forgeの原版を固定。特殊個体の1%抽選は原版に任せ、GNの陣営・遺体・自然出現制限・日本語表示に接続。ChaosZProjectの襲撃は維持。",
-      "pending": "出現率と種類が一致する有力候補。本家のMOD一覧、採用版、全個体の装備は未確認。",
+      "pending": "本家の正式な構成、採用版、全個体の違い。",
       "source_evidence": "docs/STATUS.md#ep05-mall",
       "data_sources": ["overlay/kubejs/assets/tacz_bandits/lang/ja_jp.json#\"entity.tacz_bandits.bandit\"", "overlay/config/incontrol/spawn.json", "pack/runtime.lock.json#\"path\": \"mods/tacz_bandits-1.2.5.jar\""],
       "verification": "docs/STATUS.md#ep05-verification",
       "related_ids": ["GN-073", "GN-077", "GN-086", "GN-088", "GN-123"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/CityContents.java#L37", "addon/src/main/java/local/gnfrontier/FactionHostility.java#L27", "addon/src/main/java/local/gnfrontier/FactionRelations.java#L10", "addon/src/main/java/local/gnfrontier/NpcEquipment.java#L31", "addon/src/main/java/local/gnfrontier/RegisteredBedGoal.java#L32", "addon/src/main/java/local/gnfrontier/mixin/NpcInventoryCapabilityMixin.java#L13", "overlay/kubejs/assets/tacz_bandits/lang/ja_jp.json#L2", "overlay/config/incontrol/spawn.json", "pack/runtime.lock.json#L4212"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/CityContents.java#L37", "addon/src/main/java/local/gnfrontier/FactionHostility.java#L27", "addon/src/main/java/local/gnfrontier/FactionRelations.java#L10", "addon/src/main/java/local/gnfrontier/NpcEquipment.java#L31", "addon/src/main/java/local/gnfrontier/RegisteredBedGoal.java#L32", "addon/src/main/java/local/gnfrontier/mixin/NpcInventoryCapabilityMixin.java#L13", "overlay/kubejs/assets/tacz_bandits/lang/ja_jp.json#L2", "overlay/config/incontrol/spawn.json", "pack/runtime.lock.json#L4212"],
+      "source_match": {
+        "status": "provider_unknown",
+        "provider": "TACZ Banditsが有力。採用は未確定",
+        "scenes": [
+          "4@7:53",
+          "5@3:55"
+        ],
+        "observation": "特殊個体の種類と約1%の説明が一致。",
+        "comparison": "導入中の1.2.5と原版の抽選が合う。別に入っているChaosZProject: Bandits!の略奪者襲撃とは機能が異なる。",
+        "archives": [
+          "tacz_bandits",
+          "chaoszprojectbandits"
+        ]
+      }
+    },
+    {
+      "id": "GN-126",
+      "initial_title": "Fintasticの進捗と水草モデルの互換対応",
+      "first_recorded_revision": "0.5.3",
+      "state": "active",
+      "coverage": "maintenance",
+      "current_change": "原版3.2の未登録IDを参照していた進捗2件を補正し、アヌビアスの天井向きに原版モデルを指定。",
+      "pending": "原版のカエルの環境音1ファイルが欠けている。ほかの13音は存在。",
+      "source_evidence": "docs/STATUS.md#source-swamp",
+      "verification": "docs/STATUS.md#source-swamp",
+      "data_sources": ["pack/runtime.lock.json#\"path\": \"mods/fintastic-3.2.jar\"", "overlay/kubejs/data/fintastic/advancements/fintastic/insaniquarium.json#\"fintastic:baby_coelacanth_bucket\"", "overlay/kubejs/data/fintastic/advancements/fintastic/green_aquatic_thumb.json#\"fintastic:amazon_sword\"", "overlay/kubejs/assets/fintastic/blockstates/anubias.json"],
+      "related_ids": ["GN-019", "GN-100"],
+      "implementation": ["tools/verify_originals.py#L104", "pack/runtime.lock.json#L5377", "overlay/kubejs/data/fintastic/advancements/fintastic/insaniquarium.json#L35", "overlay/kubejs/data/fintastic/advancements/fintastic/green_aquatic_thumb.json#L60", "overlay/kubejs/assets/fintastic/blockstates/anubias.json"]
     }
   ],
   "part5_review": {

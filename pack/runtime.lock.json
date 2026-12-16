@@ -5372,6 +5372,47 @@
         "required": true
       },
       "delivery": "manifest"
+    },
+    {
+      "path": "mods/fintastic-3.2.jar",
+      "name": "Fintastic",
+      "side": "both",
+      "size": 10796303,
+      "sha256": "3759c68e7c28e27f77b921832294267dc9232459ee0744a8e13772b02b635bdc",
+      "sha1": "41761509f26f34c905e763a08723a0d21c8a39b9",
+      "sha512": "8909eb3fe5b9cda395dbac53d1691242f06a2129e44e95bc4ffe0914fd8bb602a5f633ea66f07d8fac8f7499e072ed6274a2c9f07d549514fd9457d8adfa82b6",
+      "urls": [
+        "https://cdn.modrinth.com/data/s91ifBqW/versions/vCgNKrQF/fintastic-3.2.jar",
+        "https://mediafilez.forgecdn.net/files/8073/642/fintastic-3.2.jar",
+        "https://edge.forgecdn.net/files/8073/642/fintastic-3.2.jar"
+      ],
+      "page": "https://www.curseforge.com/minecraft/mc-mods/fintastic/files/8073642",
+      "source_metadata": {
+        "curseforge": {
+          "project-id": 1126465,
+          "file-id": 8073642
+        },
+        "modrinth": {
+          "mod-id": "s91ifBqW",
+          "version": "vCgNKrQF"
+        }
+      },
+      "mods": [
+        {
+          "modId": "fintastic",
+          "displayName": "Fintastic",
+          "version": "3.2",
+          "authors": "VoidArkana, Psalidodont"
+        }
+      ],
+      "declared_license": "MIT",
+      "installed_path": "mods/fintastic-3.2.jar",
+      "curseforge": {
+        "projectID": 1126465,
+        "fileID": 8073642,
+        "required": true
+      },
+      "delivery": "manifest"
     }
   ],
   "embedded_from_create": [

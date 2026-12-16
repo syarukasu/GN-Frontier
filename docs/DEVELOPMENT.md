@@ -17,13 +17,33 @@ JavaとKubeJSの変更では、該当する処理や設定の直前に `// GN-xx
 ```powershell
 python tools/video_evidence.py --part 4 --find 鋼鉄 製鋼 --limit 5
 python tools/video_evidence.py --part 1 --at 2:34
+python tools/video_evidence.py --part 1 --at 2:35.500 --find Kick
+python tools/video_evidence.py --part 2 --find ウキクサ
 python tools/project.py lookup GN-119
 python tools/project.py lookup biotech
 ```
 
-`video_evidence.py` は確認状況に記録した時刻と該当行だけを返します。新しい回は `--url <YouTube動画URL>` で指定し、手元のVTT/SRTを `--captions <ファイル>` で渡すと、字幕中の候補時刻も抽出します。VTTを `local/video-evidence/<動画ID>.vtt` に置けば次回も使えます。`--media <手元の動画>` を付けると、該当時刻の静止画をFFmpegで切り出し、次回の照合にも使えるよう同じ `local/` 配下に保存します。字幕は候補の絞り込みに使い、アイコンや挙動を確かめた箇所の根拠を確認状況へ追記します。
+`video_evidence.py` は確認状況と元MOD照合の記録から、時刻と該当行を返します。新しい回は `--url <YouTube動画URL>` で指定し、手元のVTT/SRTを `--captions <ファイル>` で渡すと、字幕中の候補時刻も抽出します。VTTを `local/video-evidence/<動画ID>.vtt` に置けば次回も使えます。`--media <手元の動画>` を付けると、該当時刻の静止画をFFmpegで切り出し、次回の照合にも使えるよう同じ `local/` 配下に保存します。字幕は候補の絞り込みに使い、アイコンや挙動を確かめた箇所の根拠を確認状況へ追記します。
 
 `project.py lookup` はGN番号で台帳とPart 5の対応履歴、自由語で改変内容・未確定点・対応履歴・固定配布一覧を検索します。
+
+<a id="source-checks"></a>
+
+## 元MODの照合を再利用する
+
+[元MOD照合52件](PART5_SOURCES.md)は台帳の `source_match` から生成します。判定は `provider_unknown`（提供元が未特定）と `base_matched`（特徴が原版と一致）の2種類です。対象は `part5_review.ids` から既知の実装漏れとパック固有の制約を除いた集合です。動画側が確定していない設定値と版は `pending` に残します。
+
+1. `scenes` は `1@2:35.500` のように回と時刻を記載。時刻を裏付けられないときは空の配列にします。記録は `video_evidence.py` から再利用できます。既存の整数秒の画像も引き続き使用します。
+2. `observation` に映像や既存記録から分かること、`comparison` に原版とGN側の差、`archives` に[原版の照合先](../pack/part5-originals.json)のキーを記載します。配布物を更新した場合は該当箇所を再確認してからSHA-256と記録を更新します。
+3. `python tools/inventory.py --write` で一覧を再生成します。CIは52件の重複・漏れ、時刻の形式、参照先と導入原版の固定ハッシュのずれを検査します。
+
+手元に原版がある場合は、次のコマンドでファイル本体のハッシュと内部パス、進捗の差分を照合できます。比較専用の原版を別の場所に保管している場合だけ `--candidates` を指定します。原版のダウンロードやインスタンスの変更は行いません。
+
+```sh
+python tools/verify_originals.py --cache "<ゲームディレクトリ>"
+python tools/verify_originals.py --cache "<ゲームディレクトリ>" --candidates "<比較専用の原版フォルダー>"
+python tools/project.py lookup GN-026
+```
 
 <a id="inventory"></a>
 

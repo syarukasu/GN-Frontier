@@ -28,6 +28,16 @@ public final class RespawnVerification {
         check(RespawnPolicy.cooldownRemaining(account, 72099) == 1, "Last cooldown tick");
         check(RespawnPolicy.cooldownRemaining(account, 72100) == 0, "Exact cooldown expiry");
 
+        // GN-022: Only the outside-to-inside transition should emit a notice.
+        RespawnPolicy.State visit = new RespawnPolicy.State();
+        check(!visit.enteredShelter(false), "Outside has no entry notice");
+        check(visit.enteredShelter(true) && !visit.enteredShelter(true), "No repeated notice while inside");
+        check(!visit.enteredShelter(false) && visit.enteredShelter(true), "Re-entering a shelter");
+        check(RespawnPolicy.State.load(visit.save()).enteredShelter(true), "No saved HUD state");
+        visit.beginGrace(100,200);
+        check(!visit.enteredShelter(false) && visit.hasGrace(101), "Grace alone does not mark an area");
+        check(visit.enteredShelter(true) && visit.graceUntil==300, "Entering does not extend grace");
+
         RespawnPolicy.State protection = new RespawnPolicy.State();
         check(!protection.hasGrace(0), "Old saves do not acquire invented grace");
         protection.initialDimension = "minecraft:overworld";

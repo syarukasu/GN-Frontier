@@ -45,17 +45,25 @@ def subtitle_cues(path):
                 previous = line
 
 
-def load_status():
+def load_status(include_comparisons=False):
     episodes, scenes = {}, {}
-    for line_number, line in enumerate((ROOT / 'docs/STATUS.md').read_text('utf-8').splitlines(), 1):
-        for label, url in LINK.findall(line):
-            video, sec = youtube(url)
-            part = EPISODE.fullmatch(label)
-            if part and not sec:
-                episodes[int(part[1])] = video
-                continue
-            summary = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', line).replace('**', '')
-            scenes.setdefault(video, {}).setdefault(sec, []).append((line_number, summary.strip(' |')))
+    docs = ['docs/STATUS.md']
+    if include_comparisons:
+        docs.append('docs/PART5_SOURCES.md')
+    for doc in docs:
+        for line_number, line in enumerate((ROOT / doc).read_text('utf-8').splitlines(), 1):
+            for label, url in LINK.findall(line):
+                video, sec = youtube(url)
+                part = EPISODE.fullmatch(label)
+                if part and not sec:
+                    episodes[int(part[1])] = video
+                    continue
+                exact = re.fullmatch(r'Part \d+ (\d+:\d\d\.\d+)', label)
+                if exact:
+                    sec = time_seconds(exact[1])
+                summary = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', line).replace('**', '')
+                summary = re.sub(r'<a id="[^"]+"></a>|<br>', ' ', summary)
+                scenes.setdefault(video, {}).setdefault(sec, []).append((f'{doc}:{line_number}', summary.strip(' |')))
     return episodes, scenes
 
 
@@ -70,16 +78,21 @@ def excerpt(text, terms, length=200):
 
 
 def scene_link(video, sec):
-    minute, second = divmod(int(sec), 60)
-    return f'{minute}:{second:02} https://www.youtube.com/watch?v={video}&t={int(sec)}s'
+    whole, millis = divmod(round(sec * 1000), 1000)
+    minute, second = divmod(whole, 60)
+    suffix = f'.{millis:03}' if millis else ''
+    return f'{minute}:{second:02}{suffix} https://www.youtube.com/watch?v={video}&t={whole}s'
 
 
 def extract_frames(ffmpeg, media, video, times):
     info = media.stat()
     folder = ROOT / 'local/video-evidence' / video / f'{info.st_size}-{info.st_mtime_ns}'
     folder.mkdir(parents=True, exist_ok=True)
-    for sec in sorted(set(int(time) for time in times)):
-        path = folder / f'{sec:05}.jpg'
+    # GN-082: Preserve sub-second observations, keeping the existing cache for whole seconds.
+    for ms in sorted({round(time * 1000) for time in times}):
+        seconds, fraction = divmod(ms, 1000)
+        sec = f'{seconds}.{fraction:03}' if fraction else str(seconds)
+        path = folder / (f'{seconds:05}.{fraction:03}.jpg' if fraction else f'{seconds:05}.jpg')
         if not path.exists():
             with tempfile.TemporaryDirectory(dir=folder) as temporary:
                 frame = Path(temporary) / path.name
@@ -105,7 +118,7 @@ def main():
     args = parser.parse_args()
     if args.limit < 1 or (args.at is not None and args.at < 0):
         parser.error('--limitは1以上、--atは0秒以上にしてください')
-    episodes, scenes = load_status()
+    episodes, scenes = load_status(include_comparisons=True)
     try:
         video, linked_time = youtube(args.url) if args.url else (episodes[args.part], 0)
     except KeyError:
@@ -122,16 +135,16 @@ def main():
     records = []
     seen_lines = set()
     for sec, items in sorted(scenes.get(video, {}).items()):
-        for number, text in items:
-            if number not in seen_lines and relevant(sec, text):
-                records.append((sec, number, text))
-                seen_lines.add(number)
+        for location, text in items:
+            if location not in seen_lines and relevant(sec, text):
+                records.append((sec, location, text))
+                seen_lines.add(location)
     cues = [(sec, line) for sec, line in subtitle_cues(captions) if relevant(sec, line)] if captions.is_file() else []
     if args.captions and not captions.is_file():
         parser.error(f'字幕ファイルがありません: {captions}')
     print(f'記録 {len(records)}件・字幕 {len(cues)}件（各{args.limit}件まで表示）')
-    for sec, number, text in records[:args.limit]:
-        print(f'記録 {scene_link(video, sec)} docs/STATUS.md:{number}\n  {excerpt(text, args.find)}')
+    for sec, location, text in records[:args.limit]:
+        print(f'記録 {scene_link(video, sec)} {location}\n  {excerpt(text, args.find)}')
     for sec, line in cues[:args.limit]:
         print(f'字幕 {scene_link(video, sec)}\n  {excerpt(line, args.find)}')
     if args.media:

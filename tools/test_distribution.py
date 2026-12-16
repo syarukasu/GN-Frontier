@@ -125,6 +125,34 @@ def check_kick(locked, cf, mr, server, core, servers, covered):
         assert 'KickProtectionMixin' in json.loads(addon.read('gnfrontier.mixins.json'))['mixins']
 
 
+def check_part5_sources(locked, readers, servers, covered):
+    # GN-002, GN-018: SubWild goes to both sides. The workbench resource pack stays on the local machine.
+    from prism_local import workbench_options
+    originals = json.loads((ROOT / 'pack/part5-originals.json').read_text('utf-8'))['archives']
+    subwild = originals['subwild']['path']
+    workbench = originals['workbenches']['local_prism']
+    assert subwild in servers & covered and workbench not in {row['path'] for row in locked}
+    def selection(data, key):
+        line = next(s for s in data.decode().splitlines() if s.startswith(key + ':'))
+        return json.loads(line.split(':', 1)[1])
+
+    for kind, archive in readers.items():
+        prefix = '' if kind == '-Server.zip' else 'overrides/'
+        translations = json.loads(archive.read(prefix + 'kubejs/assets/subwild/lang/ja_jp.json'))
+        assert translations['block.subwild.sandstone_pebble'] == '砂岩の小石'
+        assert translations['block.subwild.water_puddle'] == '水たまり'
+        assert not any(name.endswith(workbench) for name in archive.namelist())
+        if kind == '-Server.zip':
+            continue
+        options = archive.read(('client-overrides/' if kind == '.mrpack' else prefix) + 'options.txt')
+        filename = Path(workbench).name
+        assert filename.encode() not in options
+        enabled = workbench_options(options, filename)
+        assert workbench_options(enabled, filename) == enabled
+        for key in ('resourcePacks', 'incompatibleResourcePacks'):
+            assert selection(enabled, key) == selection(options, key) + ['file/' + filename]
+
+
 def check_archives(directory):
     # GitHub assets include the lock and checksums. The build receipt stays local.
     manifest = json.loads((directory / 'downloads.lock.json').read_text('utf-8'))
@@ -198,6 +226,8 @@ def check_archives(directory):
         assert own['size'] == len(core)
         if tuple(map(int, value.split('.'))) >= (0, 5, 4):
             check_kick(locked, cf, mr, server, core, servers, covered)
+        if tuple(map(int, value.split('.'))) >= (0, 5, 5):
+            check_part5_sources(locked, readers, servers, covered)
         for name in ('sha1', 'sha256', 'sha512'):
             assert own[name] == hashlib.new(name, core).hexdigest()
         assert not any(n.startswith(('resourcepacks/', 'shaderpacks/', 'kubejs/client_scripts/')) for n in server.namelist())

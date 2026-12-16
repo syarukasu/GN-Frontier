@@ -24,8 +24,9 @@ def files_by_id():
     sources = json.loads(read(PROOFS))['archives']
     result = {}
     for key, proof in sources.items():
-        if 'candidate' in proof:
-            if any(Path(path).name == proof['candidate'] for path in locked):
+        if 'candidate' in proof or 'local_prism' in proof:
+            name = Path(proof.get('candidate') or proof['local_prism']).name
+            if any(Path(path).name == name for path in locked):
                 raise ValueError(f'{key} is now installed. Revisit the source comparison.')
             row = proof
         else:
@@ -55,18 +56,23 @@ def source_report(ledger):
     if expected != rows.keys() or len(expected) != 52:
         raise ValueError(f'Part 5 source coverage changed: {sorted(expected ^ rows.keys())}')
     files = files_by_id()
+    check_loft()
     counts = Counter(r['source_match']['status'] for r in rows.values())
     used = {key for row in rows.values() for key in row['source_match']['archives']}
     if used != files.keys() or counts.keys() != GROUPS.keys():
         raise ValueError(f'Check source grouping and unused or missing archives: {sorted(used ^ files.keys())}')
     episodes, _ = load_status()
+    matched = [uid for uid, row in rows.items() if row['source_match'].get('matched_in') == '0.5.5']
+    additions = ' · '.join(f'[{uid}](#{uid.lower()})' for uid in matched)
     out = ['# Part 5までの元MOD照合　52件', '',
            '[0.5.1の一部・暫定72件](PART5_GAPS.md)のうち、0.5.2で本家の仕様確認を残した52件を0.5.3で再調査し、0.5.4でGN-027をKick!採用に更新しました。'
            '1つの番号に複数の機能があるときは、主な再現対象で一度だけ数えています。', '',
+           f'**0.5.5で絞れた{len(matched)}件**　{additions}。'
+           '[実機検証と次に必要な証拠](STATUS.md#sources-055)を参照してください。', '',
            '| 区分 | 件数 | 判断の基準 |', '| --- | ---: | --- |',
            f'| [元MODの特定が必要](#provider-unknown) | {counts["provider_unknown"]} | すでに採用中の候補でも、一意に結び付く表示・挙動を確認できない。 |',
            f'| [元MODを絞れて改変・設定の確認が必要](#base-matched) | {counts["base_matched"]} | 特徴的な品名、配置、画面、動作の組み合わせが原版と一致する。追加処理の提供元や版は個別に保留。 |', '',
-           '本家の配布一覧を入手したわけではありません。数値は「動画で見えた値」「照合した原版の既定値」「GNで有効な値」を分けています。'
+           '元MODには外観を提供するリソースパックも含みます。本家の採用版まで確定したものではありません。数値は「動画で見えた値」「照合した原版の既定値」「GNで有効な値」を分けています。'
            '「時刻未記録」の行には推測の秒数を付けていません。', '',
            'GN番号から実装行へ、原版欄のリンクから配布ページへ移動できます。'
            '[0.5.4の蹴り実測](STATUS.md#kick-054) · [0.5.3の修正と実測](STATUS.md#sources-053) · [照合ファイルの一覧](#originals) · [再検査手順](DEVELOPMENT.md#source-checks)']
@@ -94,8 +100,10 @@ def source_report(ledger):
     lines = read(PROOFS).splitlines()
     for key, source in files.items():
         line = lines.index(f'    "{key}": {{') + 1
-        name = Path(source.get('path') or source['candidate']).name
+        name = Path(source.get('path') or source.get('local_prism') or source['candidate']).name
         state = '比較のみ' if 'candidate' in source else '導入済み'
+        if 'local_prism' in source:
+            state = '手元のPrism限定'
         out.append(f'| [{key}]({source["page"]}) | {state} | [`{name}`](../pack/part5-originals.json#L{line}) |')
     return '\n'.join(out) + '\n'
 
@@ -120,14 +128,59 @@ def check_fintastic(archive):
         archive.getinfo('assets/fintastic/models/' + ref['model'].split(':')[1] + '.json')
 
 
+def check_room(name, part, expected):
+    palette = {e['char']: e.get('block', '').split('[')[0] for e in part['palette']['palette']}
+    for (x, y, z), block in expected.items():
+        actual = palette[part['slices'][y][z][x]]
+        if actual != block:
+            raise ValueError(f'Recheck {name} at {(x, y, z)}: {actual} instead of {block}')
+
+
+def check_structures(archive):
+    # GN-024: The two bed models and their surroundings identify the room, not the hygiene rule.
+    parts = 'data/lostcities/lostcities/parts/'
+    room = json.loads(archive.read(parts + 'subhousel3ya_3_6_7_8_9_structurebundel_3_2_0.json'))
+    check_room('Part 1 3:35', room, {
+        (1, 2, 4): 'doomsday_decoration:bed', (2, 2, 4): 'doomsday_decoration:bed',
+        (0, 2, 3): 'refurbished_furniture:oak_drawer', (3, 2, 3): 'refurbished_furniture:oak_drawer',
+        (0, 3, 3): 'doomsday_decoration:bookpile_2', (3, 3, 3): 'doomsday_decoration:bottle',
+        (2, 2, 6): 'doomsday_decoration:bookpile', (1, 2, 2): 'minecraft:pink_terracotta',
+    })
+    # GN-014, GN-007: The temporary base is a different structure from the copper roof.
+    tower = archive.read(parts + 'skyscraper_1_1_14.json')
+    if b'T. Cabel' not in tower:
+        raise ValueError('Recheck Part 2 tower sign')
+    check_room('Part 2 7:01', json.loads(tower), {
+        (6, 2, 5): 'minecraft:furnace', (6, 2, 6): 'minecraft:furnace', (6, 3, 7): 'minecraft:brewing_stand',
+    })
+
+
+def check_loft():
+    # GN-014: Local coordinates from the original 45 x 15 x 31 factory_2, split into 16 x 6 x 16 parts.
+    prefix = ROOT / 'addon/src/main/resources/data/gnfrontier/lostcities/parts'
+    points = {(37, 10, 6): 'ladder', (37, 12, 5): 'lantern', (39, 11, 7): 'polished_andesite',
+              (35, 11, 5): 'chest', (35, 11, 6): 'chest', (35, 11, 7): 'chest',
+              (35, 11, 8): 'barrel', (39, 11, 8): 'barrel', (37, 13, 9): 'waxed_weathered_cut_copper_slab'}
+    for floor in (1, 2):
+        part = json.loads(read(prefix / f'industrial_green_factory_2_0_{floor}.json'))
+        check_room('Part 2 0:54', part, {(x % 16, y % 6, z): 'minecraft:' + block
+                                       for (x, y, z), block in points.items() if y // 6 == floor})
+
+
 def check_archives(cache, candidates):
-    verified = members = external = 0
+    verified = members = external = local = 0
     for key, proof in files_by_id().items():
         if 'candidate' in proof:
             if not candidates:
                 continue
             file = candidates / proof['candidate']
             external += 1
+        elif 'local_prism' in proof:
+            file = cache / proof['local_prism']
+            if not file.exists():
+                print('Optional Prism original not present:', file.name)
+                continue
+            local += 1
         else:
             file = cache / proof['path']
         with file.open('rb') as handle:
@@ -137,16 +190,34 @@ def check_archives(cache, candidates):
             for member in proof['members']:
                 archive.getinfo(member)
                 members += 1
+            if key == 'tacz_attributes_addon':
+                # GN-028: Match the Japanese rarity label and the next section, not just the text colour.
+                labels = json.loads(archive.read('assets/tacz_attributes_addon/lang/ja_jp.json'))
+                observed = {'rarity': 'レアリティ: %s', 'rarity.rare': 'レア', 'modifiers': 'ランダム属性:'}
+                if any(labels['tooltip.tacz_attributes_addon.' + k] != v for k, v in observed.items()):
+                    raise ValueError('Review the Part 2 rarity tooltip')
+            if key == 'subwild':
+                # GN-018: Check the upstream language keys and the shapes used as evidence in Parts 3 and 5.
+                english = json.loads(archive.read('assets/subwild/lang/en_us.json'))
+                japanese = json.loads(read(ROOT / 'overlay/kubejs/assets/subwild/lang/ja_jp.json'))
+                if english.keys() != japanese.keys() or not all(japanese.values()):
+                    raise ValueError('Review SubWild language keys against the original')
+                for model, size in [('sandstone_pebble', [4, 1, 4]), ('base/tinted_puddle', [16, 1, 16])]:
+                    shape = json.loads(archive.read(f'assets/subwild/models/block/{model}.json'))['elements'][0]
+                    if [a - b for a, b in zip(shape['to'], shape['from'])] != size:
+                        raise ValueError('Recheck the SubWild model: ' + model)
             if key == 'kick':
                 # GN-027, GN-106: Translate every key present in the actual installed release.
                 english = json.loads(archive.read('assets/melee_attack/lang/en_us.json'))
                 japanese = json.loads(read(ROOT / 'overlay/kubejs/assets/melee_attack/lang/ja_jp.json'))
                 if english.keys() != japanese.keys() or not all(japanese.values()):
                     raise ValueError('Review Kick! language keys against the original')
+            if key == 'chaoszpack':
+                check_structures(archive)
             if key == 'fintastic':
                 check_fintastic(archive)
         verified += 1
-    print(f'ORIGINAL_FILES_OK installed={verified - external} comparison_only={external} members={members}')
+    print(f'ORIGINAL_FILES_OK installed={verified - external - local} local_prism={local} comparison_only={external} members={members}')
 
 
 if __name__ == '__main__':

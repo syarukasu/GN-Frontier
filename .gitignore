@@ -39,6 +39,7 @@
 !/tools/prism_local.py
 !/tools/test_progression.js
 !/tools/video_evidence.py
+!/tools/screen_ocr.ps1
 !/tools/test_distribution.py
 !/tools/storage.py
 !/tools/audit_quest_repetition.java

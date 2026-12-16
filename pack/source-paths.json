@@ -10038,5 +10038,9 @@
   {
     "path": "kubejs/assets/melee_attack/lang/ja_jp.json",
     "source": "overlay/kubejs/assets/melee_attack/lang/ja_jp.json"
+  },
+  {
+    "path": "kubejs/assets/subwild/lang/ja_jp.json",
+    "source": "overlay/kubejs/assets/subwild/lang/ja_jp.json"
   }
 ]

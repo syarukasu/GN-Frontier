@@ -119,9 +119,12 @@ public final class Gameplay {
             RespawnRules.registerBed(p, level, pos);
             return;
         }
-        // GN-007: The message describes a broken furnace. Repair is not implemented.
+        // GN-007: Part 2 at 7:01 shows the refusal above the hotbar, like the bed in GN-024.
         if ((state.getBlock() instanceof FurnaceBlock || state.getBlock() instanceof BlastFurnaceBlock) && !p.isCreative()) {
-            event.setCanceled(true); p.sendSystemMessage(Component.translatable("message.gnfrontier.furnace_needs_repair")); return;
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.FAIL);
+            p.displayClientMessage(Component.translatable("message.gnfrontier.furnace_needs_repair"), true);
+            return;
         }
         // A vehicle uses normal model mining and its real loot table; no right-click whole-car deletion.
         if (state.is(Frontier.SALVAGE_VEHICLES)) return;

@@ -1,5 +1,5 @@
 {
-  "version": "0.5.4",
+  "version": "0.5.5",
   "archives": {
     "ad_astra": {
       "path": "mods/ad_astra-forge-1.20.1-1.15.21.jar",
@@ -34,7 +34,10 @@
         "data/lostcities/lostcities/parts/gianthospital_2_1_3.json",
         "data/lostcities/lostcities/parts/bigmall_4_2_2.json",
         "data/lostcities/lostcities/parts/bigmall_4_3_3.json",
-        "data/lostcities/lostcities/parts/floodedmalll3ya_2_1_0.json"
+        "data/lostcities/lostcities/parts/floodedmalll3ya_2_1_0.json",
+        "data/lostcities/lostcities/parts/subhousel3ya_3_6_7_8_9_structurebundel_3_2_0.json",
+        "data/lostcities/lostcities/parts/skyscraper_1_1_14.json",
+        "data/lostcities/lostcities/parts/skyscraper_1_0_15.json"
       ]
     },
     "chaoszprojectbandits": {
@@ -110,7 +113,11 @@
       "sha256": "a8727c92e1b15db7c52744c6cc96c1cad50c30cbc06a66b23fabdfbb0cabeb2b",
       "members": [
         "assets/doomsday_decoration/blockstates/bed.json",
-        "data/doomsday_decoration/loot_tables/blocks/firehydrant_2.json"
+        "data/doomsday_decoration/loot_tables/blocks/firehydrant_2.json",
+        "assets/doomsday_decoration/models/block/bed.json",
+        "assets/doomsday_decoration/models/custom/bed.json",
+        "assets/doomsday_decoration/textures/block/bed.png",
+        "assets/doomsday_decoration/models/custom/medical_bed.json"
       ]
     },
     "enhancedai": {
@@ -121,7 +128,8 @@
         "insane96mcp/enhancedai/modules/mobs/fisher/FisherMobs.class",
         "insane96mcp/enhancedai/modules/mobs/fisher/FishingTargetGoal.class",
         "insane96mcp/enhancedai/modules/mobs/fisher/FishingHook.class",
-        "insane96mcp/enhancedai/modules/mobs/miner/MinerMobs.class"
+        "insane96mcp/enhancedai/modules/mobs/miner/MinerMobs.class",
+        "insane96mcp/enhancedai/modules/mobs/fisher/FishingHookRenderer.class"
       ]
     },
     "evacuation": {
@@ -287,7 +295,10 @@
       "members": [
         "com/sighs/petiteinventory/init/Area.class",
         "com/sighs/petiteinventory/loader/EntryLoader.class",
-        "assets/petiteinventory/textures/area.png"
+        "assets/petiteinventory/textures/area.png",
+        "com/sighs/petiteinventory/utils/SlotUtils.class",
+        "com/sighs/petiteinventory/init/ContainerGrid.class",
+        "com/sighs/petiteinventory/utils/ItemUtils.class"
       ]
     },
     "simpleenemymod": {
@@ -340,14 +351,19 @@
       ]
     },
     "subwild": {
-      "name": "Subterranean Wilderness Revival 1.0.4",
-      "candidate": "subwild-1.0.4-1.20.1.jar",
-      "page": "https://www.curseforge.com/minecraft/mc-mods/subterranean-wilderness-revival/files/7973286",
+      "path": "mods/subwild-1.0.4-1.20.1.jar",
       "sha256": "9af7ea45870f481db912b6c561e0b90704bc061d8013ab2d53525e0ed8e6e909",
       "members": [
         "assets/subwild/blockstates/sand_patch.json",
         "assets/subwild/blockstates/gravel_patch.json",
-        "assets/subwild/blockstates/sandstone_pebble.json"
+        "assets/subwild/blockstates/sandstone_pebble.json",
+        "assets/subwild/lang/en_us.json",
+        "assets/subwild/models/block/sandstone_pebble.json",
+        "assets/subwild/blockstates/water_puddle.json",
+        "assets/subwild/models/block/base/tinted_puddle.json",
+        "data/subwild/forge/biome_modifier/subwild_cave_deco.json",
+        "melonslise/subwild/common/world/gen/feature/cavetype/SandyRockyCaveType.class",
+        "melonslise/subwild/common/world/gen/feature/cavetype/MossyCaveType.class"
       ]
     },
     "suffuse": {
@@ -384,7 +400,10 @@
       "path": "mods/tacz_attributes_addon-1.5.jar",
       "sha256": "c24f26fff6ec7bed428a40efc548d4de6140f807f02f51d70aafd81e2edcabe8",
       "members": [
-        "com/github/leopoko/tacz_attributes_addon/handler/TooltipHandler.class"
+        "com/github/leopoko/tacz_attributes_addon/handler/TooltipHandler.class",
+        "assets/tacz_attributes_addon/lang/ja_jp.json",
+        "com/github/leopoko/tacz_attributes_addon/handler/RarityHandler.class",
+        "com/github/leopoko/tacz_attributes_addon/data/GunAttributeData.class"
       ]
     },
     "tacz_bandits": {
@@ -432,7 +451,10 @@
       "sha256": "c014733c81d6363ed078208a29ca5a12c4d924f8b770cfe0c842597c28c2f0ba",
       "members": [
         "nuparu/tinyinv/config/ServerConfig.class",
-        "nuparu/tinyinv/world/entity/player/PlayerSlots.class"
+        "nuparu/tinyinv/world/entity/player/PlayerSlots.class",
+        "nuparu/tinyinv/client/gui/InGameOverlayHelper.class",
+        "nuparu/tinyinv/client/event/ClientEventHandler.class",
+        "nuparu/tinyinv/world/inventory/SlotUtils.class"
       ]
     },
     "trench": {
@@ -447,6 +469,51 @@
       "sha256": "88c6d844163c95a94d92bc6d87d9011cc840bd6207c3099a81b113d4450a3f6b",
       "members": [
         "xaero/map/WorldMap.class"
+      ]
+    },
+    "workbenches": {
+      "name": "[Jappa] Uniform Workbenches 1.0",
+      "local_prism": "resourcepacks/uniform-workbenches-v1-0-1-15-1-16-1-17.zip",
+      "page": "https://www.planetminecraft.com/texture-pack/jappa-uniform-workbenches-1-15-1-16-1-17/",
+      "sha256": "78e29570a3d96fecc5fb167c8ba1aa4462ce3b939a3470f07947d4e02fbedf81",
+      "members": [
+        "pack.mcmeta",
+        "assets/minecraft/textures/block/crafting_table_top.png",
+        "assets/minecraft/textures/block/crafting_table_front.png",
+        "assets/minecraft/textures/block/crafting_table_side.png"
+      ]
+    },
+    "blood_and_deepslate": {
+      "name": "Blood and Deepslate 1.3.3",
+      "candidate": "bloodanddeepslate-v1.3.3-1.20.1.jar",
+      "page": "https://modrinth.com/mod/blood-and-deepslate/version/SBvJjUkh",
+      "sha256": "83bcaa7d78d020efcfaba13f9b37f64edc47f9ccf8a57cc93d8a815db516c939",
+      "members": [
+        "data/blood_and_deepslate/recipes/gas_mask_0.json",
+        "data/blood_and_deepslate/recipes/filter_0.json",
+        "net/mcreator/bloodanddeepslate/procedures/ProcPlayerTickProcedure.class"
+      ]
+    },
+    "temporary_spawners": {
+      "name": "Temporary Spawners 1.5.3",
+      "candidate": "Temporary-Spawners-1.20.1-1.5.3.jar",
+      "page": "https://modrinth.com/mod/temporary-spawners/version/jU7bo2NO",
+      "sha256": "54c1ced26b98a18a6a930f509bc40211f7f65bb02907a354d3c8a93db520c54a",
+      "members": [
+        "com/robertx22/temporary_spawners/configs/TemporarySpawnersConfig.class",
+        "com/robertx22/temporary_spawners/mixins/MobSpawnerLogicMixin.class",
+        "com/robertx22/temporary_spawners/temp_spawners/TempSpawnerComponent.class"
+      ]
+    },
+    "petite_standard": {
+      "name": "Petite Inventory 1.1.1",
+      "candidate": "petiteinventory-1.1.1.jar",
+      "page": "https://modrinth.com/mod/petite-inventory/version/5UBWNR1f",
+      "sha256": "16d87938c9234d29d1c4854c0174b91e220a1423c2da78dfd9c089a2046f4cfa",
+      "members": [
+        "com/sighs/petiteinventory/config/ModConfig.class",
+        "com/sighs/petiteinventory/platform/mixin/AbstractContainerScreenMixin.class",
+        "com/sighs/petiteinventory/inventory/ContainerGrid.class"
       ]
     }
   }

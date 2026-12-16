@@ -17,6 +17,12 @@ public final class RespawnPolicy {
         return Math.max(0, Economy.DAY_TICKS * 3 - Math.max(0, now - account.respawnChangedAt));
     }
 
+    // GN-021: Keep the tick deadline exact, but show whole in-game hours on the HUD.
+    public static long cooldownHours(Economy.State account, long now) {
+        long hour = Economy.DAY_TICKS / 24;
+        return (cooldownRemaining(account, now) + hour - 1) / hour;
+    }
+
     public static void loseBed(Economy.State account) {
         // Losing or rebuilding a bed cannot reset the relocation cooldown.
         account.spawnDimension = "";
@@ -29,13 +35,13 @@ public final class RespawnPolicy {
         public boolean useInitial = true;
         public long graceStarted = -1, graceUntil = -1;
 
-        // GN-022: Entry is a session event, not a permanent flag or an extension of respawn grace.
+        // GN-022: Report both boundary crossings once per visit, independent of respawn grace.
         private boolean insideShelter;
 
-        public boolean enteredShelter(boolean inside) {
-            boolean entered = inside && !insideShelter;
+        public boolean updateShelter(boolean inside) {
+            if (inside == insideShelter) return false;
             insideShelter = inside;
-            return entered;
+            return true;
         }
 
         public void beginGrace(long now, int ticks) {

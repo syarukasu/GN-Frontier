@@ -32,7 +32,7 @@ def code_references():
     files += list((ROOT / 'overlay/kubejs').rglob('*.js'))
     files += list((ROOT / 'overlay').rglob('*.toml'))
     files += [ROOT / 'tools' / name for name in ('project.py', 'build_release.py', 'verify_advancement_locales.py',
-                                                'prism_local.py', 'verify_originals.py', 'video_evidence.py')]
+                                                'prism_local.py', 'verify_originals.py', 'video_evidence.py', 'screen_ocr.ps1')]
     for file in sorted(files, key=lambda f: f.relative_to(ROOT).as_posix()):
         path = file.relative_to(ROOT).as_posix()
         for number, line in enumerate(lines(path), 1):

@@ -11,6 +11,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.*;
 import net.minecraft.world.level.*;
 import net.minecraft.world.level.block.Blocks;
@@ -35,6 +36,39 @@ public final class EnhancedAiChecks {
         check(field(hook,"hookedIn")==p,"Native projectile hit handler attached to the player");return hook;
     }
     private static void retrieve(Entity hook,boolean inventory)throws Exception{hook.getClass().getMethod("retrieve",boolean.class).invoke(hook,inventory);}
+    // GN-026: Part 1 shows the pull, Part 3 shows the separate hand-item branch.
+    static void checkFisherOutcomes(Zombie fisher, ServerPlayer p) throws Exception {
+        var held = p.getMainHandItem();
+        var offhand = p.getOffhandItem();
+        var movement = p.getDeltaMovement();
+        var sample = new ItemStack(Items.IRON_INGOT, 3);
+        sample.getOrCreateTag().putUUID("gn_fisher_check", UUID.randomUUID());
+        var area = p.getBoundingBox().inflate(4);
+        var level = p.serverLevel();
+        java.util.function.Predicate<ItemEntity> tagged = drop -> ItemStack.isSameItemSameTags(drop.getItem(), sample);
+        try {
+            p.setItemSlot(EquipmentSlot.OFFHAND, ItemStack.EMPTY);
+            p.setItemSlot(EquipmentSlot.MAINHAND, sample.copy());
+            Entity line = hook(fisher, p);
+            p.setDeltaMovement(Vec3.ZERO);
+            retrieve(line, false);
+            check(line.isRemoved() && p.getDeltaMovement().lengthSqr() > 0 && ItemStack.matches(sample, p.getMainHandItem()),
+                    "Native retrieval pulls the player and keeps the selected stack");
+            line = hook(fisher, p);
+            p.setDeltaMovement(Vec3.ZERO);
+            retrieve(line, true);
+            var drops = level.getEntitiesOfClass(ItemEntity.class, area, tagged);
+            check(line.isRemoved() && p.getDeltaMovement().equals(Vec3.ZERO) && p.getMainHandItem().isEmpty()
+                    && drops.size() == 1 && ItemStack.matches(drops.get(0).getItem(), sample),
+                    "Hand retrieval drops the selected stack exactly once without moving the player");
+        } finally {
+            level.getEntitiesOfClass(ItemEntity.class, area, tagged).forEach(Entity::discard);
+            p.setItemSlot(EquipmentSlot.MAINHAND, held);
+            p.setItemSlot(EquipmentSlot.OFFHAND, offhand);
+            p.setDeltaMovement(movement);
+        }
+    }
+
     private static RespawnPolicy.State noProtection(ServerPlayer p){
         var w=WorldState.get(p.serverLevel());w.enabled=true;w.players.clear();w.respawns.clear();w.players.put(p.getUUID(),new Economy.State());
         var state=new RespawnPolicy.State();state.initialDimension=p.level().dimension().location().toString();state.initialPosition=new BlockPos(120,240,120).asLong();w.respawns.put(p.getUUID(),state);((net.minecraft.world.level.saveddata.SavedData)w).setDirty();return state;
@@ -71,9 +105,8 @@ public final class EnhancedAiChecks {
         state.initialPosition=new BlockPos(120,240,120).asLong();state.beginGrace(p.getServer().overworld().getGameTime(),200);
         check(!fishing.canUse(),"Respawn time protection blocks native fishing acquisition");state.graceStarted=state.graceUntil=-1;
         p.setGameMode(GameType.CREATIVE);check(!fishing.canUse(),"Creative players cannot be fished");p.setGameMode(GameType.SURVIVAL);
-        Entity h=hook(fisher,p);p.setDeltaMovement(Vec3.ZERO);retrieve(h,false);
-        check(p.getDeltaMovement().lengthSqr()>0&&h.isRemoved(),"Native retrieval pulls an unprotected player and removes its hook");
-        h=hook(fisher,p);state.beginGrace(p.getServer().overworld().getGameTime(),200);p.setDeltaMovement(Vec3.ZERO);p.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.IRON_INGOT,3));
+        checkFisherOutcomes(fisher, p);
+        Entity h=hook(fisher,p);state.beginGrace(p.getServer().overworld().getGameTime(),200);p.setDeltaMovement(Vec3.ZERO);p.setItemSlot(EquipmentSlot.MAINHAND,new ItemStack(Items.IRON_INGOT,3));
         retrieve(h,true);check(h.isRemoved()&&p.getMainHandItem().getCount()==3&&p.getDeltaMovement().equals(Vec3.ZERO),"Protection gained after casting prevents hand theft and movement");state.graceStarted=state.graceUntil=-1;
         h=hook(fisher,p);state.initialPosition=p.blockPosition().asLong();p.setDeltaMovement(Vec3.ZERO);retrieve(h,false);
         check(h.isRemoved()&&p.getDeltaMovement().equals(Vec3.ZERO),"Entering the protected area after casting cancels retrieval");state.initialPosition=new BlockPos(120,240,120).asLong();

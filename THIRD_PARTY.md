@@ -4,6 +4,10 @@ The MIT license at the repository root covers original GN Frontier code and conf
 
 Upstream mods and gunpacks are pinned by URL, project/file IDs and SHA-256 in `pack/runtime.lock.json`. They are downloaded without rewriting their archives. See each upstream project for its license and attribution. ExfilZones is by fhsdhl; its current distribution is on Modrinth.
 
+[Subterranean Wilderness Revival 1.0.4](https://www.curseforge.com/minecraft/mc-mods/subterranean-wilderness-revival/files/7973286) by Ronidas, Melonslise and Paint_Ninja is licensed under [CC BY-NC 3.0](https://creativecommons.org/licenses/by-nc/3.0/). The JAR is unchanged. GN Frontier supplies a Japanese translation in a separate KubeJS language file. See the [attribution](licenses/SubWild-NOTICE.txt).
+
+[Uniform Workbenches 1.0](https://www.planetminecraft.com/texture-pack/jappa-uniform-workbenches-1-15-1-16-1-17/) by iloveflareon is an optional local resource pack. The private Prism builder can use the original, unchanged ZIP obtained from the author. The public repository and release archives do not contain the pack or its textures.
+
 [Kick! 1.2.0](https://www.curseforge.com/minecraft/mc-mods/kick/files/8856893) is by Pirot. The pack uses the unmodified upstream JAR under the [author’s license](https://www.curseforge.com/minecraft/mc-mods/kick/license). The settings and Japanese translation are supplied separately.
 
 [Fintastic 3.2](https://www.curseforge.com/minecraft/mc-mods/fintastic/files/8073642) is by VoidArkana and Psalidodont. The two advancement compatibility files and the Anubias ceiling variants reference the original Fintastic data. See the [notice](licenses/Fintastic-NOTICE.txt).

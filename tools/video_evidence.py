@@ -1,8 +1,10 @@
 """Find previously recorded scenes and narrow down new ones using local captions."""
 import argparse
 import html
+import json
 import re
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -104,6 +106,52 @@ def extract_frames(ffmpeg, media, video, times):
             print(f'  {sec}s {path.relative_to(ROOT)}')
 
 
+# GN-082: Search caption text embedded in the picture without rescanning on every lookup.
+def screen_index(video, media=None, ffmpeg='ffmpeg', create=False):
+    cache = ROOT / 'local/video-evidence' / video / 'screen-ja.json'
+    previous = json.loads(cache.read_text('utf-8')) if cache.exists() else {}
+    if media is None:
+        if create:
+            raise ValueError('--index-screen には --media が必要です')
+        return previous.get('samples', [])
+    info = media.stat()
+    fingerprint = [info.st_size, info.st_mtime_ns]
+    if previous.get('source') == fingerprint:
+        return previous['samples']
+    if not create:
+        return []
+    if sys.platform != 'win32':
+        raise ValueError('画面字幕の作成にはWindowsの日本語OCRが必要です。作成済みの記録は他のOSでも検索できます。')
+    # FFmpeg sends only the caption band, one sample per second. Keep no intermediate images.
+    worker = (ROOT / 'tools/screen_ocr.ps1').read_text('ascii')
+    decode = [ffmpeg, '-v', 'error', '-nostdin', '-threads', '2', '-i', str(media),
+              '-an', '-filter_threads', '1', '-vf',
+              'fps=1:round=up,crop=iw:ih*0.21:0:ih*0.71,scale=1280:152',
+              '-pix_fmt', 'bgra', '-f', 'rawvideo', 'pipe:1']
+    with subprocess.Popen(decode, stdout=subprocess.PIPE) as stream:
+        try:
+            text = subprocess.check_output(['powershell.exe', '-NoProfile', '-NonInteractive', '-Command', worker],
+                                           stdin=stream.stdout, encoding='utf-8')
+        finally:
+            stream.stdout.close()
+        if stream.wait():
+            raise ValueError('FFmpegでの画面字幕の読み取りに失敗しました')
+    samples = []
+    last = ''
+    for sec, line in enumerate(text.splitlines()):
+        if line and line != last:
+            samples.append([sec, line])
+        last = line
+    if not samples:
+        raise ValueError('画面字幕の候補を読み取れませんでした')
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=cache.parent) as staging:
+        target = Path(staging) / cache.name
+        target.write_text(json.dumps({'source': fingerprint, 'samples': samples}, ensure_ascii=False), 'utf-8')
+        target.replace(cache)
+    return samples
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
@@ -114,6 +162,7 @@ def main():
     parser.add_argument('--limit', type=int, default=10, help='記録・字幕それぞれの最大表示数')
     parser.add_argument('--captions', type=Path, help='手元のVTT/SRTファイル')
     parser.add_argument('--media', type=Path, help='選んだ時刻の静止画を切り出す手元の動画ファイル')
+    parser.add_argument('--index-screen', action='store_true', help='Windowsの日本語OCRで画面下部の字幕を検索用に保存（--mediaで手元の動画を指定）')
     parser.add_argument('--ffmpeg', default='ffmpeg', help='静止画の切り出しに使うffmpeg')
     args = parser.parse_args()
     if args.limit < 1 or (args.at is not None and args.at < 0):
@@ -142,13 +191,20 @@ def main():
     cues = [(sec, line) for sec, line in subtitle_cues(captions) if relevant(sec, line)] if captions.is_file() else []
     if args.captions and not captions.is_file():
         parser.error(f'字幕ファイルがありません: {captions}')
-    print(f'記録 {len(records)}件・字幕 {len(cues)}件（各{args.limit}件まで表示）')
+    try:
+        screen = screen_index(video, args.media, args.ffmpeg, args.index_screen)
+    except (ValueError, OSError, subprocess.CalledProcessError) as error:
+        parser.error(str(error))
+    visible = [(sec, line) for sec, line in screen if relevant(sec, line)]
+    print(f'記録 {len(records)}件・字幕 {len(cues)}件・画面OCR {len(visible)}件（各{args.limit}件まで表示）')
     for sec, location, text in records[:args.limit]:
         print(f'記録 {scene_link(video, sec)} {location}\n  {excerpt(text, args.find)}')
     for sec, line in cues[:args.limit]:
         print(f'字幕 {scene_link(video, sec)}\n  {excerpt(line, args.find)}')
-    if args.media:
-        times = [item[0] for item in records[:args.limit] + cues[:args.limit]]
+    for sec, line in visible[:args.limit]:
+        print(f'画面OCR（要確認） {scene_link(video, sec)}\n  {excerpt(line, args.find)}')
+    if args.media and (not args.index_screen or args.find or args.at is not None):
+        times = [item[0] for item in records[:args.limit] + cues[:args.limit] + visible[:args.limit]]
         extract_frames(args.ffmpeg, args.media, video, times if args.at is None else [args.at])
 
 

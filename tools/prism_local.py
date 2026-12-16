@@ -14,6 +14,20 @@ def digest(path):
         return hashlib.file_digest(stream, 'sha256').hexdigest()
 
 
+# GN-002: Preserve the upstream pack intact and opt in to its older pack format on this instance only.
+def workbench_options(options, filename):
+    lines = options.decode('utf-8').splitlines(keepends=True)
+    for key in ('resourcePacks', 'incompatibleResourcePacks'):
+        i, = [i for i, line in enumerate(lines) if line.startswith(key + ':')]
+        original = lines[i].split(':', 1)[1].strip()
+        enabled = json.loads(original)
+        if 'file/' + filename not in enabled:
+            enabled.append('file/' + filename)
+            updated = json.dumps(enabled, ensure_ascii=False, separators=(',', ':'))
+            lines[i] = lines[i].replace(original, updated, 1)
+    return ''.join(lines).encode('utf-8')
+
+
 def create(release, cache, output):
     value = version()
     project = read('pack/project.json')
@@ -27,6 +41,13 @@ def create(release, cache, output):
     manifest = {r['path']: r['sha256'] for r in release_lock['files']}
     if release_lock['version'] != value or manifest != downloads or len(manifest) != len(release_lock['files']):
         raise ValueError('Build the matching release first')
+    # GN-002: Only the private Prism import can use this optional local download.
+    original = read('pack/part5-originals.json')['archives']['workbenches']
+    pack = safe_path(original['local_prism'])
+    if (cache / pack).is_file():
+        if digest(cache / pack) != original['sha256']:
+            raise ValueError('Unexpected Uniform Workbenches archive')
+        downloads[pack] = original['sha256']
     output.mkdir(parents=True, exist_ok=True)
     target = output / f'GN-Frontier-{value}-Prism-Local.zip'
     temporary = target.with_suffix('.zip.part')
@@ -55,7 +76,9 @@ def create(release, cache, output):
                 if rel == f'mods/.index/{jar.stem}.pw.toml':
                     # A local build has no published download URL for the core.
                     continue
-                if rel == 'GN-Frontier-Docs/INSTALL.md':
+                if rel == 'options.txt' and pack in downloads:
+                    out.writestr('minecraft/' + rel, workbench_options(source.read(name), Path(pack).name))
+                elif rel == 'GN-Frontier-Docs/INSTALL.md':
                     out.writestr('minecraft/' + rel, f'# GN Frontier {value}\n\n手元専用。原版MODを含むため再配布しないでください。Prism LauncherでJava 17を使用します。\n')
                 else:
                     out.writestr('minecraft/' + rel, source.read(name))

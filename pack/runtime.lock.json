@@ -5449,6 +5449,47 @@
         "required": true
       },
       "delivery": "manifest"
+    },
+    {
+      "path": "mods/subwild-1.0.4-1.20.1.jar",
+      "name": "Subterranean Wilderness Revival",
+      "side": "both",
+      "size": 1071928,
+      "sha256": "9af7ea45870f481db912b6c561e0b90704bc061d8013ab2d53525e0ed8e6e909",
+      "sha1": "c06b93b2014b37aefe95ae1be6efe7f8ba4c2b9e",
+      "sha512": "eff27360c67083fc7748684f86cf44b415d83e51dc75212e0148faa87226e854de8cbaaa43cc6788fc7ef4f3c31d75d0e671a3db0866a1dd2dc9368b624f03dc",
+      "urls": [
+        "https://cdn.modrinth.com/data/wNDKEeyO/versions/29Oy2hF6/subwild-1.0.4-1.20.1.jar",
+        "https://mediafilez.forgecdn.net/files/7973/286/subwild-1.0.4-1.20.1.jar",
+        "https://edge.forgecdn.net/files/7973/286/subwild-1.0.4-1.20.1.jar"
+      ],
+      "page": "https://www.curseforge.com/minecraft/mc-mods/subterranean-wilderness-revival/files/7973286",
+      "source_metadata": {
+        "curseforge": {
+          "project-id": 1496336,
+          "file-id": 7973286
+        },
+        "modrinth": {
+          "mod-id": "wNDKEeyO",
+          "version": "29Oy2hF6"
+        }
+      },
+      "mods": [
+        {
+          "modId": "subwild",
+          "displayName": "Subterranean Wilderness Revival",
+          "version": "1.0.4",
+          "authors": "Ronidas, Melonslise, Paint_Ninja"
+        }
+      ],
+      "declared_license": "Attribution-NonCommercial 3.0 Unported",
+      "installed_path": "mods/subwild-1.0.4-1.20.1.jar",
+      "curseforge": {
+        "projectID": 1496336,
+        "fileID": 7973286,
+        "required": true
+      },
+      "delivery": "manifest"
     }
   ],
   "embedded_from_create": [

@@ -80,7 +80,7 @@ public final class RespawnRules {
     public static void loggedIn(ServerPlayer p, boolean firstJoin) {
         initialize(p, firstJoin);
         WorldState world = WorldState.get(p.serverLevel());
-        world.respawns.get(p.getUUID()).enteredShelter(false);
+        world.respawns.get(p.getUUID()).updateShelter(false);
         Economy.State account = world.account(p.getUUID());
         // An offline owner's old player.dat may still name a bed that was destroyed and then rebuilt.
         if (account.respawnChangedAt >= 0 && account.spawnDimension.isEmpty()
@@ -127,9 +127,11 @@ public final class RespawnRules {
         if (protection.useInitial) { protection.useInitial = false; data.setDirty(); }
     }
 
+    // GN-021 (Part 2 9:46): Display the remaining days and hours above the hotbar.
     private static void cooldownMessage(ServerPlayer p, Economy.State account) {
-        long minutes = (RespawnPolicy.cooldownRemaining(account, clock(p.serverLevel())) + 1199) / 1200;
-        p.sendSystemMessage(Component.translatable("message.gnfrontier.bed_cooldown", minutes));
+        long hours = RespawnPolicy.cooldownHours(account, clock(p.serverLevel()));
+        p.displayClientMessage(Component.translatable("message.gnfrontier.bed_cooldown", hours / 24, hours % 24)
+                .withStyle(net.minecraft.ChatFormatting.RED), true);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -279,9 +281,11 @@ public final class RespawnRules {
                 if (faction >= 0) {
                     p.sendSystemMessage(Component.translatable("message.gnfrontier.raid_lost",
                             Component.translatable("gui.gnfrontier.merchant." + (faction == 0 ? "east" : "west"))));
-                } else {
-                    p.sendSystemMessage(Component.translatable("message.gnfrontier.bed_lost"));
                 }
+                // GN-021, GN-022, GN-023 (Part 2 10:04): The fallback notice takes priority over a zone crossing.
+                if (state != null) state.updateShelter(withinArea(p.serverLevel(), p.position()));
+                p.displayClientMessage(Component.translatable("message.gnfrontier.bed_lost")
+                        .withStyle(net.minecraft.ChatFormatting.YELLOW), true);
             }
             data.setDirty();
         }
@@ -332,17 +336,19 @@ public final class RespawnRules {
             if (p != null) reconcile(p);
         }
         pendingSpawnChanges.clear();
-        // GN-022 (Part 2 4:20): One green action-bar message per visit to the protected area.
+        // GN-022 (Part 3 5:01 / 5:03): Green on entering the safe zone, red on leaving.
         long now = clock(e.getServer().overworld());
         if (now % 5 != 0) return;
         WorldState world = WorldState.get(e.getServer().overworld());
         for (ServerPlayer player : e.getServer().getPlayerList().getPlayers()) {
             var state = world.respawns.get(player.getUUID());
             if (state == null) continue;
-            boolean inside = player.isAlive() && !player.isSpectator() && withinArea(player.serverLevel(), player.position());
-            if (state.enteredShelter(inside)) {
-                player.displayClientMessage(Component.translatable("message.gnfrontier.shelter_enter")
-                        .withStyle(net.minecraft.ChatFormatting.GREEN), true);
+            boolean active = player.isAlive() && !player.isSpectator() && enabled(player.serverLevel());
+            boolean inside = active && withinArea(player.serverLevel(), player.position());
+            if (state.updateShelter(inside) && active) {
+                var key = inside ? "message.gnfrontier.shelter_enter" : "message.gnfrontier.shelter_exit";
+                var color = inside ? net.minecraft.ChatFormatting.GREEN : net.minecraft.ChatFormatting.RED;
+                player.displayClientMessage(Component.translatable(key).withStyle(color), true);
             }
         }
         if (now % 20 != 0) return;

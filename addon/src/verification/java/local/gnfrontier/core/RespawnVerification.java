@@ -28,15 +28,23 @@ public final class RespawnVerification {
         check(RespawnPolicy.cooldownRemaining(account, 72099) == 1, "Last cooldown tick");
         check(RespawnPolicy.cooldownRemaining(account, 72100) == 0, "Exact cooldown expiry");
 
-        // GN-022: Only the outside-to-inside transition should emit a notice.
+        // GN-021: The HUD cannot announce zero hours while registration is still blocked.
+        check(RespawnPolicy.cooldownHours(account, 101) == 72, "First partial hour still shows three days");
+        check(RespawnPolicy.cooldownHours(account, 1100) == 71, "Two days and twenty-three hours");
+        check(RespawnPolicy.cooldownHours(account, 72099) == 1, "Last tick rounds up");
+        check(RespawnPolicy.cooldownHours(account, 72100) == 0, "Ready on the exact tick");
+
+        // GN-022: Part 3 5:01 and 5:03 show one message on each crossing.
         RespawnPolicy.State visit = new RespawnPolicy.State();
-        check(!visit.enteredShelter(false), "Outside has no entry notice");
-        check(visit.enteredShelter(true) && !visit.enteredShelter(true), "No repeated notice while inside");
-        check(!visit.enteredShelter(false) && visit.enteredShelter(true), "Re-entering a shelter");
-        check(RespawnPolicy.State.load(visit.save()).enteredShelter(true), "No saved HUD state");
-        visit.beginGrace(100,200);
-        check(!visit.enteredShelter(false) && visit.hasGrace(101), "Grace alone does not mark an area");
-        check(visit.enteredShelter(true) && visit.graceUntil==300, "Entering does not extend grace");
+        check(!visit.updateShelter(false), "Outside has no initial notice");
+        check(visit.updateShelter(true) && !visit.updateShelter(true), "One entry notice while inside");
+        check(visit.updateShelter(false) && !visit.updateShelter(false), "One exit notice while outside");
+        check(visit.updateShelter(true), "Re-entering a shelter");
+        check(RespawnPolicy.State.load(visit.save()).updateShelter(true), "No saved HUD state");
+        visit.beginGrace(100, 200);
+        check(!visit.updateShelter(false) && visit.hasGrace(101), "Grace alone does not mark an area");
+        check(visit.updateShelter(true) && visit.graceUntil == 300, "Entering does not extend grace");
+        check(visit.updateShelter(false) && visit.graceUntil == 300, "Leaving does not shorten grace");
 
         RespawnPolicy.State protection = new RespawnPolicy.State();
         check(!protection.hasGrace(0), "Old saves do not acquire invented grace");

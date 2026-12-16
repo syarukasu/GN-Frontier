@@ -27,6 +27,15 @@ python tools/project.py lookup biotech
 
 `project.py lookup` はGN番号で台帳とPart 5の対応履歴、自由語で改変内容・未確定点・対応履歴・固定配布一覧を検索します。
 
+画面に焼き込まれた日本語字幕には `--index-screen` を使えます。作成にはWindowsの日本語文字認識機能とFFmpegが必要です。
+
+```sh
+python tools/video_evidence.py --part 3 --media "<手元の動画>" --ffmpeg "<ffmpeg.exeの絶対パス>" --index-screen --find 手持ち
+python tools/video_evidence.py --part 3 --find 手持ち
+```
+
+最初の実行で動画の下部だけを1秒間隔で読み取り、時刻と文字列を `local/video-evidence/<動画ID>/screen-ja.json` に保存します。動画のサイズと更新日時が同じなら再処理しません。2回目以降の検索に動画やOCR環境は不要です。短い表示や誤読があるため、候補の時刻は画面を確認してから台帳へ登録してください。動画、画面、字幕とOCR結果はGit・配布用ZIPの対象外です。
+
 <a id="source-checks"></a>
 
 ## 元MODの照合を再利用する
@@ -74,6 +83,8 @@ GitHub公開前の専用MODを含む手元専用のインスタンスを作成�
 ```sh
 python tools/prism_local.py --release dist/release --cache "<原版を保存したゲームディレクトリ>" --output dist/private
 ```
+
+手元版でGN-002の外観を使う場合は、[作者配布のUniform Workbenches 1.0](https://www.planetminecraft.com/texture-pack/jappa-uniform-workbenches-1-15-1-16-1-17/)がゲームディレクトリの `resourcepacks/uniform-workbenches-v1-0-1-15-1-16-1-17.zip` にあるときだけ取り込みます。SHA-256が異なると停止し、ファイルがない場合は通常の外観で作成します。旧形式のZIPをそのまま使うため、同名ファイルだけを有効化・旧版承認の両リストに登録します。作業台のほか、同梱された製図台と矢細工台の外観も適用されます。
 
 Prism Launcherの「起動構成を追加」→「インポート」で `GN-Frontier-<version>-Prism-Local.zip` を指定します。Java 17、最大メモリ8 GiBを想定しています。手元版は第三者の原版を含むため、再配布やGitHubへの添付に使わないでください。公開用の3形式は従来どおりJAR非同梱です。
 

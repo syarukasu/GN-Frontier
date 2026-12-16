@@ -1,0 +1,12 @@
+Subterranean Wilderness Revival 1.0.4
+Ronidas, Melonslise and Paint_Ninja
+https://www.curseforge.com/minecraft/mc-mods/subterranean-wilderness-revival/files/7973286
+https://modrinth.com/mod/subterranean-wilderness-revival/version/29Oy2hF6
+
+Creative Commons Attribution-NonCommercial 3.0 Unported
+https://creativecommons.org/licenses/by-nc/3.0/
+
+GN Frontier uses the original unmodified JAR. The separately supplied Japanese
+translation of the English language entries is by GN Frontier contributors.
+The translation is provided under the same CC BY-NC 3.0 license.
+The project MIT license does not apply to this mod or translation.

@@ -145,20 +145,14 @@ public final class BedSiegeChecks {
     }
     public static Map<String,Object> kickClient(Path evidence)throws Exception{
         var mc=net.minecraft.client.Minecraft.getInstance();check(mc.player!=null&&mc.screen==null,"Owned first-person world active");
-        var field=local.gnfrontier.client.KickClient.class.getDeclaredField("KEY");field.setAccessible(true);var key=(net.minecraft.client.KeyMapping)field.get(null);
-        net.minecraft.client.KeyMapping.click(key.getKey());final boolean[] done={false};final long started=System.currentTimeMillis();
-        MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST,false,net.minecraftforge.event.TickEvent.RenderTickEvent.class,e->{
-            if(done[0]||e.phase!=net.minecraftforge.event.TickEvent.Phase.END||System.currentTimeMillis()-started>15000)return;
-            if(local.gnfrontier.client.KickClient.strength(mc.player.getId(),e.renderTickTime)<.7f)return;
-            done[0]=true;
-            try(var shot=net.minecraft.client.Screenshot.takeScreenshot(mc.getMainRenderTarget())){shot.writeToFile(evidence.resolve("window-kick-native.png"));}catch(Exception ex){throw new RuntimeException(ex);}
-        });return Map.of("registeredKey",key.getName(),"input","KeyMapping click; normal client tick and network","capture","window-kick-native.png");
+        KickCheck.start(evidence.resolve("window-kick-native.png"));
+        return Map.of("registeredKey", KickCheck.KEY, "input", "KeyMapping press and release", "capture", "window-kick-native.png");
     }
     public static Map<String,Object> kickSetup(ServerPlayer p,Path evidence){
         owned(p);p.teleportTo(p.serverLevel(),178.5,240,3.5,-90,0);p.setGameMode(GameType.CREATIVE);
         for(int x=175;x<=184;x++)for(int z=0;z<=6;z++)p.serverLevel().setBlock(new BlockPos(x,239,z),Blocks.BEDROCK.defaultBlockState(),3);
         p.serverLevel().setBlock(new BlockPos(180,241,3),Blocks.GLASS_PANE.defaultBlockState(),3);
-        return Map.of("glass",true,"position",p.position().toString(),"kickKeyExpected","key.gnfrontier.kick");
+        return Map.of("glass",true,"position",p.position().toString(),"kickKeyExpected",KickCheck.KEY);
     }
     public static Map<String,Object> kickVerify(ServerPlayer p,Path evidence){owned(p);check(p.serverLevel().getBlockState(new BlockPos(180,241,3)).isAir(),"Window kick removed pane");return Map.of("status","PASS","windowRemoved",true);}
 }

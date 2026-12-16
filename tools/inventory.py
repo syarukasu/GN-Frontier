@@ -143,7 +143,7 @@ def gap_report(rows, review):
         f'[{review["baseline"]}時点の台帳](https://github.com/syarukasu/GN-Frontier/blob/{review["commit"]}/docs/INVENTORY.md)で'
         f'一部・暫定だった{len(baseline)}件を対象に、{review["reviewed_in"]}で確認しました。'
         '番号を押すと、[改変一覧](INVENTORY.md)のソース・設定・原版に移動できます。', '',
-        '**0.5.3の追跡結果**　[本家の仕様確認を残した52件の分類と原版照合](PART5_SOURCES.md)。'
+        f'**{version()}の追跡結果**　[本家の仕様確認を残した52件の分類と原版照合](PART5_SOURCES.md)。'
         'この表の分類は0.5.2時点で固定し、各番号の残件は現在の台帳に合わせています。', '',
         '| 分類 | GN番号の数 | 読み方 |', '| --- | ---: | --- |',
         f'| [確認できた動作が欠けていた](#known) | {len(known)} | 下の対応表に修正前と現在の差を掲載。同じ番号でも、数値や元MODが分からない部分は分けて残します。 |',

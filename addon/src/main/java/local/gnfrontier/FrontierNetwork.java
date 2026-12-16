@@ -16,7 +16,7 @@ import java.util.*;
 import java.util.function.Supplier;
 
 public final class FrontierNetwork {
-    private static final String VERSION = "10";
+    private static final String VERSION = "11";
     public static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(Frontier.id("pda"), () -> VERSION, VERSION::equals, VERSION::equals);
     private static final Map<UUID, Long> LAST_REQUEST = new HashMap<>();
     private static final Map<UUID, Long> LAST_REFRESH = new HashMap<>();
@@ -68,20 +68,10 @@ public final class FrontierNetwork {
         static WorldSnapshot decode(FriendlyByteBuf b){return new WorldSnapshot(Objects.requireNonNull(b.readNbt()));}
         static void handle(WorldSnapshot m,Supplier<NetworkEvent.Context> ctx){ctx.get().enqueueWork(()->AtmosphereOverrides.receive(m.data));ctx.get().setPacketHandled(true);}
     }
-    public record KickRequest() {
-        static void encode(KickRequest m,FriendlyByteBuf b){}
-        static KickRequest decode(FriendlyByteBuf b){return new KickRequest();}
-        static void handle(KickRequest m,Supplier<NetworkEvent.Context> ctx){var c=ctx.get();c.enqueueWork(()->{if(c.getSender()!=null)WindowKick.kick(c.getSender());});c.setPacketHandled(true);}
-    }
     public record SignalState(boolean enabled,boolean lost){
         static void encode(SignalState state,FriendlyByteBuf b){b.writeBoolean(state.enabled);b.writeBoolean(state.lost);}
         static SignalState decode(FriendlyByteBuf b){return new SignalState(b.readBoolean(),b.readBoolean());}
         static void handle(SignalState state,Supplier<NetworkEvent.Context> ctx){var context=ctx.get();context.enqueueWork(()->DistExecutor.unsafeRunWhenOn(Dist.CLIENT,()->()->local.gnfrontier.client.PdaScreen.signal(state.enabled,state.lost)));context.setPacketHandled(true);}
-    }
-    public record KickAnimation(int entityId) {
-        static void encode(KickAnimation m,FriendlyByteBuf b){b.writeVarInt(m.entityId);}
-        static KickAnimation decode(FriendlyByteBuf b){return new KickAnimation(b.readVarInt());}
-        static void handle(KickAnimation m,Supplier<NetworkEvent.Context> ctx){var c=ctx.get();c.enqueueWork(()->DistExecutor.unsafeRunWhenOn(Dist.CLIENT,()->()->local.gnfrontier.client.KickClient.animate(m.entityId)));c.setPacketHandled(true);}
     }
     public record Condition(int entityId,boolean collapsed,int debt,int recovery) {
         static void encode(Condition m,FriendlyByteBuf b){b.writeVarInt(m.entityId);b.writeBoolean(m.collapsed);b.writeVarInt(m.debt);b.writeVarInt(m.recovery);}
@@ -92,8 +82,7 @@ public final class FrontierNetwork {
         CHANNEL.registerMessage(0, Action.class, Action::encode, Action::decode, Action::handle, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(1, Snapshot.class, Snapshot::encode, Snapshot::decode, Snapshot::handle, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(2,WorldSnapshot.class,WorldSnapshot::encode,WorldSnapshot::decode,WorldSnapshot::handle,Optional.of(NetworkDirection.PLAY_TO_CLIENT));
-        CHANNEL.registerMessage(3,KickRequest.class,KickRequest::encode,KickRequest::decode,KickRequest::handle,Optional.of(NetworkDirection.PLAY_TO_SERVER));
-        CHANNEL.registerMessage(4,KickAnimation.class,KickAnimation::encode,KickAnimation::decode,KickAnimation::handle,Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        // GN-027, GN-106: IDs 3 and 4 retired. Kick! owns both directions of kick traffic.
         CHANNEL.registerMessage(5,Condition.class,Condition::encode,Condition::decode,Condition::handle,Optional.of(NetworkDirection.PLAY_TO_CLIENT));
         CHANNEL.registerMessage(6,SignalState.class,SignalState::encode,SignalState::decode,SignalState::handle,Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }

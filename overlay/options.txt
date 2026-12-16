@@ -233,6 +233,8 @@ key_key.tacz.crawl.desc:key.keyboard.c
 key_key.tacz.reload.desc:key.keyboard.r
 key_key.tacz.inspect.desc:key.keyboard.h
 key_key.tacz.fire_select.desc:key.keyboard.g
+key_key.melee_attack.kick:key.keyboard.v
+key_key.deepdiving.depth_hold:key.keyboard.period
 key_key.tacz.melee.desc:key.keyboard.v:CONTROL
 key_key.tacz.zoom.desc:key.keyboard.v:ALT
 key_key.tacz.interact.desc:key.keyboard.o

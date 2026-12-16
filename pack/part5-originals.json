@@ -1,5 +1,5 @@
 {
-  "version": "0.5.3",
+  "version": "0.5.4",
   "archives": {
     "ad_astra": {
       "path": "mods/ad_astra-forge-1.20.1-1.15.21.jar",
@@ -197,16 +197,17 @@
       ]
     },
     "kick": {
-      "name": "Kick! 1.2.0",
-      "candidate": "Kick-1.2.0.jar",
-      "page": "https://www.curseforge.com/minecraft/mc-mods/kick/files/8856893",
+      "path": "mods/Kick-1.2.0.jar",
       "sha256": "f4a40311439427097501dbc4ace1514f2f106dbe08e8596486bf85c744e8096f",
       "members": [
         "me/pirot/melee_attack/Config.class",
         "me/pirot/melee_attack/client/ModKeyBindings.class",
         "me/pirot/melee_attack/client/render/KickLegRenderer.class",
         "me/pirot/melee_attack/client/gui/KickCooldownOverlay.class",
-        "me/pirot/melee_attack/server/ServerKickHandler.class"
+        "me/pirot/melee_attack/server/ServerKickHandler.class",
+        "me/pirot/melee_attack/client/KickClientHandler.class",
+        "me/pirot/melee_attack/server/DoorBreachHelper.class",
+        "assets/melee_attack/lang/en_us.json"
       ]
     },
     "lootr": {

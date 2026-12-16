@@ -1,0 +1,178 @@
+[CombatSettings]
+	#Damage dealt by a normal kick attack (in half-hearts, 1.0 = 0.5 hearts, 0.0 = no damage)
+	#Range: 0.0 ~ 40.0
+	kickDamage = 1.0
+	#Horizontal knockback strength multiplier applied to kicked entities
+	#Range: 0.1 ~ 10.0
+	kickKnockbackStrength = 1.6
+	#Upward vertical force/lift added to kicked entities
+	#Range: 0.0 ~ 2.0
+	kickUpwardForce = 0.25
+	#Cooldown duration in game ticks (20 ticks = 1 second, e.g. 25 ticks = 1.25 seconds)
+	#Range: 5 ~ 200
+	kickCooldownTicks = 25
+	#Maximum reach distance in blocks for the kick attack
+	#Range: 1.0 ~ 6.0
+	kickReachDistance = 2.8
+	#Whether kicking a blocking enemy temporarily disables/stuns their shield
+	disableShields = true
+
+[DropkickSettings]
+	#Damage multiplier for the dropkick (sprint + jump + kick). Applied on top of base kickDamage
+	#Range: 0.5 ~ 10.0
+	dropkickDamageMultiplier = 2.0
+	#Knockback multiplier for the dropkick. Applied on top of base kickKnockbackStrength
+	#Range: 0.5 ~ 10.0
+	dropkickKnockbackMultiplier = 2.0
+	#How much the kicking player is launched forward during a dropkick
+	#Range: 0.0 ~ 3.0
+	dropkickPlayerLaunch = 0.8
+	#Extra cooldown ticks added on top of normal cooldown after a dropkick
+	#Range: 0 ~ 100
+	dropkickExtraCooldown = 15
+
+[SlideKickSettings]
+	#Knockback multiplier for the slide kick (sprint + crouch + kick)
+	#Range: 0.5 ~ 10.0
+	slideKickKnockbackMultiplier = 1.2
+	#Duration in ticks of the Slowness effect applied to slide-kicked entities (20 ticks = 1 second)
+	#Range: 0 ~ 400
+	slideKickSlownessDuration = 60
+	#Amplifier for the Slowness effect (0 = Slowness I, 1 = Slowness II, etc.)
+	#Range: 0 ~ 4
+	slideKickSlownessLevel = 1
+
+[ChargeKickSettings]
+	#Damage multiplier for the charge kick. Applied on top of base kickDamage (default 1.0 x 6.0 = 6.0 = 3 hearts)
+	#Range: 0.5 ~ 20.0
+	chargeKickDamageMultiplier = 6.0
+	#Knockback multiplier for the charge kick — should clearly exceed dropkickKnockbackMultiplier
+	#Range: 0.5 ~ 15.0
+	chargeKickKnockbackMultiplier = 4.0
+	#Number of ticks to hold the kick key to fully charge (20 ticks = 1 second)
+	#Range: 10 ~ 100
+	chargeKickChargeTicks = 55
+	#Base chance (0.0-1.0) to disarm an enemy with a charge kick (0.30 = 30%)
+	#Range: 0.0 ~ 1.0
+	chargeKickBaseDisarmChance = 0.3
+	#Whether a charge kick ignites Creepers
+	chargeKickIgnitesCreepers = true
+	#Whether a charge kick breaks (destroys) wooden doors
+	chargeKickBreaksWoodenDoors = true
+	#Whether a charge kick opens iron doors in a single hit
+	chargeKickOpensIronDoors = true
+	#Whether falling charge kick transfers fall damage to the target instead of the player
+	chargeKickFallDamageTransfer = true
+	#Whether a charge kick can kick an enemy through (and break) a wooden door behind them
+	chargeKickKickThroughDoors = true
+
+[BootBonuses]
+	#Extra damage added to charge kick when wearing leather boots
+	#Range: 0.0 ~ 20.0
+	leatherBootDamageBonus = 0.0
+	#Extra damage added to charge kick when wearing chainmail boots
+	#Range: 0.0 ~ 20.0
+	chainmailBootDamageBonus = 0.5
+	#Extra damage added to charge kick when wearing iron boots
+	#Range: 0.0 ~ 20.0
+	ironBootDamageBonus = 1.0
+	#Extra damage added to charge kick when wearing diamond boots
+	#Range: 0.0 ~ 20.0
+	diamondBootDamageBonus = 1.5
+	#Extra damage added to charge kick when wearing netherite boots
+	#Range: 0.0 ~ 20.0
+	netheriteBootDamageBonus = 2.0
+	#Extra disarm chance added when wearing leather boots (stacks with base chance)
+	#Range: 0.0 ~ 1.0
+	leatherBootDisarmBonus = 0.0
+	#Extra disarm chance added when wearing iron boots
+	#Range: 0.0 ~ 1.0
+	ironBootDisarmBonus = 0.05
+	#Extra disarm chance added when wearing diamond boots
+	#Range: 0.0 ~ 1.0
+	diamondBootDisarmBonus = 0.1
+	#Extra disarm chance added when wearing netherite boots
+	#Range: 0.0 ~ 1.0
+	netheriteBootDisarmBonus = 0.15
+
+[DoorInteraction]
+	#Whether kicking doors, trapdoors, and fence gates forcefully bursts them open/closed
+	kickOpensDoors = true
+	#Whether kicking wooden doors/trapdoors breaks them down completely (like a battering ram breach)
+	kickBreaksWoodenDoors = true
+	#Whether kicking a door open knocks back any mobs standing immediately behind it
+	knockbackMobsBehindDoors = true
+	#Whether kicking one door also opens/closes the matching double door next to it
+	enableDoubleDoorKicking = true
+	#Number of kick hits required to breach/open an iron door (e.g. 2 kicks)
+	#Range: 1 ~ 10
+	ironDoorHitsRequired = 2
+	#Extra door blocks from other mods to treat exactly like a normal wooden door (same 1-kick
+	#open/burst behavior, ignores the iron-door hit counter). List block registry IDs, e.g.:
+	#  customWoodenDoors = ["modid:custom_door"]
+	#Only has an effect on blocks that are actually doors (DoorBlock); everything else is ignored.
+	#Only needed for modded doors not already in the #minecraft:wooden_doors tag, which are
+	#otherwise treated as tough/iron-tier by default.
+	customWoodenDoors = []
+
+[ProjectileDeflection]
+	#Whether kicking can deflect incoming projectiles (arrows, potions, fireballs, etc.)
+	enableProjectileKick = true
+	#Range in blocks for detecting projectiles to deflect
+	#Range: 1.0 ~ 6.0
+	projectileKickRange = 3.0
+
+[GlassBreaking]
+	#Whether kicking glass blocks and panes breaks them
+	kickBreaksGlass = true
+
+[CobwebBreaking]
+	#Whether kicking cobwebs destroys them (normal kick = 1 block, charge kick = 3x3 area)
+	kickBreaksCobwebs = true
+
+[TNTKick]
+	#Whether charge kick can push ignited TNT away in the direction you are looking
+	chargeKickPushesTnt = true
+	#How strongly ignited TNT is launched when charge kicked (1.5 = moderate, 3.0 = strong)
+	#Range: 0.5 ~ 5.0
+	tntKickPushStrength = 1.8
+
+[BootSpikes]
+	#Whether boot spikes feature is enabled (craft boots + iron ingot to add spikes)
+	enableBootSpikes = true
+	#Duration in ticks of the Bleeding effect applied by spiked boots (40 ticks = 2 seconds)
+	#Range: 10 ~ 200
+	spikeBleedingDuration = 40
+	#Number of kick hits before boot spikes are consumed
+	#Range: 1 ~ 100
+	spikeMaxUses = 10
+
+[SoundSettings]
+	#Whether to play the swing/whoosh sound when kicking
+	enableMissSound = true
+	#Whether to play impact sounds when a normal kick or slide kick hits a target
+	enableNormalKickSound = true
+	#Whether to play heavy impact sounds when a dropkick/flying kick hits a target
+	enableJumpKickSound = true
+	#Whether to play the shield stun/disable sound when kicking a blocking enemy
+	enableShieldSound = true
+	#Whether to play wooden door/trapdoor/gate kick and breach sounds
+	enableWoodenDoorSound = true
+	#Whether to play iron door dent and breach sounds
+	enableIronDoorSound = true
+	#Whether to play charge kick impact and charge-up sounds
+	enableChargeKickSound = true
+	#Whether to play the deflection sound when kicking a projectile
+	enableDeflectSound = true
+
+[ClientDisplay]
+	#Whether to display the kick cooldown indicator on the HUD
+	showCooldownHud = true
+	#Whether to enable camera screen shake on kick impacts (enemies, doors)
+	enableCameraShake = true
+	#Multiplier for camera screen shake intensity (0.0 = no shake, 1.0 = standard, 2.0 = strong)
+	#Range: 0.0 ~ 3.0
+	cameraShakeIntensity = 1.0
+
+# GN-027, GN-106: DoorInteraction.kickBreaksWoodenDoors を有効化。通常の蹴りで木製の扉と頭上の木製トラップドアを蹴破る。
+# GN-027: GlassBreaking.kickBreaksGlass は原版の既定値。狙った窓ガラスの判定は Kick! に任せる。

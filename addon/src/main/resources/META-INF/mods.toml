@@ -92,3 +92,11 @@ mandatory=true
 versionRange="[1.15.21]"
 ordering="AFTER"
 side="BOTH"
+
+# GN-027, GN-106: Native kick input, effects and interactions.
+[[dependencies.gnfrontier]]
+modId="melee_attack"
+mandatory=true
+versionRange="[1.2.0]"
+ordering="AFTER"
+side="BOTH"

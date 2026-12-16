@@ -6,6 +6,7 @@ import io
 import json
 import re
 import tempfile
+import tomllib
 import unittest
 import zipfile
 from pathlib import Path
@@ -101,6 +102,29 @@ class Downloads(unittest.TestCase):
         self.assertEqual([], list(self.target.parent.iterdir()))
 
 
+def check_kick(locked, cf, mr, server, core, servers, covered):
+    # GN-027, GN-036, GN-106: Check the delivered pack, including the dedicated server's copy of Kick.toml.
+    kick, = [row for row in locked if any(mod['modId'] == 'melee_attack' for mod in row.get('mods', []))]
+    assert kick['path'] in servers & covered
+    for archive, prefix in ((cf, 'overrides/'), (mr, 'overrides/'), (server, '')):
+        config = tomllib.loads(archive.read(prefix + 'config/Kick.toml').decode())
+        assert config['DoorInteraction']['kickOpensDoors'] is True
+        assert config['DoorInteraction']['kickBreaksWoodenDoors'] is True
+        assert config['GlassBreaking']['kickBreaksGlass'] is True
+        lang = json.loads(archive.read(prefix + 'kubejs/assets/melee_attack/lang/ja_jp.json'))
+        assert lang['key.melee_attack.kick'] == '蹴る'
+    for archive, name in ((cf, 'overrides/options.txt'), (mr, 'client-overrides/options.txt')):
+        keys = archive.read(name).decode().splitlines()
+        assert 'key_key.melee_attack.kick:key.keyboard.v' in keys
+        assert 'key_key.deepdiving.depth_hold:key.keyboard.period' in keys
+    with zipfile.ZipFile(io.BytesIO(core)) as addon:
+        assert not any(p.startswith('me/pirot/melee_attack/') or p.endswith((
+            '/WindowKick.class', '/KickClient.class', '/HumanoidKickMixin.class',
+            '/FrontierNetwork$KickRequest.class', '/FrontierNetwork$KickAnimation.class', '/kickable_windows.json'
+        )) for p in addon.namelist())
+        assert 'KickProtectionMixin' in json.loads(addon.read('gnfrontier.mixins.json'))['mixins']
+
+
 def check_archives(directory):
     # GitHub assets include the lock and checksums. The build receipt stays local.
     manifest = json.loads((directory / 'downloads.lock.json').read_text('utf-8'))
@@ -172,6 +196,8 @@ def check_archives(directory):
         core = (directory / core_path).read_bytes()
         own = by_path['mods/' + core_path]
         assert own['size'] == len(core)
+        if tuple(map(int, value.split('.'))) >= (0, 5, 4):
+            check_kick(locked, cf, mr, server, core, servers, covered)
         for name in ('sha1', 'sha256', 'sha512'):
             assert own[name] == hashlib.new(name, core).hexdigest()
         assert not any(n.startswith(('resourcepacks/', 'shaderpacks/', 'kubejs/client_scripts/')) for n in server.namelist())

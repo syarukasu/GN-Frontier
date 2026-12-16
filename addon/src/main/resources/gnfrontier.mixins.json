@@ -20,6 +20,7 @@
     "ExfilDedicatedServerMixin",
     "AnomalyDialogServerMixin",
     "FurnaceMixin",
+    "KickProtectionMixin",
     "VehicleMissionMixin",
     "OxygenMixin",
     "TemperatureMixin",
@@ -61,7 +62,7 @@
   },
   "client": [
     "AnomalyRecommendedNoticeMixin",
-    "HumanoidKickMixin",
+    "HumanoidCrawlMixin",
     "VeilJarResourcesMixin",
     "LevelLoadingAccess",
     "ProgressScreenAccess",

@@ -1,0 +1,21 @@
+{
+  "key.categories.melee_attack": "Kick!",
+  "key.melee_attack.kick": "蹴る",
+  "melee_attack.cooldown": "まだ蹴れない！",
+  "effect.melee_attack.bleeding": "出血",
+  "subtitles.melee_attack.kick_miss": "蹴りが空を切る",
+  "subtitles.melee_attack.kick_normal": "蹴りが当たる",
+  "subtitles.melee_attack.kick_jump": "飛び蹴りが当たる",
+  "subtitles.melee_attack.kick_shield": "盾を蹴りつける",
+  "subtitles.melee_attack.kick_wood_door": "扉を蹴り開ける",
+  "subtitles.melee_attack.kick_iron_door_hit": "鉄の扉がへこむ",
+  "subtitles.melee_attack.kick_iron_door_breach": "鉄の扉を蹴り破る",
+  "subtitles.melee_attack.kick_charge": "蹴りの力をためる",
+  "subtitles.melee_attack.kick_charge_hit": "ため蹴りが当たる",
+  "subtitles.melee_attack.kick_deflect_arrow": "飛んできたものを蹴り返す",
+  "subtitles.melee_attack.kick_deflect_potion": "ポーションを蹴り返す",
+  "subtitles.melee_attack.kick_critical": "会心の蹴りが決まる",
+  "subtitles.melee_attack.kick_web": "クモの巣を蹴り払う",
+  "subtitles.melee_attack.kick_charge_breath_in": "力をためて息を吸う",
+  "subtitles.melee_attack.kick_charge_breath_out": "蹴りとともに息を吐く"
+}

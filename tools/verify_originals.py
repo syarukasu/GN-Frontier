@@ -61,7 +61,7 @@ def source_report(ledger):
         raise ValueError(f'Check source grouping and unused or missing archives: {sorted(used ^ files.keys())}')
     episodes, _ = load_status()
     out = ['# Part 5までの元MOD照合　52件', '',
-           '[0.5.1の一部・暫定72件](PART5_GAPS.md)のうち、0.5.2で本家の仕様確認を残した52件を0.5.3で再調査しました。'
+           '[0.5.1の一部・暫定72件](PART5_GAPS.md)のうち、0.5.2で本家の仕様確認を残した52件を0.5.3で再調査し、0.5.4でGN-027をKick!採用に更新しました。'
            '1つの番号に複数の機能があるときは、主な再現対象で一度だけ数えています。', '',
            '| 区分 | 件数 | 判断の基準 |', '| --- | ---: | --- |',
            f'| [元MODの特定が必要](#provider-unknown) | {counts["provider_unknown"]} | すでに採用中の候補でも、一意に結び付く表示・挙動を確認できない。 |',
@@ -69,7 +69,7 @@ def source_report(ledger):
            '本家の配布一覧を入手したわけではありません。数値は「動画で見えた値」「照合した原版の既定値」「GNで有効な値」を分けています。'
            '「時刻未記録」の行には推測の秒数を付けていません。', '',
            'GN番号から実装行へ、原版欄のリンクから配布ページへ移動できます。'
-           '[今回の修正と実測](STATUS.md#sources-053) · [照合ファイルの一覧](#originals) · [再検査手順](DEVELOPMENT.md#source-checks)']
+           '[0.5.4の蹴り実測](STATUS.md#kick-054) · [0.5.3の修正と実測](STATUS.md#sources-053) · [照合ファイルの一覧](#originals) · [再検査手順](DEVELOPMENT.md#source-checks)']
     for group, title in GROUPS.items():
         out.extend(['', f'<a id="{group.replace("_", "-")}"></a>', '', f'## {title}（{counts[group]}件）', '',
                     '| GN番号・対象 | 元MOD・候補 | 映像・記録 | 原版とGNの差 | 残る確認 |', '| --- | --- | --- | --- | --- |'])
@@ -137,6 +137,12 @@ def check_archives(cache, candidates):
             for member in proof['members']:
                 archive.getinfo(member)
                 members += 1
+            if key == 'kick':
+                # GN-027, GN-106: Translate every key present in the actual installed release.
+                english = json.loads(archive.read('assets/melee_attack/lang/en_us.json'))
+                japanese = json.loads(read(ROOT / 'overlay/kubejs/assets/melee_attack/lang/ja_jp.json'))
+                if english.keys() != japanese.keys() or not all(japanese.values()):
+                    raise ValueError('Review Kick! language keys against the original')
             if key == 'fintastic':
                 check_fintastic(archive)
         verified += 1

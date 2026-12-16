@@ -542,7 +542,7 @@
       "source_evidence": "docs/PART5_SOURCES.md#gn-022",
       "verification": "docs/STATUS.md#source-shelter",
       "related_ids": ["GN-020", "GN-021", "GN-023", "GN-024", "GN-026", "GN-057"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/Gameplay.java#L50", "addon/src/main/java/local/gnfrontier/RespawnRules.java#L153", "addon/src/main/java/local/gnfrontier/RespawnRules.java#L212", "addon/src/main/java/local/gnfrontier/RespawnRules.java#L335", "addon/src/main/java/local/gnfrontier/core/RespawnPolicy.java#L32", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L116"],
+      "implementation": ["addon/src/main/java/local/gnfrontier/Gameplay.java#L50", "addon/src/main/java/local/gnfrontier/RespawnRules.java#L153", "addon/src/main/java/local/gnfrontier/RespawnRules.java#L212", "addon/src/main/java/local/gnfrontier/RespawnRules.java#L335", "addon/src/main/java/local/gnfrontier/core/RespawnPolicy.java#L32", "addon/src/main/java/local/gnfrontier/mixin/KickProtectionMixin.java#L21", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L115"],
       "source_match": {
         "status": "provider_unknown",
         "provider": "セーフゾーンの実装が未特定",
@@ -655,22 +655,25 @@
       "initial_title": "窓蹴り",
       "first_recorded_revision": "car-integrity-r17",
       "state": "active",
-      "coverage": "partial",
-      "current_change": "視線方向2ブロック以内のガラス窓と木のトラップドアをVキーで蹴破る。はしごの上方にも対応。",
-      "pending": "本家の実装名と設定。VキーはGNの割り当てであり本家採用の証拠には含めない。",
-      "source_evidence": "docs/STATUS.md#source-kick",
-      "data_sources": ["addon/src/main/resources/data/gnfrontier/tags/blocks/kickable_windows.json"],
-      "verification": "docs/STATUS.md#audit-ladder",
-      "related_ids": ["GN-047"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/WindowKick.java#L23", "addon/src/main/java/local/gnfrontier/WindowKick.java#L66", "addon/src/main/java/local/gnfrontier/client/KickClient.java#L25", "addon/src/main/java/local/gnfrontier/mixin/HumanoidKickMixin.java#L13", "addon/src/main/resources/data/gnfrontier/tags/blocks/kickable_windows.json"],
+      "coverage": "implemented",
+      "current_change": "Kick! 1.2.0原版を採用。Vで狙った無色のガラス・板ガラス、木製の扉、登っているハシゴの頭上の木製トラップドアを蹴破る。GNは保護判定とキー移行を担当。",
+      "pending": "動画側の配布版、設定ファイル、通常の木製扉の破壊可否。ハシゴ場面の正確な時刻と材質は未特定。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-027",
+      "data_sources": ["overlay/config/Kick.toml#kickBreaksWoodenDoors = true", "overlay/config/Kick.toml#kickBreaksGlass = true", "pack/runtime.lock.json#\"path\": \"mods/Kick-1.2.0.jar\"", "addon/src/main/resources/META-INF/mods.toml#modId=\"melee_attack\"", "overlay/kubejs/assets/melee_attack/lang/ja_jp.json#\"key.melee_attack.kick\"", "pack/defaults/options.txt#key_key.melee_attack.kick:", "overlay/options.txt#key_key.melee_attack.kick:", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#\"gui.gnfrontier.guide.0\"", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#\"gui.gnfrontier.loading.tip.44\""],
+      "verification": "docs/STATUS.md#kick-054",
+      "related_ids": ["GN-022", "GN-036", "GN-047", "GN-106"],
+      "implementation": ["addon/src/main/java/local/gnfrontier/FrontierNetwork.java#L85", "addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L65", "addon/src/main/java/local/gnfrontier/mixin/KickProtectionMixin.java#L21", "overlay/config/Kick.toml#L177", "overlay/config/Kick.toml#L178", "tools/verify_originals.py#L141", "overlay/config/Kick.toml#L102", "overlay/config/Kick.toml#L127", "pack/runtime.lock.json#L5418", "addon/src/main/resources/META-INF/mods.toml#L98", "overlay/kubejs/assets/melee_attack/lang/ja_jp.json#L3", "pack/defaults/options.txt#L236", "overlay/options.txt#L236", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L34", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L253"],
       "source_match": {
-        "status": "provider_unknown",
-        "provider": "Kick!が有力。木製扉は未確認",
+        "status": "base_matched",
+        "provider": "Kick! 1.2.0（GNで採用）",
         "scenes": [
-          "1@2:35.500"
+          "1@2:35.500",
+          "1@4:11.063",
+          "4@5:43.800",
+          "4@5:44.188"
         ],
-        "observation": "足が映り、ガラスが割れる。ハシゴ上の木製トラップドアの破壊はユーザー報告。",
-        "comparison": "Kick! 1.2.0はガラス破壊が既定で有効。木製扉とトラップドアの完全破壊は共通設定で既定無効。Mighty Foot Engagedはトラップドアを開く。両方とも未導入。",
+        "observation": "窓に向けて足が出てガラスが割れる。ハシゴを登りながら頭上を壊す動作はユーザーの記録。",
+        "comparison": "原版は既定で木製トラップドアを開く。kickBreaksWoodenDoors を有効にすると登りながら破壊できた。無色の窓は狙った1枚だけが割れる。比較用のMighty Foot Engagedは未導入。",
         "archives": [
           "kick",
           "mighty_foot"
@@ -689,7 +692,7 @@
       "data_sources": ["pack/runtime.lock.json#\"path\": \"mods/tacz_attributes-1.4.jar\"", "pack/runtime.lock.json#\"path\": \"mods/tacz_attributes_addon-1.5.jar\""],
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": [],
-      "implementation": ["addon/src/main/java/local/gnfrontier/GunTuning.java#L8", "addon/src/main/java/local/gnfrontier/mixin/GunTuningMixin.java#L8", "overlay/config/taczexpert-common.toml#L73", "pack/runtime.lock.json#L4104", "pack/runtime.lock.json#L4140"],
+      "implementation": ["addon/src/main/java/local/gnfrontier/GunTuning.java#L8", "addon/src/main/java/local/gnfrontier/mixin/GunTuningMixin.java#L8", "addon/src/main/java/local/gnfrontier/mixin/HumanoidCrawlMixin.java#L11", "overlay/config/taczexpert-common.toml#L73", "pack/runtime.lock.json#L4104", "pack/runtime.lock.json#L4140"],
       "source_match": {
         "status": "provider_unknown",
         "provider": "表示と姿勢の組み合わせが未特定",
@@ -749,7 +752,7 @@
       "data_sources": ["overlay/kubejs/assets/jackseconomy/lang/ja_jp.json", "pack/runtime.lock.json#\"path\": \"mods/jackseconomy-forked-1.2.2-1.6.1-all.jar\"", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#\"gui.gnfrontier.wallet_missing\""],
       "verification": "docs/STATUS.md#audit-pda",
       "related_ids": ["GN-031", "GN-032", "GN-046", "GN-056"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/FrontierNetwork.java#L46", "addon/src/main/java/local/gnfrontier/FrontierNetwork.java#L111", "addon/src/main/java/local/gnfrontier/PdaWallet.java#L13", "addon/src/main/java/local/gnfrontier/PdaWallet.java#L22", "addon/src/main/java/local/gnfrontier/RespawnRules.java#L263", "addon/src/main/java/local/gnfrontier/TradeService.java#L15", "addon/src/main/java/local/gnfrontier/TradeService.java#L56", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L94", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L103", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L128", "addon/src/main/java/local/gnfrontier/core/Economy.java#L8", "addon/src/main/java/local/gnfrontier/core/Economy.java#L33", "addon/src/main/java/local/gnfrontier/core/Economy.java#L134", "overlay/config/jackseconomy-client.toml#L5", "overlay/kubejs/server_scripts/gn_frontier_part3.js#L2", "overlay/kubejs/assets/jackseconomy/lang/ja_jp.json", "pack/runtime.lock.json#L5232", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L2"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/FrontierNetwork.java#L46", "addon/src/main/java/local/gnfrontier/FrontierNetwork.java#L100", "addon/src/main/java/local/gnfrontier/PdaWallet.java#L13", "addon/src/main/java/local/gnfrontier/PdaWallet.java#L22", "addon/src/main/java/local/gnfrontier/RespawnRules.java#L263", "addon/src/main/java/local/gnfrontier/TradeService.java#L15", "addon/src/main/java/local/gnfrontier/TradeService.java#L56", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L94", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L103", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L128", "addon/src/main/java/local/gnfrontier/core/Economy.java#L8", "addon/src/main/java/local/gnfrontier/core/Economy.java#L33", "addon/src/main/java/local/gnfrontier/core/Economy.java#L134", "overlay/config/jackseconomy-client.toml#L5", "overlay/kubejs/server_scripts/gn_frontier_part3.js#L2", "overlay/kubejs/assets/jackseconomy/lang/ja_jp.json", "pack/runtime.lock.json#L5232", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L2"]
     },
     {
       "id": "GN-031",
@@ -762,7 +765,7 @@
       "source_evidence": "docs/STATUS.md#pda-linkage-evidence",
       "verification": "docs/STATUS.md#audit-requests",
       "related_ids": ["GN-030", "GN-032", "GN-046", "GN-056", "GN-062", "GN-069"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/CampaignEvents.java#L58", "addon/src/main/java/local/gnfrontier/DailyMissionData.java#L16", "addon/src/main/java/local/gnfrontier/FrontierNetwork.java#L46", "addon/src/main/java/local/gnfrontier/FrontierNetwork.java#L117", "addon/src/main/java/local/gnfrontier/FrontierNetwork.java#L144", "addon/src/main/java/local/gnfrontier/WorldState.java#L52", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L45", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L94", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L196", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L227", "addon/src/main/java/local/gnfrontier/core/Campaign.java#L8", "addon/src/main/java/local/gnfrontier/core/DailyMissions.java#L9", "addon/src/main/java/local/gnfrontier/core/DailyMissions.java#L24", "addon/src/main/java/local/gnfrontier/core/DailyMissions.java#L165", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L5", "pack/pda-reference-0.2.8.json"],
+      "implementation": ["addon/src/main/java/local/gnfrontier/CampaignEvents.java#L58", "addon/src/main/java/local/gnfrontier/DailyMissionData.java#L16", "addon/src/main/java/local/gnfrontier/FrontierNetwork.java#L46", "addon/src/main/java/local/gnfrontier/FrontierNetwork.java#L106", "addon/src/main/java/local/gnfrontier/FrontierNetwork.java#L133", "addon/src/main/java/local/gnfrontier/WorldState.java#L52", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L45", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L94", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L196", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L227", "addon/src/main/java/local/gnfrontier/core/Campaign.java#L8", "addon/src/main/java/local/gnfrontier/core/DailyMissions.java#L9", "addon/src/main/java/local/gnfrontier/core/DailyMissions.java#L24", "addon/src/main/java/local/gnfrontier/core/DailyMissions.java#L165", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L5", "pack/pda-reference-0.2.8.json"],
       "data_sources": ["overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#\"message.gnfrontier.daily_refreshed\"", "pack/pda-reference-0.2.8.json"]
     },
     {
@@ -855,13 +858,13 @@
       "first_recorded_revision": "car-integrity-r17",
       "state": "active",
       "coverage": "partial",
-      "current_change": "Create: Deep Diving原版に低酸素、失神、圧力を任せる。GN独自の旧低酸素処理は無効。",
+      "current_change": "Create: Deep Diving原版に低酸素、失神、圧力を任せる。GN独自の旧低酸素処理は無効。深度維持の既定キーは「.」に分離。",
       "pending": "本家の発症・回復設定、装備の条件、ガス配合と採用版。",
       "source_evidence": "docs/STATUS.md#ep05-market",
-      "data_sources": ["overlay/kubejs/assets/deepdiving/lang/ja_jp.json#\"effect.deepdiving.blackout\"", "pack/runtime.lock.json#\"path\": \"mods/create-deep-diving-forge-1.20.1-1.0.0-beta2.jar\""],
+      "data_sources": ["overlay/kubejs/assets/deepdiving/lang/ja_jp.json#\"effect.deepdiving.blackout\"", "pack/runtime.lock.json#\"path\": \"mods/create-deep-diving-forge-1.20.1-1.0.0-beta2.jar\"", "pack/defaults/options.txt#key_key.deepdiving.depth_hold:", "overlay/options.txt#key_key.deepdiving.depth_hold:"],
       "verification": "docs/STATUS.md#source-native",
       "related_ids": [],
-      "implementation": ["addon/src/main/java/local/gnfrontier/EnvironmentEvents.java#L53", "addon/src/main/java/local/gnfrontier/Hypoxia.java#L19", "addon/src/main/java/local/gnfrontier/PrototypeConfig.java#L32", "overlay/kubejs/assets/deepdiving/lang/ja_jp.json#L55", "pack/runtime.lock.json#L979"],
+      "implementation": ["addon/src/main/java/local/gnfrontier/EnvironmentEvents.java#L53", "addon/src/main/java/local/gnfrontier/Hypoxia.java#L19", "addon/src/main/java/local/gnfrontier/PrototypeConfig.java#L32", "addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L65", "addon/src/main/java/local/gnfrontier/mixin/KickProtectionMixin.java#L21", "overlay/kubejs/assets/deepdiving/lang/ja_jp.json#L55", "pack/runtime.lock.json#L979", "pack/defaults/options.txt#L237", "overlay/options.txt#L237"],
       "source_match": {
         "status": "base_matched",
         "provider": "Create: Deep Diving",
@@ -1089,8 +1092,8 @@
       "first_recorded_revision": "car-integrity-r17",
       "state": "investigating",
       "coverage": "research",
-      "current_change": "設備・窓蹴りと一部素材は独自の実装や画像で補完。",
-      "pending": "赤黒い作業台、蹴りの提供元、粗悪な鉄や接着剤の原資産。",
+      "current_change": "窓蹴りはGN-027でKick!原版を採用。設備と一部素材は独自実装・画像で補完。",
+      "pending": "赤黒い作業台、粗悪な鉄や接着剤の原資産。",
       "source_evidence": "docs/STATUS.md#video-uncertainties",
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-009", "GN-027", "GN-029", "GN-040", "GN-048", "GN-055"]
@@ -1249,7 +1252,7 @@
       "source_evidence": "docs/STATUS.md#ep01-04-status",
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-061"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L65", "addon/src/main/java/local/gnfrontier/client/ui/FrontierGuideScreen.java#L32", "addon/src/main/java/local/gnfrontier/client/ui/FrontierTheme.java#L18", "addon/src/main/java/local/gnfrontier/client/ui/FrontierTitleScreen.java#L12"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L113", "addon/src/main/java/local/gnfrontier/client/ui/FrontierGuideScreen.java#L32", "addon/src/main/java/local/gnfrontier/client/ui/FrontierTheme.java#L18", "addon/src/main/java/local/gnfrontier/client/ui/FrontierTitleScreen.java#L12"]
     },
     {
       "id": "GN-061",
@@ -1302,7 +1305,7 @@
       "data_sources": ["pack/runtime.lock.json#\"path\": \"tacz/Suffuse-GunSmoke-Pack1.0.8-hotfix.zip\""],
       "verification": "docs/STATUS.md#audit-requests",
       "related_ids": ["GN-062", "GN-056"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/CampaignEvents.java#L50", "addon/src/main/java/local/gnfrontier/Frontier.java#L62", "addon/src/main/java/local/gnfrontier/FrontierNetwork.java#L117", "addon/src/main/java/local/gnfrontier/FrontierNetwork.java#L153", "addon/src/main/java/local/gnfrontier/TradeService.java#L117", "addon/src/main/java/local/gnfrontier/WorldState.java#L52", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L45", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L208", "addon/src/main/java/local/gnfrontier/core/BlueprintContract.java#L11", "addon/src/main/java/local/gnfrontier/core/Campaign.java#L97", "overlay/kubejs/server_scripts/gn_frontier_part3.js#L16", "pack/runtime.lock.json#L5022"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/CampaignEvents.java#L50", "addon/src/main/java/local/gnfrontier/Frontier.java#L62", "addon/src/main/java/local/gnfrontier/FrontierNetwork.java#L106", "addon/src/main/java/local/gnfrontier/FrontierNetwork.java#L142", "addon/src/main/java/local/gnfrontier/TradeService.java#L117", "addon/src/main/java/local/gnfrontier/WorldState.java#L52", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L45", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L208", "addon/src/main/java/local/gnfrontier/core/BlueprintContract.java#L11", "addon/src/main/java/local/gnfrontier/core/Campaign.java#L97", "overlay/kubejs/server_scripts/gn_frontier_part3.js#L16", "pack/runtime.lock.json#L5022"]
     },
     {
       "id": "GN-064",
@@ -1462,7 +1465,7 @@
       "data_sources": ["overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#\"tooltip.gnfrontier.pda\""],
       "verification": "docs/STATUS.md#inventory-check",
       "related_ids": ["GN-030", "GN-031", "GN-046", "GN-062"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/Gameplay.java#L84", "addon/src/main/java/local/gnfrontier/mixin/NativePdaPagesMixin.java#L12", "overlay/kubejs/client_scripts/gn_frontier_retired_items.js#L1", "overlay/kubejs/server_scripts/gn_frontier_recipes.js#L58", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L105"]
+      "implementation": ["addon/src/main/java/local/gnfrontier/Gameplay.java#L84", "addon/src/main/java/local/gnfrontier/mixin/NativePdaPagesMixin.java#L12", "overlay/kubejs/client_scripts/gn_frontier_retired_items.js#L1", "overlay/kubejs/server_scripts/gn_frontier_recipes.js#L58", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L104"]
     },
     {
       "id": "GN-076",
@@ -1929,25 +1932,25 @@
       "first_recorded_revision": "0.2.13",
       "state": "active",
       "coverage": "partial",
-      "current_change": "蹴り足の打点と視線を同期。はしごで上を蹴るときは前進しない。リーンはTaCZ Expertの既定値を利用。",
-      "pending": "担当MODの組み合わせ、角度と横移動量、姿勢ごとの挙動。",
-      "source_evidence": "docs/STATUS.md#source-kick",
-      "data_sources": ["addon/src/main/resources/assets/gnfrontier/lang/ja_jp.json#\"key.gnfrontier.kick\"", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#\"key.gnfrontier.kick\""],
-      "verification": "docs/STATUS.md#audit-ladder",
+      "current_change": "蹴りの入力、当たり判定、通信、脚の描画はKick!に統一。匍匐姿勢はGN、リーンはTaCZ Expertの既定値を利用。",
+      "pending": "映像の足の位置・軌道、伏せとリーンを担うMODの組み合わせ、角度と横移動量。",
+      "source_evidence": "docs/PART5_SOURCES.md#gn-106",
+      "data_sources": ["overlay/config/Kick.toml#kickBreaksWoodenDoors = true", "pack/defaults/options.txt#key_key.melee_attack.kick:", "overlay/options.txt#key_key.melee_attack.kick:", "overlay/kubejs/assets/melee_attack/lang/ja_jp.json#\"key.categories.melee_attack\"", "addon/src/main/resources/gnfrontier.mixins.json#\"HumanoidCrawlMixin\""],
+      "verification": "docs/STATUS.md#kick-054",
       "related_ids": ["GN-027", "GN-028", "GN-097"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/WindowKick.java#L23", "addon/src/main/java/local/gnfrontier/WindowKick.java#L66", "addon/src/main/java/local/gnfrontier/client/KickClient.java#L25", "addon/src/main/java/local/gnfrontier/mixin/HumanoidKickMixin.java#L13", "overlay/config/taczexpert-common.toml#L73", "addon/src/main/resources/assets/gnfrontier/lang/ja_jp.json#L34", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L95"],
+      "implementation": ["addon/src/main/java/local/gnfrontier/FrontierNetwork.java#L85", "addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L65", "addon/src/main/java/local/gnfrontier/mixin/HumanoidCrawlMixin.java#L11", "addon/src/main/java/local/gnfrontier/mixin/KickProtectionMixin.java#L21", "overlay/config/Kick.toml#L177", "overlay/config/taczexpert-common.toml#L73", "tools/verify_originals.py#L141", "overlay/config/Kick.toml#L102", "pack/defaults/options.txt#L236", "overlay/options.txt#L236", "overlay/kubejs/assets/melee_attack/lang/ja_jp.json#L2", "addon/src/main/resources/gnfrontier.mixins.json#L65"],
       "source_match": {
         "status": "provider_unknown",
-        "provider": "蹴り・姿勢表示の組み合わせが未特定",
+        "provider": "蹴りはKick!を採用。伏せ・リーンの提供元の組み合わせは未特定",
         "scenes": [
           "1@2:35.500",
-          "2@0:26"
+          "2@0:26",
+          "4@5:44.188"
         ],
-        "observation": "足が表示される時間と視線方向を確認。入力キーは映らない。",
-        "comparison": "GNは専用の蹴り描画とExpertのリーンを併用。候補の一人称描画や操作割り当てが異なる。GN-027も参照。",
+        "observation": "視線方向に足が出る。足の映る位置を比較できるが、入力キーは映らない。",
+        "comparison": "Kick!原版の足は実機では右下寄り。映像で中央まで伸びる見え方とは差がある。GNの二重描画は廃止。リーンはExpertを使用。",
         "archives": [
           "kick",
-          "mighty_foot",
           "taczexpert"
         ]
       }
@@ -1963,7 +1966,7 @@
       "source_evidence": "docs/STATUS.md#pda-linkage-evidence",
       "verification": "docs/STATUS.md#audit-defense",
       "related_ids": ["GN-046", "GN-075", "GN-097", "GN-099"],
-      "implementation": ["addon/src/main/java/local/gnfrontier/FactionRelations.java#L10", "addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L48", "addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L65", "addon/src/main/java/local/gnfrontier/client/PdaMapGuard.java#L12", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L265", "addon/src/main/java/local/gnfrontier/client/ui/FrontierGuideScreen.java#L32", "addon/src/main/java/local/gnfrontier/core/Campaign.java#L73", "addon/src/main/java/local/gnfrontier/core/FactionStanding.java#L4", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L7", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L8"],
+      "implementation": ["addon/src/main/java/local/gnfrontier/FactionRelations.java#L10", "addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L96", "addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L113", "addon/src/main/java/local/gnfrontier/client/PdaMapGuard.java#L12", "addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L265", "addon/src/main/java/local/gnfrontier/client/ui/FrontierGuideScreen.java#L32", "addon/src/main/java/local/gnfrontier/core/Campaign.java#L73", "addon/src/main/java/local/gnfrontier/core/FactionStanding.java#L4", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L7", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#L8"],
       "data_sources": ["overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#\"gui.gnfrontier.raid_loss\"", "overlay/kubejs/assets/gnfrontier/lang/ja_jp.json#\"gui.gnfrontier.raid_loss_location\""]
     },
     {

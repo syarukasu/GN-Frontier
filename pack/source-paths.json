@@ -10030,5 +10030,13 @@
   {
     "path": "kubejs/assets/fintastic/blockstates/anubias.json",
     "source": "overlay/kubejs/assets/fintastic/blockstates/anubias.json"
+  },
+  {
+    "path": "config/Kick.toml",
+    "source": "overlay/config/Kick.toml"
+  },
+  {
+    "path": "kubejs/assets/melee_attack/lang/ja_jp.json",
+    "source": "overlay/kubejs/assets/melee_attack/lang/ja_jp.json"
   }
 ]

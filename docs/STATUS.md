@@ -1,10 +1,45 @@
 # 確認状況
 
-[元MODの照合52件](PART5_SOURCES.md) · [0.5.3の検証](#sources-053) · [一部・暫定72件の内訳](PART5_GAPS.md) · [0.5.2の変更と検証](#audit-052) · [GN番号別の全件棚卸し](INVENTORY.md) · [0.5.1の検証](#ep05-verification) · [Part 1〜4](#ep01-04-status) · [元MOD・改変の未確定点](#video-uncertainties)
+[0.5.4の蹴り検証](#kick-054) · [元MODの照合52件](PART5_SOURCES.md) · [0.5.3の検証](#sources-053) · [一部・暫定72件の内訳](PART5_GAPS.md) · [0.5.2の変更と検証](#audit-052) · [GN番号別の全件棚卸し](INVENTORY.md) · [0.5.1の検証](#ep05-verification) · [Part 1〜4](#ep01-04-status) · [元MOD・改変の未確定点](#video-uncertainties)
 
-0.5.3はMinecraft 1.20.1／Forge 47.4.20の手元用開発版です。第三者MOD 145本と専用MOD 1本に、TaCZ用パック6本、リソースパック3本、シェーダー1本を加えます。[取得元と固定ハッシュ](../pack/runtime.lock.json) · [手元のPrism版](DEVELOPMENT.md#prism-local)
+0.5.4はMinecraft 1.20.1／Forge 47.4.20の手元用開発版です。第三者MOD 146本と専用MOD 1本に、TaCZ用パック6本、リソースパック3本、シェーダー1本を加えます。[取得元と固定ハッシュ](../pack/runtime.lock.json) · [手元のPrism版](DEVELOPMENT.md#prism-local)
 
 新しく生成する住宅都市と郊外がモールの対象です。既に読み込んだ建物や保管中の品を遡って書き換える処理はありません。
+
+<a id="kick-054"></a>
+
+## 0.5.4　GN-027・GN-106　Kick!原版での蹴り
+
+[Kick! 1.2.0（Pirot、Forge 1.20.1）](https://www.curseforge.com/minecraft/mc-mods/kick/files/8856893)をクライアントとサーバーに採用しました。MOD IDは `melee_attack` です。GN-027は実装済みに移し、[GN-047](INVENTORY.md#gn-047)の蹴りの提供元調査を終えました。GN-106の伏せ・リーンや視点の差は引き続き記録します。
+
+[Part 1 2:35.500](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=155s)と[4:10.875〜4:11.250](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=250s)、[Part 4 5:43.800〜5:44.188](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=343s)の保存済み場面で、窓を狙う視線と足が出る動きを確認しました。ハシゴで頭上のトラップドアを割る場面はユーザー報告で、正確な時刻・材質は未特定です。原版の足は実機では画面右下寄りで、映像の中央まで伸びる見え方とは差があります。本家の配布版や設定ファイルを確認できたわけではありません。
+
+### 設定と担当範囲
+
+- **GN-027**　[扉の破壊](../overlay/config/Kick.toml#L102)だけを原版の初期値から変更しました。`DoorInteraction.kickBreaksWoodenDoors = true` にすると通常の蹴りで木製の扉とトラップドアを壊せます。ガラス破壊は既定で有効です。射程2.8ブロックと再使用までの25 tickも原版の値です。
+- **GN-027・GN-036**　短くVを押して離すと通常の蹴りが出ます。設定は「キー設定」→「Kick!」→「蹴る」。深度維持は「.」に分離。[配布時の設定](../pack/defaults/options.txt)と[旧設定の移行](../addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java)を揃えました。既存の割り当ては、蹴りと深度維持が初期値で競合し、「.」が空いている場合だけ深度維持を移します。[操作・効果・字幕の日本語19項目](../overlay/kubejs/assets/melee_attack/lang/ja_jp.json)はKubeJS側です。
+- **GN-022・GN-027・GN-036・GN-106**　入力・通信・描画・打点・破壊を原版に一本化しました。GN側は[拠点、操作権限、失神、Forgeの破壊拒否の確認](../addon/src/main/java/local/gnfrontier/mixin/KickProtectionMixin.java)を維持します。[陸上の匍匐姿勢](../addon/src/main/java/local/gnfrontier/mixin/HumanoidCrawlMixin.java)とログアウト時のPDA・大気情報の初期化も残しています。通信形式が変わるので、マルチでは両側を揃えます。
+
+### 実機検証　2026年12月17日
+
+Forge 47.4.20のサバイバルで、クライアントのキー入力から統合サーバーのブロック状態まで追跡しました。初期値との比較時はGNの旧キーを無効にし、置き換え後は旧キーと旧クラスが存在しない状態で再検証しています。各回とも通常の蹴りを使用しました。
+
+| 操作・条件 | 観測した結果 |
+| --- | --- |
+| 原版の初期値でオークのトラップドアと通常扉を蹴る | どちらも開き、ブロックは残った。 |
+| 0.5.4に更新して前進を押したままハシゴを登り、真上のオークのトラップドアに向けてVを2 tick押して離す | 更新時に下付き3/3回、上付き3/3回とも破壊。ハシゴとトラップドアの上の石は全回残った。 |
+| 上を向かずに同じハシゴを登る | 木製トラップドアは閉じたまま残った。 |
+| 真上の鉄のトラップドアを蹴る | 開いた。破壊されなかった。 |
+| オークの扉を正面から蹴る | 扉の上下が消えた。 |
+| 無色の板ガラス、ガラスブロックを2段に並べて上を狙う | それぞれ上の1ブロックだけ割れた。旧GNの2段同時破壊と追加の前進は廃止。 |
+| 薄灰色の色付き板ガラス、石、照準外の窓 | 壊れなかった。 |
+| 保護範囲にある木製トラップドアと板ガラス、Forgeが破壊を拒否する木製トラップドア | 全て残った。保護を外した同条件の再試験では破壊できた。 |
+
+下付きの実測例では、視線角は −89.9°。サーバー時刻51855で足元Y=240.646、51856でY=240.764となり、頭上Y=244の木製トラップドアが空気に変わりました。両時刻でハシゴ上と判定され、破壊時も上昇中でした。以前の設定から更新した環境では、Vが「蹴る」、深度維持が「.」に移りました。
+
+旧版からの更新で17ケースを実施後、配布物の初期キー設定を読み込み、移行記録がない状態で再起動しました。新規設定で下付き・上付き各1回、通常の木製扉、無色の板ガラス、鉄のトラップドア、保護範囲内の木製トラップドアの6ケースを再確認しました。木製トラップドアの破壊は保護範囲外で上付き・下付き計8回すべて成功。KubeJSの起動3本、クライアント2本、サーバー8本はエラー・警告0件でした。
+
+[原版の照合](PART5_SOURCES.md#gn-027) · [入力と撮影の検査](../addon/src/reviewSupport/java/local/gnreview/KickCheck.java) · [ブロック判定の回帰検査](../addon/src/combatReview/java/local/gncombatreview/PackChecks.java) · [配布物の検査](../tools/test_distribution.py)
 
 <a id="sources-053"></a>
 
@@ -70,7 +105,7 @@ ExfilZonesは退避地点と転送、Sleep Reworkは疲労度・就寝条件の�
 - [Mighty Foot Engaged 1.0.0](https://www.curseforge.com/minecraft/mc-mods/mighty-foot-engaged/files/8811647)はGキー。ガラス破壊は可能ですが、トラップドアに対して確認できたのは開く処理でした。
 - [Kick & Shatter](https://www.curseforge.com/minecraft/mc-mods/kick-shatter)の公開説明では走って衝突することが条件です。上向きの動作の根拠にはなりません。
 
-Kick!が有力ですが、同じ見た目と挙動を独自処理でも実現できます。重複導入はせず、GNで実機確認したガラスと木製トラップドアの範囲を維持しました。木製の通常扉は次の確認対象です。
+0.5.3ではKick!の採用を保留しました。[0.5.4の実機検証と採用結果](#kick-054)に、通常の木製扉とハシゴを含む比較を追記しました。
 
 <a id="source-native"></a>
 
@@ -169,7 +204,7 @@ ChaosZPackの建物パーツで `mbd` の地上階に通常型ATMが計12台あ�
 
 ### GN-027・GN-106　ハシゴ上の蹴り
 
-[Part 1 2:34](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=154s)の窓と、別途報告のあったハシゴ上の動作を区別しています。実機でハシゴにつかまり、上を向いたプレイヤーの[サーバー側の打点判定](../addon/src/main/java/local/gnfrontier/WindowKick.java)を実行しました。頭上のオークのトラップドアだけが壊れ、ハシゴと鉄のトラップドアは残り、水平方向への移動量は0でした。Vキーの入力経路、通常の木製ドア、消防斧で壊せる対象の確認は別に残ります。
+[Part 1 2:34](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=154s)の窓と、別途報告のあったハシゴ上の動作を区別しています。実機でハシゴにつかまり、上を向いたプレイヤーの[サーバー側の打点判定](https://github.com/syarukasu/GN-Frontier/blob/3e9c8e0d82b6279b4790e7618c94963ca4ae3b57/addon/src/main/java/local/gnfrontier/WindowKick.java)を実行しました。頭上のオークのトラップドアだけが壊れ、ハシゴと鉄のトラップドアは残り、水平方向への移動量は0でした。Vキーの入力経路と通常の木製ドアについては、[0.5.4で再検証](#kick-054)しました。
 
 <a id="audit-local"></a>
 
@@ -280,7 +315,7 @@ ChaosZPackの建物パーツで `mbd` の地上階に通常型ATMが計12台あ�
 | 映像・GN番号 | GN Frontierに入っているもの | 本家側でまだ分からないこと |
 | --- | --- | --- |
 | [Part 1 6:02](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=362s)・[Part 2 11:10](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=670s)　**GN-001〜011／053** 初期工具・金属加工 | KubeJSで粗悪な工具・クランク・プロペラ・ファンなどのレシピを変更。専用MODでかまどの利用条件を処理。[レシピ](../overlay/kubejs/server_scripts/gn_frontier_recipes.js) | 赤黒い作業台が別ブロックか見た目の差し替えか。粗悪素材の正確なID、設備の加工条件、採用レシピの範囲。 |
-| [Part 1 2:34](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=154s)・[Part 2 8:39](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=519s)　**GN-012／015／027／092／094／106／110／111** 都市・窓・廃車 | Lost Cities・ChaosZPackの都市、Doomsday Decorationの廃車を利用。GNの都市区分、収納の戦利品、ガラス窓と木製トラップドアの蹴破り、工具別の解体と回収を実装。[蹴りの対象](#kick-targets) · [都市と回収の分担](#implementation-ownership) | 蹴りの提供元と木製の扉まで壊せるか。シード、構造物密度、収納の中身、廃車での素材別の個数と抽選率。 |
+| [Part 1 2:34](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=154s)・[Part 2 8:39](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=519s)　**GN-012／015／027／092／094／106／110／111** 都市・窓・廃車 | Lost Cities・ChaosZPackの都市、Doomsday Decorationの廃車を利用。GNの都市区分、収納の戦利品、Kick!によるガラス窓・木製扉・木製トラップドアの蹴破り、工具別の解体と回収を実装。[蹴りの対象](#kick-targets) · [都市と回収の分担](#implementation-ownership) | 本家の蹴りの設定と通常の木製扉の映像上の扱い。シード、構造物密度、収納の中身、廃車での素材別の個数と抽選率。 |
 | [Part 1 7:32](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=452s)・[Part 2 4:20](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=260s)・[Part 3 5:00](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=300s)　**GN-021〜024／057** ベッド・復帰保護 | 専用MODで3日間の登録変更制限、自然生成の寝床の制限、復帰保護、敵のベッド狙いを再現。[復帰処理](../addon/src/main/java/local/gnfrontier/RespawnRules.java) | Sleep ReworkやExfilZonesで担う範囲。保護時間・半径、ベッド破壊時の扱い、対象外の敵やダメージ。 |
 | [Part 1 7:52](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=472s)・[Part 2 6:00](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=360s)・[Part 3 11:28](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=688s)　**GN-030／031／032／034／038／046／097／099／107／117** PDA・財布・依頼 | CampChatのPDA、Xaeroの地図、Jack’s Economyの財布、FTB Quests／Teamsを導入。売買、財布決済、依頼、評価・市場解放、通信途絶をGNで再現。[連携の根拠](#pda-linkage-evidence) | PDAの連携を提供する実装。FTBが依頼進捗の保存先か、Jack’s EconomyのAdmin Shopまで使うか。依頼更新・在庫・評価の設定。 |
 | [Part 1 7:54](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=474s)　**GN-101** 武器修理キット | HBMのケースを代用し、専用MODでTaCZ武器の耐久を回復。[修理処理](../addon/src/main/java/local/gnfrontier/WeaponRepairKit.java) | $300の暗色ケースの正確なアイテムIDと提供元。修理操作と回復量。 |
@@ -388,7 +423,7 @@ ChaosZPackの建物パーツで `mbd` の地上階に通常型ATMが計12台あ�
 | --- | --- | --- |
 | **GN-001〜011** 序盤クラフトと工業 | 初期工具、動力部品、粗悪素材、加工条件のレシピ。 [レシピ](../overlay/kubejs/server_scripts/gn_frontier_recipes.js) · [工業進行](../overlay/kubejs/server_scripts/gn_frontier_progression.js) | かまどの利用停止や修理時の挙動は専用MOD。 [かまど処理](../addon/src/main/java/local/gnfrontier/mixin/FurnaceMixin.java) |
 | **GN-012／094／115** 収納・都市・病院 | 置き換えるloot表、都市区分と構造物候補。 [事務室のloot](../addon/src/main/resources/data/gnfrontier/loot_modifiers/chests_office.json) · [都市候補](../addon/src/main/resources/data/gnfrontier/lostcities/citystyles/residential_border.json) | 対象ワールドのloot適用、都市区分の選択、病院に生成される空スポナーへの実験体設定は専用MOD。 [収納](../addon/src/main/java/local/gnfrontier/ChestLoot.java) · [都市区分](../addon/src/main/java/local/gnfrontier/CityDistricts.java) · [病院](../addon/src/main/java/local/gnfrontier/mixin/PartThreeCityLootMixin.java) |
-| **GN-021〜025／027** 復活・投棄・窓蹴り | ベッドなどのクラフト条件。 [工業進行](../overlay/kubejs/server_scripts/gn_frontier_progression.js) | ベッド登録と復活判定、死亡時に消す投棄品の所有者記録、窓蹴りの操作と破壊判定は専用MOD。 [復活](../addon/src/main/java/local/gnfrontier/RespawnRules.java) · [死亡](../addon/src/main/java/local/gnfrontier/DeathRules.java) · [窓蹴り](../addon/src/main/java/local/gnfrontier/WindowKick.java) |
+| **GN-021〜025／027** 復活・投棄・窓蹴り | ベッドなどのクラフト条件。 [工業進行](../overlay/kubejs/server_scripts/gn_frontier_progression.js) | ベッド登録と復活判定、死亡時に消す投棄品の所有者記録、拠点の保護は専用MOD。蹴りの操作・判定・描画はKick!。 [復活](../addon/src/main/java/local/gnfrontier/RespawnRules.java) · [死亡](../addon/src/main/java/local/gnfrontier/DeathRules.java) · [窓蹴りの設定](../overlay/config/Kick.toml) |
 | **GN-030／031／046／063／099／117** PDA・財布・設計図 | 財布・旧紙幣の交換、設計図を使う銃レシピ、FTBと財布の日本語化。 [Part 3のレシピ](../overlay/kubejs/server_scripts/gn_frontier_part3.js) · [FTBの日本語化](../overlay/kubejs/assets/ftbquests/lang/ja_jp.json) | PDA筐体と財布は配布原版。PDA決済・依頼進捗・報酬・設計図のアイテム登録は専用MOD。財布HUDの位置は設定。 [取引・報酬](../addon/src/main/java/local/gnfrontier/TradeService.java) · [設計図登録](../addon/src/main/java/local/gnfrontier/Frontier.java) · [財布HUD](../overlay/config/jackseconomy-client.toml) |
 | **GN-033／114** PC部品 | 部品の取得表、製作・相互変換、翻訳データ。 [取得表](../addon/src/main/resources/data/gnfrontier/loot_tables/blocks/abandoned_terminal.json) · [相互変換](../overlay/kubejs/server_scripts/gn_frontier_mining_farms.js) | Mining Farmsは原版。廃監視端末の登録と生成、既存リグでの部品互換と性能表示の変更は専用MOD。 [設備と互換](../addon/src/main/java/local/gnfrontier/Infrastructure.java) · [性能表示](../addon/src/main/java/local/gnfrontier/client/MiningHardwareTooltip.java) |
 | **GN-036／041／116** ブラックアウト・ランタン | ランタンの製作レシピとCuriosのベルト枠データ。 [レシピ](../overlay/kubejs/server_scripts/gn_frontier_part3.js#L11) · [装備枠](../addon/src/main/resources/data/gnfrontier/curios/entities/lantern_belt.json) | ブラックアウトはDeep Diving、腰のランタンと動的照明は導入済みの原版が処理。専用MODの低酸素処理はDeep Divingがない構成向け。 [低酸素処理](../addon/src/main/java/local/gnfrontier/Hypoxia.java) |
@@ -422,12 +457,12 @@ ChaosZPackの建物パーツで `mbd` の地上階に通常型ATMが計12台あ�
 | --- | --- |
 | **GN-001〜011** | 初期クラフト、木・石などの装備制限、作業台、粗悪工具、回転動力、製鉄、かまど、松明、現代銃と防毒装備の進行。[KubeJSのレシピ](../overlay/kubejs/server_scripts/gn_frontier_recipes.js) |
 | **GN-012〜020** | 自然収納と個人loot、初期拠点、廃車と家電、敵の持ち物、都市率と自然地形、湿地、初期スポーン。[自然収納](../addon/src/main/java/local/gnfrontier/ChestLoot.java) · [都市設定](../overlay/config/lostcities/profiles/gn_azzz15flat_nature.json) |
-| **GN-021〜029** | ベッド登録、復活保護、敵のベッド襲撃、自然生成ベッドの制限、死亡消失、ゾンビ、窓蹴り、伏せ、占有枠。[復活](../addon/src/main/java/local/gnfrontier/RespawnRules.java) · [死亡](../addon/src/main/java/local/gnfrontier/DeathRules.java) |
+| **GN-021〜029** | ベッド登録、復活保護、敵のベッド襲撃、自然生成ベッドの制限、死亡消失、ゾンビ、蹴りに対する拠点保護、伏せ、占有枠。[復活](../addon/src/main/java/local/gnfrontier/RespawnRules.java) · [死亡](../addon/src/main/java/local/gnfrontier/DeathRules.java) |
 | **GN-030〜041** | PDA売買・依頼・軍需、PC、増援、地下ガス、低酸素、エミッション、衛星、Noah、日本語、光源の調整。[取引](../addon/src/main/java/local/gnfrontier/TradeService.java) · [衛星・設備](../addon/src/main/java/local/gnfrontier/Infrastructure.java) |
 | **GN-042〜059** | 破損車モデル、Aero移植版の除外、かまど修理、Noah、PDA原版、原資産と言語、旧チャンク修復と実機検証。原構成・原仕様の調査項目も含む。[旧チャンク修復](../addon/src/main/java/local/gnfrontier/VehicleCollisionRepair.java) · [既存の未確定事項](#video-uncertainties) |
 | **GN-060〜079** | タイトルとロード、商人依頼、互換修正、日替わり生成、敵AIと陣営、PDAの筐体、HUD、TaCZ Expert、ガンパック管理。[タイトル画面](../addon/src/main/java/local/gnfrontier/client/ui/FrontierTitleScreen.java) · [商人依頼](../addon/src/main/java/local/gnfrontier/MerchantQuestData.java) |
 | **GN-080〜098** | ワールド作成、バージョンと配布、専用サーバー、銃弾と防弾、遺体捜索、自然スポーン、生成性能、都市区分、廃車、5枠、夜ゾンビ、朝の依頼更新、NPC弾薬。[遺体](../addon/src/main/java/local/gnfrontier/FallenSoldier.java) · [日周期](../addon/src/main/java/local/gnfrontier/core/DailyCycle.java) |
-| **GN-099〜113** | PDAの配置、日本語の実績、銃器修理、起動通知、並列生成と塔、窓蹴り、地図キーと評価、HUD、素材絵、廃車、光学スコープ、既定シェーダー。[PDA画面](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java) · [武器修理](../addon/src/main/java/local/gnfrontier/WeaponRepairKit.java) |
+| **GN-099〜113** | PDAの配置、日本語の実績、銃器修理、起動通知、並列生成と塔、蹴りのキー移行、地図キーと評価、HUD、素材絵、廃車、光学スコープ、既定シェーダー。[PDA画面](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java) · [武器修理](../addon/src/main/java/local/gnfrontier/WeaponRepairKit.java) |
 | **GN-114〜117** | Mining Farms、病院のスポナー、装備式ランタン、FTBのクエストとチーム。Part 3の財布・設計図・投棄品消失は既存のGN-030／063／025を使用。[第3話の実装](#ep03-implementation) |
 | **GN-118〜125** | パワーベルト、工業設備とモールの戦利品、消防設備とレジ、FPV機の調査、歩兵スポナー、フレンチネイルとバンディット。[Part 4の根拠](#ep04-industry) · [Part 5の実装範囲](#ep05-status) |
 
@@ -443,7 +478,7 @@ ChaosZPackの建物パーツで `mbd` の地上階に通常型ATMが計12台あ�
 
 <a id="kick-targets"></a>
 
-**GN-027／GN-106の蹴り**　Part 1の2:34では窓を蹴破って外へ出る。ユーザーの補足では、ハシゴを登っている最中に頭上のトラップドアを蹴破る場面もある。後者の再生時刻とブロックIDは未特定。GNでは打撃が当たる時点の視線から2ブロック以内を判定し、ガラス窓に加えて木製トラップドア1枚を破壊できる。ハシゴ上ではトラップドアに照準を合わせてVキーを押す。木製の扉への破壊は映像で未確認。[視線と破壊の判定](../addon/src/main/java/local/gnfrontier/WindowKick.java#L58) · [ハシゴと蹴りの回帰検査](../addon/src/combatReview/java/local/gncombatreview/PackChecks.java)
+**GN-027／GN-106の蹴り**　[Kick!原版の実測](#kick-054)では、ハシゴを登りながら頭上の木製トラップドアを狙ってVを短く押すと破壊できます。本家のハシゴ場面はユーザー報告で、再生時刻とブロックIDは未特定です。[木製扉とガラスの設定](../overlay/config/Kick.toml) · [ハシゴと蹴りの回帰検査](../addon/src/combatReview/java/local/gncombatreview/PackChecks.java)
 
 専用MODのビルド、`verifyCore` 4,070件、ハシゴ上の回帰検査コードのコンパイルが通過。[0.5.2でハシゴ上の打点判定を実機確認](#audit-ladder)。
 
@@ -451,7 +486,7 @@ ChaosZPackの建物パーツで `mbd` の地上階に通常型ATMが計12台あ�
 | --- | --- | --- | --- |
 | [Part 1 01:06](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=66s) | 砂地で短時間、画面に炎が出る。直後に周辺の異常現象が説明される。 | 周辺の異常現象が発火源という仮説。Anomaly Zoneは候補だが、この炎自体の発生元は未特定。 | 関連 [GN-037](../addon/src/main/java/local/gnfrontier/EnvironmentEvents.java#L68) |
 | [Part 1 02:10](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=130s)、[Part 3 00:02–00:10](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=2s) | 本編でProject Noahに言及。OPには設備、上昇する機体、惑星が映る。 | Create: Creating Space・Ad Astra。設備のモデル、実際に使う宇宙MOD、Noahの処理の出所は未特定。 | [GN-039](../addon/src/main/java/local/gnfrontier/Infrastructure.java#L147)、[GN-045](../addon/src/main/java/local/gnfrontier/NoahLandscape.java#L13)、GN-054 |
-| [Part 1 02:34–02:42](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=154s) | 窓を蹴る場面。窓を壊して外へ出る動きが見える。 | 蹴りとガラス破壊を提供する元MODは未特定。パック側は専用MOD。 | [GN-027](../addon/src/main/java/local/gnfrontier/WindowKick.java#L23)、GN-047、[GN-106](../addon/src/main/java/local/gnfrontier/WindowKick.java#L23) |
+| [Part 1 02:34–02:42](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=154s) | 窓を蹴る場面。窓を壊して外へ出る動きが見える。 | Kick!原版を採用。本家の版と設定、一人称の足の見え方に未確認点が残る。 | [GN-027](../overlay/config/Kick.toml#L102)、GN-047、[GN-106](../addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L65) |
 | [Part 1 03:32–03:36](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=212s) | 自然生成の寝床に使用できない旨が表示される。 | Sleep Reworkは比較候補。表示と使用制限の提供元は未特定。パック側は専用MOD。 | [GN-024](../addon/src/main/java/local/gnfrontier/Gameplay.java#L110) |
 | [Part 1 06:02–06:06](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=362s) | 作業台の赤黒い外観と、使用直後のクラフト画面が映る。 | 推測記事に同系統の作業台リソースパック候補あり。動画内の見た目が別MODのブロックかリソース差し替えかは未特定。 | [GN-002](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L23)、GN-047 |
 | [Part 1 07:54](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=474s) | 武器修理キットが暗色のケースで表示され、価格は$300。 | HBMはパック側の代替。TaCZ Durability、Iron Repair Kits、Just Enough Guns、Scorched Guns 2、Auto Repair Kitsを比較済みで、ケースの一致は得られていない。修理操作・回復量も不明。[原版の比較記録](../pack/repair-kit-source-0.2.10.json) | [GN-101](../addon/src/main/java/local/gnfrontier/WeaponRepairKit.java#L21) |
@@ -470,8 +505,8 @@ ChaosZPackの建物パーツで `mbd` の地上階に通常型ATMが計12台あ�
 | --- | --- | --- | --- |
 | [Part 1 06:02–06:10](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=362s) | 拾った素材を使って作業台で粗悪な鉄のツルハシを作る。 | バニラの作業台・KubeJS／データパックは実装候補。動画で使う素材ID、レシピ制御の提供元、ほかの道具への制限は未確定。 | [GN-001](../overlay/kubejs/server_scripts/gn_frontier_vanilla_tools.js#L1)、[GN-002](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L23)、[GN-003](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L35) |
 | [Part 1 07:32–07:38](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=452s)、[Part 3 05:00–05:30](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=300s) | ベッドに時間スキップがなく、復帰地点に登録できる。病院で登録して3日間変更できないと説明し、その後に復帰する。 | バニラのベッド・Sleep Rework・専用ルールを比較。3日待ちは確認済みで、ベッド使用時間、破壊後の扱い、病院での復帰直後の保護条件が未確定。 | [GN-021](../addon/src/main/java/local/gnfrontier/RespawnRules.java#L92)、[GN-022](../addon/src/main/java/local/gnfrontier/RespawnRules.java#L153)、[GN-023](../addon/src/main/java/local/gnfrontier/RegisteredBedGoal.java#L21)、[GN-024](../addon/src/main/java/local/gnfrontier/Gameplay.java#L110) |
-| [Part 1 07:52–08:12](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=472s)、[Part 2 01:18](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=78s) | PDAの売買・活動期限付き依頼・陣営欄が映る。 | [Zcraft] STALKER PDA・Xaero’s World Mapが画面側の候補。FTB Quests・Jack’s Economy・独自連携が機能側の候補。原版の機能範囲、在庫更新、評価しきい値、依頼の更新時刻が未確定。 | [GN-030](../addon/src/main/java/local/gnfrontier/TradeService.java#L15)、[GN-031](../addon/src/main/java/local/gnfrontier/DailyMissionData.java#L16)、[GN-046](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L70)、[GN-097](../addon/src/main/java/local/gnfrontier/core/DailyCycle.java#L12)、[GN-099](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L70)、[GN-107](../addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L48) |
-| [Part 1 08:22–08:40](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=502s)、[Part 1 09:14–09:28](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=554s) | 評価で市場の品揃えや敵軍の対応が変わる説明があり、PDAの地図で通信途絶が出る。 | Combined Arms・STALKER PDA・Xaero’s World Map。市場解放や増援、通信途絶を発生させる原版設定・追加実装の境界が未確定。 | [GN-032](../addon/src/main/java/local/gnfrontier/VehicleMarket.java#L10)、[GN-034](../addon/src/main/java/local/gnfrontier/RaidBridge.java#L11)、[GN-038](../addon/src/main/java/local/gnfrontier/Infrastructure.java#L34)、[GN-046](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L70)、[GN-107](../addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L48) |
+| [Part 1 07:52–08:12](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=472s)、[Part 2 01:18](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=78s) | PDAの売買・活動期限付き依頼・陣営欄が映る。 | [Zcraft] STALKER PDA・Xaero’s World Mapが画面側の候補。FTB Quests・Jack’s Economy・独自連携が機能側の候補。原版の機能範囲、在庫更新、評価しきい値、依頼の更新時刻が未確定。 | [GN-030](../addon/src/main/java/local/gnfrontier/TradeService.java#L15)、[GN-031](../addon/src/main/java/local/gnfrontier/DailyMissionData.java#L16)、[GN-046](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L70)、[GN-097](../addon/src/main/java/local/gnfrontier/core/DailyCycle.java#L12)、[GN-099](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L70)、[GN-107](../addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L96) |
+| [Part 1 08:22–08:40](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=502s)、[Part 1 09:14–09:28](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=554s) | 評価で市場の品揃えや敵軍の対応が変わる説明があり、PDAの地図で通信途絶が出る。 | Combined Arms・STALKER PDA・Xaero’s World Map。市場解放や増援、通信途絶を発生させる原版設定・追加実装の境界が未確定。 | [GN-032](../addon/src/main/java/local/gnfrontier/VehicleMarket.java#L10)、[GN-034](../addon/src/main/java/local/gnfrontier/RaidBridge.java#L11)、[GN-038](../addon/src/main/java/local/gnfrontier/Infrastructure.java#L34)、[GN-046](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L70)、[GN-107](../addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L96) |
 | [Part 1 09:50–09:58](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=590s) | 追いかけてくるゾンビの移動速度と攻撃が目立つ。 | Enhanced AI・In Control!・独自補正を比較。夜に出た個体だけが対象か、原版の体力・攻撃力・速度の値は未確認。 | GN-071、GN-088、[GN-096](../addon/src/main/java/local/gnfrontier/NightZombies.java#L12) |
 | [Part 2 00:26–00:46](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=26s)、[Part 2 00:54–01:00](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=54s) | 銃の性能表示と色付きの補正、複数マスを使う所持品、5枠のホットバーが映る。 | TaCZ・TaCZ Attributes系、PetiteInventory・TinyInv。補正の抽選範囲、アイテム別占有サイズ、追加装備枠をどこで調整したかは未確定。 | GN-028、GN-029、GN-055、GN-077、[GN-093](../addon/src/main/java/local/gnfrontier/HotbarRules.java#L14) |
 | [Part 2 03:01–03:08](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=181s) | 低酸素症のアイコン、上下からの暗転、ブラックアウトへの言及。 | [Create: Deep Diving](https://www.curseforge.com/minecraft/mc-mods/create-deep-diving/files/9299001)の低酸素症アイコンと一致し、開発版に導入済み。暗転の強さ、発症・回復条件、地下ガスとの連携の有無は未確定。 | [GN-036](../addon/src/main/java/local/gnfrontier/Hypoxia.java#L19) |
@@ -664,6 +699,8 @@ Prismの指定開発インスタンスへ導入済みです。TaCZとTaCZ: Exper
 - 購入時の原版実績トーストに「Gun Archive」の英語が残ることを確認。PDA本文・操作ラベルとは別の未訳として残っています。
 - 初回の比較用固定依頼で履歴登録と合計個数の漏れがあり、検証補助を修正しました。最終候補では依頼の検証、保存、通常終了、復元を通過。元インスタンスのセーブは使用していません。
 - 長期マルチ、実FPS、全原動画との完全一致、0.2.8の配布Release・実インポートは今回の確認範囲に含めません。
+
+<a id="audit-027"></a>
 
 ## 0.2.7 — 細部監査の修正とPDA表示の照合
 

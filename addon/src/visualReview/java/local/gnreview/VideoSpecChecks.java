@@ -1,12 +1,10 @@
 package local.gnreview;
 
 import java.lang.reflect.Method;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.function.Consumer;
 import local.gnfrontier.*;
-import local.gnfrontier.client.KickClient;
 import local.gnfrontier.client.PdaScreen;
 import net.minecraft.client.*;
 import net.minecraft.client.gui.screens.Screen;
@@ -32,7 +30,6 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.registries.ForgeRegistries;
@@ -103,9 +100,10 @@ public final class VideoSpecChecks {
             }
             case "window-result" -> {
                 var pos = BlockPos.of(save.getLong("window"));
-                boolean clear = level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir();
-                if (!clear) throw new AssertionError("Two window blocks must break through the normal kick request");
-                return Map.of("bothWindowBlocksRemoved", true, "forwardDelta", pos.getZ()+2.1-player.getZ());
+                // GN-027: Kick! only removes the targeted pane.
+                if (!level.getBlockState(pos).is(Blocks.GLASS_PANE) || !level.getBlockState(pos.above()).isAir())
+                    throw new AssertionError("Only the upper pane at eye level should break");
+                return Map.of("upperRemoved", true, "lowerPreserved", true);
             }
             case "stance", "vitals" -> {
                 return Map.of("pose", player.getPose().name(), "eyeHeight",player.getEyeHeight(),
@@ -324,8 +322,7 @@ public final class VideoSpecChecks {
             }
             case "kick" -> {
                 Path evidence = Path.of(settings.getProperty("path")).resolveSibling("kick-extended.png");
-                new KickFrame(evidence).listen();
-                KeyMapping.click(key("key.gnfrontier.kick").getKey());
+                KickCheck.start(evidence);
             }
             default -> throw new IllegalArgumentException(action);
         }
@@ -336,21 +333,4 @@ public final class VideoSpecChecks {
         return Arrays.stream(Minecraft.getInstance().options.keyMappings).filter(k->k.getName().equals(name)).findFirst().orElseThrow();
     }
 
-    private static final class KickFrame {
-        private final Path path;
-        private final Consumer<TickEvent.RenderTickEvent> listener = this::render;
-        private int frames;
-        KickFrame(Path path) { this.path=path; }
-        void listen() { MinecraftForge.EVENT_BUS.addListener(EventPriority.LOWEST, false, TickEvent.RenderTickEvent.class, listener); }
-        void render(TickEvent.RenderTickEvent event) {
-            if(event.phase!=TickEvent.Phase.END)return;
-            var mc=Minecraft.getInstance();
-            if(mc.player==null||++frames>120){MinecraftForge.EVENT_BUS.unregister(listener);return;}
-            if(KickClient.strength(mc.player.getId(),event.renderTickTime)<.75f)return;
-            MinecraftForge.EVENT_BUS.unregister(listener);
-            try(var image=Screenshot.takeScreenshot(mc.getMainRenderTarget())){
-                if(Files.exists(path))throw new IllegalStateException("Fresh image required");image.writeToFile(path);
-            }catch(java.io.IOException error){throw new RuntimeException(error);}
-        }
-    }
 }

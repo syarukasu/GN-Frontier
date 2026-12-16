@@ -49,7 +49,9 @@ public final class CorpseVisualChecks {
             ((net.minecraft.world.level.saveddata.SavedData)world).setDirty();PdaSignals.sync(p);FrontierNetwork.send(p,"");return Map.of("signalLost",action.endsWith("on"));
         }
         if(action.equals("kick")){
-            WindowKick.kick(p);return Map.of("impactDelayTicks",WindowKick.IMPACT_TICK);
+            // GN-027: Exercise the native server entry point without assuming GN impact timing.
+            me.pirot.melee_attack.server.ServerKickHandler.handleKick(p, me.pirot.melee_attack.KickType.NORMAL);
+            return Map.of("provider", "melee_attack");
         }
         if(action.equals("kick-result")){
             var window=p.getPersistentData().getCompound("gn_visual_window");BlockPos pos=BlockPos.of(window.getLong("pos"));
@@ -125,7 +127,7 @@ public final class CorpseVisualChecks {
         var mc=Minecraft.getInstance();if(mc.level==null||mc.player==null||mc.getSingleplayerServer()==null||!mc.getSingleplayerServer().getWorldData().getLevelName().equals("GN_Review_r39_creation"))throw new IllegalStateException("Owned integrated world required");
         Map<String,Object> data=new LinkedHashMap<>();
         if(action.equals("keys")){
-            Map<String,String> keys=new TreeMap<>();for(var key:mc.options.keyMappings)if(Set.of("key.gnfrontier.kick","key.tacz.melee.desc","key.tacz.zoom.desc","key.anomalyzone.toggle_detector_mode").contains(key.getName()))keys.put(key.getName(),key.saveString()+":"+key.getKeyModifier());return Map.of("bindings",keys);
+            Map<String,String> keys=new TreeMap<>();for(var key:mc.options.keyMappings)if(Set.of(KickCheck.KEY,"key.deepdiving.depth_hold","key.tacz.melee.desc","key.tacz.zoom.desc","key.anomalyzone.toggle_detector_mode").contains(key.getName()))keys.put(key.getName(),key.saveString()+":"+key.getKeyModifier());return Map.of("bindings",keys);
         }
         if(action.equals("map")||action.equals("tasks")||action.equals("attempt-map"))try{
             mc.options.hideGui=false;

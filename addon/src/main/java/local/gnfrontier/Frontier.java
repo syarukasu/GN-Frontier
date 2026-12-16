@@ -106,7 +106,6 @@ public final class Frontier {
         MinecraftForge.EVENT_BUS.register(new RespawnRules());
         MinecraftForge.EVENT_BUS.register(new EnvironmentEvents());
         MinecraftForge.EVENT_BUS.register(new CampaignEvents());
-        MinecraftForge.EVENT_BUS.register(new WindowKick());
         MinecraftForge.EVENT_BUS.register(new VehicleStreets());
         MinecraftForge.EVENT_BUS.register(new VehicleAssemblies());
         MinecraftForge.EVENT_BUS.register(new EnemyDrops());

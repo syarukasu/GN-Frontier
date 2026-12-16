@@ -1,19 +1,19 @@
 # Part 5までの元MOD照合　52件
 
-[0.5.1の一部・暫定72件](PART5_GAPS.md)のうち、0.5.2で本家の仕様確認を残した52件を0.5.3で再調査しました。1つの番号に複数の機能があるときは、主な再現対象で一度だけ数えています。
+[0.5.1の一部・暫定72件](PART5_GAPS.md)のうち、0.5.2で本家の仕様確認を残した52件を0.5.3で再調査し、0.5.4でGN-027をKick!採用に更新しました。1つの番号に複数の機能があるときは、主な再現対象で一度だけ数えています。
 
 | 区分 | 件数 | 判断の基準 |
 | --- | ---: | --- |
-| [元MODの特定が必要](#provider-unknown) | 37 | すでに採用中の候補でも、一意に結び付く表示・挙動を確認できない。 |
-| [元MODを絞れて改変・設定の確認が必要](#base-matched) | 15 | 特徴的な品名、配置、画面、動作の組み合わせが原版と一致する。追加処理の提供元や版は個別に保留。 |
+| [元MODの特定が必要](#provider-unknown) | 36 | すでに採用中の候補でも、一意に結び付く表示・挙動を確認できない。 |
+| [元MODを絞れて改変・設定の確認が必要](#base-matched) | 16 | 特徴的な品名、配置、画面、動作の組み合わせが原版と一致する。追加処理の提供元や版は個別に保留。 |
 
 本家の配布一覧を入手したわけではありません。数値は「動画で見えた値」「照合した原版の既定値」「GNで有効な値」を分けています。「時刻未記録」の行には推測の秒数を付けていません。
 
-GN番号から実装行へ、原版欄のリンクから配布ページへ移動できます。[今回の修正と実測](STATUS.md#sources-053) · [照合ファイルの一覧](#originals) · [再検査手順](DEVELOPMENT.md#source-checks)
+GN番号から実装行へ、原版欄のリンクから配布ページへ移動できます。[0.5.4の蹴り実測](STATUS.md#kick-054) · [0.5.3の修正と実測](STATUS.md#sources-053) · [照合ファイルの一覧](#originals) · [再検査手順](DEVELOPMENT.md#source-checks)
 
 <a id="provider-unknown"></a>
 
-## 元MODの特定が必要（37件）
+## 元MODの特定が必要（36件）
 
 | GN番号・対象 | 元MOD・候補 | 映像・記録 | 原版とGNの差 | 残る確認 |
 | --- | --- | --- | --- | --- |
@@ -33,7 +33,6 @@ GN番号から実装行へ、原版欄のリンクから配布ページへ移動
 | <a id="gn-024"></a>[GN-024](INVENTORY.md#gn-024)　自然生成ベッド・不衛生な寝床 | 寝床の衛生判定が未特定<br>[chaoszpack](https://www.curseforge.com/projects/1222668/files/7801045) · [doomsday_decoration](https://www.curseforge.com/projects/1180487/files/9499174) · [sleeprework](https://www.curseforge.com/projects/888850/files/4657938) | [Part 1 3:32](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=212s) · [Part 3 5:00](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=300s)<br>使用を拒否する寝床と、病院で実際に登録できるベッドがある。 | 原版の病院には複数色の通常ベッドと別MODの病院ベッドが共存。GNはDoomsdayの特定の寝床を使用不可にし、通常ベッドの持ち帰りを別に制限。 | 本家の使用不可タグや判定条件。自然生成品すべてを禁止とは限らない。 |
 | <a id="gn-025"></a>[GN-025](INVENTORY.md#gn-025)　死亡時の持ち物全消失 | 投棄品の追跡・消去元が未特定 | [Part 3 2:02](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=122s)<br>死亡時に捨てた品も消え、保管が必要という説明。 | 通常の所持品消去と地面の品の所有者追跡は別。GNは本人が捨てたアイテムに印を付け、読み込み中の同一ディメンションだけで消去。 | 別ディメンション、未読み込みの投棄品、別人が拾った後の扱い。 |
 | <a id="gn-026"></a>[GN-026](INVENTORY.md#gn-026)　釣り竿ゾンビ | Enhanced AIが有力<br>[enhancedai](https://www.curseforge.com/projects/515276/files/8946003) | 時刻未記録<br>既存の記録では、釣り竿を持つゾンビがプレイヤーを引き寄せる。 | Enhanced AIには釣り竿を持てる4種のタグと引き寄せ処理があり、GN実機では装備抽選0.07、射程24。GNの16ブロック設定は同MODがないときだけ。 | 本家の担当MODを示す固有表示、難易度別の頻度・射程・持ち物への影響。 |
-| <a id="gn-027"></a>[GN-027](INVENTORY.md#gn-027)　窓蹴り | Kick!が有力。木製扉は未確認<br>[kick](https://www.curseforge.com/minecraft/mc-mods/kick/files/8856893) · [mighty_foot](https://www.curseforge.com/minecraft/mc-mods/mighty-foot-engaged/files/8811647) | [Part 1 2:35.500](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=155s)<br>足が映り、ガラスが割れる。ハシゴ上の木製トラップドアの破壊はユーザー報告。 | Kick! 1.2.0はガラス破壊が既定で有効。木製扉とトラップドアの完全破壊は共通設定で既定無効。Mighty Foot Engagedはトラップドアを開く。両方とも未導入。 | 本家の実装名と設定。VキーはGNの割り当てであり本家採用の証拠には含めない。 |
 | <a id="gn-028"></a>[GN-028](INVENTORY.md#gn-028)　伏せと銃性能 | 表示と姿勢の組み合わせが未特定<br>[tacz](https://www.curseforge.com/projects/1028108/files/9454481) · [tacz_attributes](https://www.curseforge.com/projects/1113285/files/8470731) · [tacz_attributes_addon](https://www.curseforge.com/projects/1482794/files/7779997) · [taczexpert](https://www.curseforge.com/projects/1722241/files/9493606) | [Part 2 0:26](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=26s) · [Part 2 0:54](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=54s)<br>色の付いた補正と所持品の表示。 | TaCZ本体の姿勢処理、属性系追加MODとExpertで扱う機能が異なる。GNでは併用しており、色だけで担当を1本に絞れない。 | 本家で表示を作る追加MOD、各表示と姿勢の原設定。 |
 | <a id="gn-029"></a>[GN-029](INVENTORY.md#gn-029)　インベントリ占有サイズ | PetiteInventoryとTinyInvが有力<br>[petiteinventory](https://www.curseforge.com/projects/1583648/files/8591987) · [tinyinv](https://www.curseforge.com/projects/455299/files/5234306) · [taczexpert](https://www.curseforge.com/projects/1722241/files/9493606) | [Part 1 5:53](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=353s) · [Part 2 0:26](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=26s) · [Part 2 0:54](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=54s)<br>複数マスの所持品と5枠のホットバーが映る。 | PetiteInventoryのAreaとTinyInvのスロット制限は別。Expertにも格子状の機能があるが、GNではitemSizesを無効化。専用MODが枠を補う。 | 本家の互換版、品目別寸法の決定元と5枠の制御元。 |
 | <a id="gn-035"></a>[GN-035](INVENTORY.md#gn-035)　地下ガス・フィルター | 高度による地下ガスの実装が未特定<br>[hazardous](https://www.curseforge.com/projects/1513956/files/9361842) · [survival_instinct](https://www.curseforge.com/projects/1242915/files/7357198) · [deepdiving](https://www.curseforge.com/projects/1743462/files/9299001) | [Part 2 2:54](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=174s) · [Part 2 3:01](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=181s)<br>一定高度以下でマスクが必要。直後には別の低酸素アイコンも映る。 | Hazardousには危険源と防護具があるが、確認した設定に地上世界Y40固定の判定はない。GNはY40未満で専用判定。水中の低酸素とは別。 | 本家の高度・フィルター消費と担当MOD。水中の暗転だけでは特定できない。 |
@@ -50,14 +49,14 @@ GN番号から実装行へ、原版欄のリンクから配布ページへ移動
 | <a id="gn-088"></a>[GN-088](INVENTORY.md#gn-088)　In Controlによる自然スポーンの陣営別上限 | In Control!は制限手段の候補<br>[incontrol](https://www.curseforge.com/minecraft/mc-mods/in-control/files/9321498) | [Part 4 9:43](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=583s) · [Part 5 1:19](https://www.youtube.com/watch?v=OPb2IdihiLI&t=79s)<br>モールのスポナーの停止と再開。自然出現の正確な上限は見えない。 | GNのIn Control!設定は自然出現とチャンク生成に適用。スポナー単位の成功回数・休止はGN-123で別に保存。 | 本家もIn Control!を使うか、陣営別上限、人数補正。 |
 | <a id="gn-096"></a>[GN-096](INVENTORY.md#gn-096)　夜生まれゾンビの攻撃力と移動速度・昼夜差 | 夜間の強化を決める実装が未特定<br>[enhancedai](https://www.curseforge.com/projects/515276/files/8946003) | [Part 1 9:50](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=590s) · [Part 4 5:08](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=308s)<br>追跡中の移動速度や夜の強い個体を確認。 | Enhanced AIなどの有無だけで夜生まれ判定は特定できない。GNは新規個体に移動速度1.35倍などを付け、朝も保持。 | 時刻・出現時条件・係数・日中の解除有無。 |
 | <a id="gn-101"></a>[GN-101](INVENTORY.md#gn-101)　武器修理キットによるTaCZ銃の実補修とデータを保持する整備画面 | 修理ケースの提供元が未特定 | [Part 1 7:54](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=474s)<br>暗色のケースと300ドルの価格表示。 | 以前の原版比較でも同じ表示を確認できず、GNで代替している。価格の一致だけで元MODを断定しない。 | 本家の表示IDと決済後の画面。 |
-| <a id="gn-106"></a>[GN-106](INVENTORY.md#gn-106)　窓蹴りの打点と伏せ・リーンの姿勢 | 蹴り・姿勢表示の組み合わせが未特定<br>[kick](https://www.curseforge.com/minecraft/mc-mods/kick/files/8856893) · [mighty_foot](https://www.curseforge.com/minecraft/mc-mods/mighty-foot-engaged/files/8811647) · [taczexpert](https://www.curseforge.com/projects/1722241/files/9493606) | [Part 1 2:35.500](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=155s) · [Part 2 0:26](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=26s)<br>足が表示される時間と視線方向を確認。入力キーは映らない。 | GNは専用の蹴り描画とExpertのリーンを併用。候補の一人称描画や操作割り当てが異なる。GN-027も参照。 | 担当MODの組み合わせ、角度と横移動量、姿勢ごとの挙動。 |
+| <a id="gn-106"></a>[GN-106](INVENTORY.md#gn-106)　窓蹴りの打点と伏せ・リーンの姿勢 | 蹴りはKick!を採用。伏せ・リーンの提供元の組み合わせは未特定<br>[kick](https://www.curseforge.com/minecraft/mc-mods/kick/files/8856893) · [taczexpert](https://www.curseforge.com/projects/1722241/files/9493606) | [Part 1 2:35.500](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=155s) · [Part 2 0:26](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=26s) · [Part 4 5:44.188](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=344s)<br>視線方向に足が出る。足の映る位置を比較できるが、入力キーは映らない。 | Kick!原版の足は実機では右下寄り。映像で中央まで伸びる見え方とは差がある。GNの二重描画は廃止。リーンはExpertを使用。 | 映像の足の位置・軌道、伏せとリーンを担うMODの組み合わせ、角度と横移動量。 |
 | <a id="gn-112"></a>[GN-112](INVENTORY.md#gn-112)　TaCZ光学スコープの接眼部の影と歩行時のぼけ | 視野エフェクトの出所が未特定 | 時刻未記録<br>既存の参考映像は別の投稿。Part 1〜5で同条件の比較場面を記録できていない。 | GNの表示処理は試作。外部の参考映像を本家での採用根拠には含めない。 | 本家での有無、提供元、効果の強さと表示される条件。 |
 | <a id="gn-123"></a>[GN-123](INVENTORY.md#gn-123)　モールの歩兵スポナーごとの累計出現上限 | スポナーの回数制限を担う実装が未特定<br>[chaoszpack](https://www.curseforge.com/projects/1222668/files/7801045) · [tacz_bandits](https://www.curseforge.com/minecraft/mc-mods/tacz-bandits/files/9005690) · [incontrol](https://www.curseforge.com/minecraft/mc-mods/in-control/files/9321498) | [Part 4 9:43](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=583s) · [Part 5 1:19](https://www.youtube.com/watch?v=OPb2IdihiLI&t=79s) · [Part 5 3:15](https://www.youtube.com/watch?v=OPb2IdihiLI&t=195s)<br>累計出現後に停止し、残したものが再開すると説明。 | ChaosZPack原版の該当60基は出現先未指定。GNは地上37＋4基に限り6体成功後24000 tick休止。原版建物と休止制御は別。 | 本家の兵種、上限、回復条件と制御元。 |
 | <a id="gn-125"></a>[GN-125](INVENTORY.md#gn-125)　バンディットの原版候補と既存の陣営・遺体処理の連携 | TACZ Banditsが有力。採用は未確定<br>[tacz_bandits](https://www.curseforge.com/minecraft/mc-mods/tacz-bandits/files/9005690) · [chaoszprojectbandits](https://www.curseforge.com/projects/1272684/files/6562409) | [Part 4 7:53](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=473s) · [Part 5 3:55](https://www.youtube.com/watch?v=OPb2IdihiLI&t=235s)<br>特殊個体の種類と約1%の説明が一致。 | 導入中の1.2.5と原版の抽選が合う。別に入っているChaosZProject: Bandits!の略奪者襲撃とは機能が異なる。 | 本家の正式な構成、採用版、全個体の違い。 |
 
 <a id="base-matched"></a>
 
-## 元MODを絞れて改変・設定の確認が必要（15件）
+## 元MODを絞れて改変・設定の確認が必要（16件）
 
 | GN番号・対象 | 元MOD・候補 | 映像・記録 | 原版とGNの差 | 残る確認 |
 | --- | --- | --- | --- | --- |
@@ -66,6 +65,7 @@ GN番号から実装行へ、原版欄のリンクから配布ページへ移動
 | <a id="gn-006"></a>[GN-006](INVENTORY.md#gn-006)　金属くずからの製鉄 | Create・TFMGの製鉄工程<br>[create](https://www.curseforge.com/projects/328085/files/7178761) · [tfmg](https://www.curseforge.com/projects/693815/files/7344584) | [Part 2 11:48](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=708s) · [Part 5 10:33](https://www.youtube.com/watch?v=OPb2IdihiLI&t=633s) · [Part 5 10:38](https://www.youtube.com/watch?v=OPb2IdihiLI&t=638s)<br>送風と溶岩での加工、石灰岩を石臼で砕いて鉄の精製に使用。 | TFMGの石灰岩→石灰砂は粉砕ホイール。GNは石臼加工と精製材をKubeJSで追加し、実機で両経路を区別。 | スクラップの元ID、精製比率、別の鉱石経路と製鋼の残り工程。 |
 | <a id="gn-017"></a>[GN-017](INVENTORY.md#gn-017)　広域都市プリセット | Lost CitiesとChaosZPackの都市<br>[lostcities](https://www.curseforge.com/projects/269024/files/9055133) · [chaoszpack](https://www.curseforge.com/projects/1222668/files/7801045) | [Part 2 8:39](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=519s) · [Part 4 8:37](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=517s) · [Part 5 3:27](https://www.youtube.com/watch?v=OPb2IdihiLI&t=207s)<br>連続した都市と、モールの厨房・収納・周辺区画が一致。 | 建物を選ぶLost Citiesと、区画データを持つChaosZPackを区別。GNの既定プリセットはgn_azzz15flat_natureで都市半径1500〜2000。 | 本家のプリセット、シード、都市の半径と頻度。採用区画の一致からワールド全体の数値は決められない。 |
 | <a id="gn-019"></a>[GN-019](INVENTORY.md#gn-019)　湿地の地表植生 | Fintasticの水草、Skarrier Mobsの個体<br>[fintastic](https://www.curseforge.com/minecraft/mc-mods/fintastic/files/8073642) · [skarrier_mobs](https://www.curseforge.com/projects/1566041/files/9296241) | [Part 1 0:53](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=53s) · [Part 2 3:48](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=228s) · [Part 2 3:54](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=234s) · [Part 5 1:56](https://www.youtube.com/watch?v=OPb2IdihiLI&t=116s) · [Part 5 7:08](https://www.youtube.com/watch?v=OPb2IdihiLI&t=428s)<br>立体的な花、浮かぶ小葉と根、沼で群れとクイーンが登場。 | Fintasticのハスとウキクサが同じ湿地に登録される。Skarrierの群れは湿地2種のY60以上、母体の通常出現はマングローブの沼地のY60以上。 | 原版と異なる密度、建物の各階や地下に集まった経緯。本家の版と地形の組み合わせ。 |
+| <a id="gn-027"></a>[GN-027](INVENTORY.md#gn-027)　窓蹴り | Kick! 1.2.0（GNで採用）<br>[kick](https://www.curseforge.com/minecraft/mc-mods/kick/files/8856893) · [mighty_foot](https://www.curseforge.com/minecraft/mc-mods/mighty-foot-engaged/files/8811647) | [Part 1 2:35.500](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=155s) · [Part 1 4:11.063](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=251s) · [Part 4 5:43.800](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=343s) · [Part 4 5:44.188](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=344s)<br>窓に向けて足が出てガラスが割れる。ハシゴを登りながら頭上を壊す動作はユーザーの記録。 | 原版は既定で木製トラップドアを開く。kickBreaksWoodenDoors を有効にすると登りながら破壊できた。無色の窓は狙った1枚だけが割れる。比較用のMighty Foot Engagedは未導入。 | 動画側の配布版、設定ファイル、通常の木製扉の破壊可否。ハシゴ場面の正確な時刻と材質は未特定。 |
 | <a id="gn-033"></a>[GN-033](INVENTORY.md#gn-033)　PC部品とマイニング | Mining Farmsの部品とChaosZPackの監視塔<br>[miningfarms](https://www.curseforge.com/projects/1731157/files/9337029) · [chaoszpack](https://www.curseforge.com/projects/1222668/files/7801045) | [Part 3 0:16](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=16s) · [Part 3 0:55](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=55s)<br>塔で部品を入手し、PC部品の名称・演算能力を表示。 | 原版の監視塔と部品を分けて確認。GNでは専用端末を塔に配置。GNリグはスコアと電力から口座に入金し、原版の採掘機とは処理が異なる。 | 本家の回収率、電源、収益の計算、設計図との関係と装置本体のID。 |
 | <a id="gn-036"></a>[GN-036](INVENTORY.md#gn-036)　水中低酸素・失神 | Create: Deep Diving<br>[deepdiving](https://www.curseforge.com/projects/1743462/files/9299001) | [Part 2 3:01](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=181s) · [Part 5 0:43](https://www.youtube.com/watch?v=OPb2IdihiLI&t=43s) · [Part 5 5:07](https://www.youtube.com/watch?v=OPb2IdihiLI&t=307s)<br>低酸素のアイコン、上下からの暗転、水流降下時の圧力と潜水ガスの説明。 | 原版には低酸素と失神の別アイコンがある。GN実機は局所水面基準、直線モードで10ブロックごとにゲーム内圧力が1増える。GNの旧低酸素処理は停止。 | 本家の発症・回復設定、装備の条件、ガス配合と採用版。 |
 | <a id="gn-037"></a>[GN-037](INVENTORY.md#gn-037)　エミッションと初期ポータル | Anomaly Zoneのエミッション<br>[anomalyzone](https://www.curseforge.com/projects/1604795/files/9481457) | [Part 2 8:06](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=486s) · [Part 2 8:14](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=494s)<br>警報、屋内への退避、継続ダメージ。8:14には警報文が映る。 | 原版の間隔は90〜120分、GNの設定は60〜90分。屋根保護と2秒間隔は同じ。警報の日本語を修正。初回ポータル抑止はGN独自。 | 本家の周期、警報猶予と初回移動条件。砂地の炎の原因は別件。 |
@@ -107,32 +107,32 @@ GN番号から実装行へ、原版欄のリンクから配布ページへ移動
 | [immersive_weathering](https://www.curseforge.com/projects/592449/files/6116941) | 導入済み | [`immersive_weathering-1.20.1-2.0.5-forge.jar`](../pack/part5-originals.json#L176) |
 | [immersivelanterns](https://www.curseforge.com/minecraft/mc-mods/immersive-lanterns/files/6052952) | 導入済み | [`immersivelanterns-forge-1.0.6-1.20.1.jar`](../pack/part5-originals.json#L183) |
 | [incontrol](https://www.curseforge.com/minecraft/mc-mods/in-control/files/9321498) | 導入済み | [`incontrol-1.20-9.5.1.jar`](../pack/part5-originals.json#L192) |
-| [kick](https://www.curseforge.com/minecraft/mc-mods/kick/files/8856893) | 比較のみ | [`Kick-1.2.0.jar`](../pack/part5-originals.json#L199) |
-| [lootr](https://www.curseforge.com/projects/361276/files/7263076) | 導入済み | [`lootr-forge-1.20-0.7.35.94.jar`](../pack/part5-originals.json#L212) |
-| [lostcities](https://www.curseforge.com/projects/269024/files/9055133) | 導入済み | [`lostcities-1.20-7.5.7.jar`](../pack/part5-originals.json#L221) |
-| [lrtactical](https://www.curseforge.com/projects/1273094/files/8652673) | 導入済み | [`lrtactical-1.20.1-0.4.3.jar`](../pack/part5-originals.json#L229) |
-| [mighty_foot](https://www.curseforge.com/minecraft/mc-mods/mighty-foot-engaged/files/8811647) | 比較のみ | [`mighty-foot-engaged-forge-1.0.0.jar`](../pack/part5-originals.json#L236) |
-| [miningfarms](https://www.curseforge.com/projects/1731157/files/9337029) | 導入済み | [`mining-farms-1.0.2.jar`](../pack/part5-originals.json#L247) |
-| [modern_structures](https://www.curseforge.com/projects/967101/files/5953626) | 導入済み | [`modern_structures-1.6.jar`](../pack/part5-originals.json#L258) |
-| [oculus](https://www.curseforge.com/projects/581495/files/6020952) | 導入済み | [`oculus-mc1.20.1-1.8.0.jar`](../pack/part5-originals.json#L265) |
-| [parade](https://www.curseforge.com/minecraft/texture-packs/create-military-grade-parade-protocol/files/8132633) | 比較のみ | [`CMGPP 2.0.0 forge.zip`](../pack/part5-originals.json#L272) |
-| [petiteinventory](https://www.curseforge.com/projects/1583648/files/8591987) | 導入済み | [`PetiteInventory-TaCZMagazineCompatibilityPatchVIVI2-0.0.1.jar`](../pack/part5-originals.json#L283) |
-| [simpleenemymod](https://www.curseforge.com/projects/1471691/files/8880362) | 導入済み | [`simpleenemymod-1.20.1-0.1.6-beta-hotfix.jar`](../pack/part5-originals.json#L292) |
-| [skarrier_mobs](https://www.curseforge.com/projects/1566041/files/9296241) | 導入済み | [`skarrier_mobs-1.1.2-forge-1.20.1.jar`](../pack/part5-originals.json#L300) |
-| [sleeprework](https://www.curseforge.com/projects/888850/files/4657938) | 導入済み | [`sleeprework-FORGE-1.20.1-1.1.0.jar`](../pack/part5-originals.json#L314) |
-| [sodiumdynamiclights](https://www.curseforge.com/minecraft/mc-mods/dynamiclights-reforged/files/6044481) | 導入済み | [`sodiumdynamiclights-forge-1.0.10-1.20.1.jar`](../pack/part5-originals.json#L323) |
-| [steel_signal](https://modrinth.com/resourcepack/create-military-grade-steel-signal/version/gfEPqm7P) | 比較のみ | [`CMGSS 2.0.0 forge.zip`](../pack/part5-originals.json#L330) |
-| [subwild](https://www.curseforge.com/minecraft/mc-mods/subterranean-wilderness-revival/files/7973286) | 比較のみ | [`subwild-1.0.4-1.20.1.jar`](../pack/part5-originals.json#L341) |
-| [suffuse](https://www.curseforge.com/minecraft/customization/suffuse-gunsmoke/files/8178418) | 導入済み | [`Suffuse-GunSmoke-Pack1.0.8-hotfix.zip`](../pack/part5-originals.json#L352) |
-| [survival_instinct](https://www.curseforge.com/projects/1242915/files/7357198) | 導入済み | [`survival_instinct-1.0.2-forge-1.20.1.jar`](../pack/part5-originals.json#L359) |
-| [tacz](https://www.curseforge.com/projects/1028108/files/9454481) | 導入済み | [`tacz-forge-1.20.1-1.2.0.jar`](../pack/part5-originals.json#L368) |
-| [tacz_attributes](https://www.curseforge.com/projects/1113285/files/8470731) | 導入済み | [`tacz_attributes-1.4.jar`](../pack/part5-originals.json#L375) |
-| [tacz_attributes_addon](https://www.curseforge.com/projects/1482794/files/7779997) | 導入済み | [`tacz_attributes_addon-1.5.jar`](../pack/part5-originals.json#L382) |
-| [tacz_bandits](https://www.curseforge.com/minecraft/mc-mods/tacz-bandits/files/9005690) | 導入済み | [`tacz_bandits-1.2.5.jar`](../pack/part5-originals.json#L389) |
-| [tacz_sewv](https://www.curseforge.com/projects/1605176/files/9320153) | 導入済み | [`tacz_sewv-0.1.7.jar`](../pack/part5-originals.json#L397) |
-| [taczexpert](https://www.curseforge.com/projects/1722241/files/9493606) | 導入済み | [`taczexpert-0.1.65-1.20.1.jar`](../pack/part5-originals.json#L405) |
-| [terralith](https://www.curseforge.com/projects/513688/files/5512076) | 導入済み | [`Terralith_1.20.x_v2.5.4.jar`](../pack/part5-originals.json#L413) |
-| [tfmg](https://www.curseforge.com/projects/693815/files/7344584) | 導入済み | [`tfmg-1.0.2f.jar`](../pack/part5-originals.json#L420) |
-| [tinyinv](https://www.curseforge.com/projects/455299/files/5234306) | 導入済み | [`tinyinv-1.20.1-1.1.0.1.jar`](../pack/part5-originals.json#L429) |
-| [trench](https://www.curseforge.com/minecraft/customization/tacz-lr-trench-tactics-ww1-gadget-packet/files/6610302) | 導入済み | [`Trench_Tactics v0.05.zip`](../pack/part5-originals.json#L437) |
-| [xaeroworldmap](https://www.curseforge.com/projects/317780/files/9067273) | 導入済み | [`xaeroworldmap-forge-1.20.1-1.47.0.jar`](../pack/part5-originals.json#L444) |
+| [kick](https://www.curseforge.com/minecraft/mc-mods/kick/files/8856893) | 導入済み | [`Kick-1.2.0.jar`](../pack/part5-originals.json#L199) |
+| [lootr](https://www.curseforge.com/projects/361276/files/7263076) | 導入済み | [`lootr-forge-1.20-0.7.35.94.jar`](../pack/part5-originals.json#L213) |
+| [lostcities](https://www.curseforge.com/projects/269024/files/9055133) | 導入済み | [`lostcities-1.20-7.5.7.jar`](../pack/part5-originals.json#L222) |
+| [lrtactical](https://www.curseforge.com/projects/1273094/files/8652673) | 導入済み | [`lrtactical-1.20.1-0.4.3.jar`](../pack/part5-originals.json#L230) |
+| [mighty_foot](https://www.curseforge.com/minecraft/mc-mods/mighty-foot-engaged/files/8811647) | 比較のみ | [`mighty-foot-engaged-forge-1.0.0.jar`](../pack/part5-originals.json#L237) |
+| [miningfarms](https://www.curseforge.com/projects/1731157/files/9337029) | 導入済み | [`mining-farms-1.0.2.jar`](../pack/part5-originals.json#L248) |
+| [modern_structures](https://www.curseforge.com/projects/967101/files/5953626) | 導入済み | [`modern_structures-1.6.jar`](../pack/part5-originals.json#L259) |
+| [oculus](https://www.curseforge.com/projects/581495/files/6020952) | 導入済み | [`oculus-mc1.20.1-1.8.0.jar`](../pack/part5-originals.json#L266) |
+| [parade](https://www.curseforge.com/minecraft/texture-packs/create-military-grade-parade-protocol/files/8132633) | 比較のみ | [`CMGPP 2.0.0 forge.zip`](../pack/part5-originals.json#L273) |
+| [petiteinventory](https://www.curseforge.com/projects/1583648/files/8591987) | 導入済み | [`PetiteInventory-TaCZMagazineCompatibilityPatchVIVI2-0.0.1.jar`](../pack/part5-originals.json#L284) |
+| [simpleenemymod](https://www.curseforge.com/projects/1471691/files/8880362) | 導入済み | [`simpleenemymod-1.20.1-0.1.6-beta-hotfix.jar`](../pack/part5-originals.json#L293) |
+| [skarrier_mobs](https://www.curseforge.com/projects/1566041/files/9296241) | 導入済み | [`skarrier_mobs-1.1.2-forge-1.20.1.jar`](../pack/part5-originals.json#L301) |
+| [sleeprework](https://www.curseforge.com/projects/888850/files/4657938) | 導入済み | [`sleeprework-FORGE-1.20.1-1.1.0.jar`](../pack/part5-originals.json#L315) |
+| [sodiumdynamiclights](https://www.curseforge.com/minecraft/mc-mods/dynamiclights-reforged/files/6044481) | 導入済み | [`sodiumdynamiclights-forge-1.0.10-1.20.1.jar`](../pack/part5-originals.json#L324) |
+| [steel_signal](https://modrinth.com/resourcepack/create-military-grade-steel-signal/version/gfEPqm7P) | 比較のみ | [`CMGSS 2.0.0 forge.zip`](../pack/part5-originals.json#L331) |
+| [subwild](https://www.curseforge.com/minecraft/mc-mods/subterranean-wilderness-revival/files/7973286) | 比較のみ | [`subwild-1.0.4-1.20.1.jar`](../pack/part5-originals.json#L342) |
+| [suffuse](https://www.curseforge.com/minecraft/customization/suffuse-gunsmoke/files/8178418) | 導入済み | [`Suffuse-GunSmoke-Pack1.0.8-hotfix.zip`](../pack/part5-originals.json#L353) |
+| [survival_instinct](https://www.curseforge.com/projects/1242915/files/7357198) | 導入済み | [`survival_instinct-1.0.2-forge-1.20.1.jar`](../pack/part5-originals.json#L360) |
+| [tacz](https://www.curseforge.com/projects/1028108/files/9454481) | 導入済み | [`tacz-forge-1.20.1-1.2.0.jar`](../pack/part5-originals.json#L369) |
+| [tacz_attributes](https://www.curseforge.com/projects/1113285/files/8470731) | 導入済み | [`tacz_attributes-1.4.jar`](../pack/part5-originals.json#L376) |
+| [tacz_attributes_addon](https://www.curseforge.com/projects/1482794/files/7779997) | 導入済み | [`tacz_attributes_addon-1.5.jar`](../pack/part5-originals.json#L383) |
+| [tacz_bandits](https://www.curseforge.com/minecraft/mc-mods/tacz-bandits/files/9005690) | 導入済み | [`tacz_bandits-1.2.5.jar`](../pack/part5-originals.json#L390) |
+| [tacz_sewv](https://www.curseforge.com/projects/1605176/files/9320153) | 導入済み | [`tacz_sewv-0.1.7.jar`](../pack/part5-originals.json#L398) |
+| [taczexpert](https://www.curseforge.com/projects/1722241/files/9493606) | 導入済み | [`taczexpert-0.1.65-1.20.1.jar`](../pack/part5-originals.json#L406) |
+| [terralith](https://www.curseforge.com/projects/513688/files/5512076) | 導入済み | [`Terralith_1.20.x_v2.5.4.jar`](../pack/part5-originals.json#L414) |
+| [tfmg](https://www.curseforge.com/projects/693815/files/7344584) | 導入済み | [`tfmg-1.0.2f.jar`](../pack/part5-originals.json#L421) |
+| [tinyinv](https://www.curseforge.com/projects/455299/files/5234306) | 導入済み | [`tinyinv-1.20.1-1.1.0.1.jar`](../pack/part5-originals.json#L430) |
+| [trench](https://www.curseforge.com/minecraft/customization/tacz-lr-trench-tactics-ww1-gadget-packet/files/6610302) | 導入済み | [`Trench_Tactics v0.05.zip`](../pack/part5-originals.json#L438) |
+| [xaeroworldmap](https://www.curseforge.com/projects/317780/files/9067273) | 導入済み | [`xaeroworldmap-forge-1.20.1-1.47.0.jar`](../pack/part5-originals.json#L445) |

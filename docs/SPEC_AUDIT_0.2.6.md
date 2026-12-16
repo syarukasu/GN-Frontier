@@ -2,7 +2,7 @@
 
 確認日：2026-11-16。対象：main `66223bd` と、その0.2.6構成の設定・原版MOD。以下のA番号は今回の指摘番号で、実装済み改変のGN番号とは別です。
 
-**対応後の記録：** A01〜A07とC01〜C03は0.2.7で修正・検証し、指定インスタンスへ導入しました。[現在の確認状況](STATUS.md#027--細部監査の修正とpda表示の照合)と[0.2.7検証記録](../pack/validation-0.2.7.json)を参照してください。以下は修正前の0.2.6監査記録です。
+**対応後の記録：** A01〜A07とC01〜C03は0.2.7で修正・検証し、指定インスタンスへ導入しました。[現在の確認状況](STATUS.md#audit-027)と[0.2.7検証記録](../pack/validation-0.2.7.json)を参照してください。以下は修正前の0.2.6監査記録です。
 
 現行コード・設定と、既存の動画観測記録E001〜E079およびユーザーの確定指示を照合しました。今回はゲーム起動、画面操作、画面キャプチャ、元ワールドへの書き込み、JAR交換を行っていません。コード上の経路・条件の欠落を確認した記録であり、全項目をゲーム内で再現したという意味ではありません。
 
@@ -25,7 +25,7 @@
 - A03：[`Gameplay`](../addon/src/main/java/local/gnfrontier/Gameplay.java) の`death`。`Economy.aggression`への参照を全専用MOD内で検索し、別経路での支援兵反映がないことを確認した。`DiplomacyBridge`はGNの状態を元MODへ送る方向。
 - A04：[`CampaignEvents`](../addon/src/main/java/local/gnfrontier/CampaignEvents.java) の`killed`、[依頼カタログ](../overlay/kubejs/data/gnfrontier/daily_missions/catalog.json) の`hostile_infantry`。現在の兵士対象はruunit/usunit/pmcunit。
 - A05：[`DeliveryModules`](../addon/src/main/java/local/gnfrontier/core/DeliveryModules.java) の`identity` / `appearance`、[`DailyMissions`](../addon/src/main/java/local/gnfrontier/core/DailyMissions.java) の`available` / `drawModules`。
-- A06：[`KickClient`](../addon/src/main/java/local/gnfrontier/client/KickClient.java)、配布元の[初期キー設定](../overlay/options.txt)。導入先optionsの実値、および原版TaCZ 1.2.0の`MeleeKey.onMeleePress`も確認した。キー重複だけから、常に全操作が同時発動するとまでは判断していない。
+- A06：[`KickClient`](https://github.com/syarukasu/GN-Frontier/blob/3e9c8e0d82b6279b4790e7618c94963ca4ae3b57/addon/src/main/java/local/gnfrontier/client/KickClient.java)、旧版の[初期キー設定](https://github.com/syarukasu/GN-Frontier/blob/3e9c8e0d82b6279b4790e7618c94963ca4ae3b57/overlay/options.txt)。導入先optionsの実値、および原版TaCZ 1.2.0の`MeleeKey.onMeleePress`も確認した。キー重複だけから、常に全操作が同時発動するとまでは判断していない。
 - A07：[`Gameplay`](../addon/src/main/java/local/gnfrontier/Gameplay.java) の`livingTick`。
 
 ### A05の実行確認

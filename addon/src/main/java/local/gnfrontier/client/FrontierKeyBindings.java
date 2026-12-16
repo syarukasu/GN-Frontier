@@ -5,6 +5,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.logging.LogUtils;
 import java.nio.file.*;
 import java.util.*;
+import local.gnfrontier.AtmosphereOverrides;
 import local.gnfrontier.Frontier;
 import net.minecraft.client.*;
 import net.minecraft.network.chat.Component;
@@ -30,19 +31,66 @@ public final class FrontierKeyBindings {
             "key.hbm_m.power_armor_dash",new Binding(GLFW.GLFW_KEY_F10,KeyModifier.ALT),
             "key.anomalyzone.toggle_detector_mode",new Binding(GLFW.GLFW_KEY_F10,KeyModifier.SHIFT));
     @SubscribeEvent public static void login(ClientPlayerNetworkEvent.LoggingIn e){Minecraft.getInstance().execute(FrontierKeyBindings::migrate);}
-    private static void migrate(){
+    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
+        AtmosphereOverrides.resetClient();
+        PdaScreen.reset();
+    }
+
+    private static void migrate() {
+        Path config = FMLPaths.CONFIGDIR.get();
+        Path marker = config.resolve("gnfrontier-keybinds-v2.json");
+        if (!Files.exists(marker)) {
+            var changes = new JsonObject();
+            if (!Files.exists(config.resolve("gnfrontier-keybinds-v1.json"))) migrateOriginalBindings(changes);
+            migrateKick(changes);
+            if (changes.size() > 0) {
+                KeyMapping.resetMapping();
+                Minecraft.getInstance().options.save();
+            }
+            try { Files.writeString(marker, new GsonBuilder().setPrettyPrinting().create().toJson(changes) + "\n"); }
+            catch (java.io.IOException error) { LogUtils.getLogger().warn("GN Frontier: could not record key migration", error); }
+        }
         bindPdaToMapKey();
-        Path marker=FMLPaths.CONFIGDIR.get().resolve("gnfrontier-keybinds-v1.json");if(Files.exists(marker))return;
-        var mc=Minecraft.getInstance();var changes=new JsonObject();
-        for(KeyMapping key:mc.options.keyMappings){
+    }
+
+    private static void migrateOriginalBindings(JsonObject changes) {
+        for(KeyMapping key:Minecraft.getInstance().options.keyMappings){
             Binding replacement=REPLACEMENTS.get(key.getName());
             if(replacement==null||key.getKey().getValue()!=GLFW.GLFW_KEY_V||key.getKeyModifier()!=KeyModifier.NONE)continue;
             key.setKeyModifierAndCode(replacement.modifier,InputConstants.Type.KEYSYM.getOrCreate(replacement.code));
             changes.addProperty(key.getName(),key.saveString());
         }
-        KeyMapping.resetMapping();if(changes.size()>0)mc.options.save();
-        try{Files.writeString(marker,new GsonBuilder().setPrettyPrinting().create().toJson(changes)+"\n");}
-        catch(java.io.IOException error){LogUtils.getLogger().warn("GN Frontier: could not record key migration",error);}
+    }
+
+    // GN-027, GN-036, GN-106: Keep a player's old binding and separate untouched Kick! / depth hold defaults.
+    private static void migrateKick(JsonObject changes) {
+        KeyMapping kick = binding("key.melee_attack.kick"), depth = binding("key.deepdiving.depth_hold");
+        if (kick == null || !kick.isDefault()) return;
+        Path file = FMLPaths.GAMEDIR.get().resolve("options.txt");
+        if (Files.isRegularFile(file)) {
+            String old = "key_key.gnfrontier.kick:";
+            try {
+                var lines = Files.readAllLines(file);
+                if (lines.stream().noneMatch(line -> line.startsWith("key_" + kick.getName() + ":"))) {
+                    for (String line : lines) {
+                        if (!line.startsWith(old)) continue;
+                        var key = line.substring(old.length()).split(":", 2);
+                        var modifier = key.length == 2 ? KeyModifier.valueFromString(key[1]) : KeyModifier.NONE;
+                        kick.setKeyModifierAndCode(modifier, InputConstants.getKey(key[0]));
+                        if (!kick.isDefault()) changes.addProperty(kick.getName(), kick.saveString());
+                        break;
+                    }
+                }
+            } catch (java.io.IOException | IllegalArgumentException error) {
+                LogUtils.getLogger().warn("GN Frontier: could not read the old kick key", error);
+            }
+        }
+        if (depth == null || !depth.isDefault() || !kick.isDefault() || !kick.getKey().equals(depth.getKey())) return;
+        var period = InputConstants.Type.KEYSYM.getOrCreate(GLFW.GLFW_KEY_PERIOD);
+        for (var other : Minecraft.getInstance().options.keyMappings)
+            if (other.getKey().equals(period) && other.getKeyModifier() == KeyModifier.NONE) return;
+        depth.setKeyModifierAndCode(KeyModifier.NONE, period);
+        changes.addProperty(depth.getName(), depth.saveString());
     }
 
     // GN-107: Use the map key to open the PDA with its integrated map.

@@ -2,6 +2,8 @@ package local.gncombatreview;
 
 import java.util.*;
 import local.gnfrontier.*;
+import me.pirot.melee_attack.KickType;
+import me.pirot.melee_attack.server.ServerKickHandler;
 import net.minecraft.core.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.*;
@@ -99,16 +101,16 @@ final class PackChecks {
             player.getInventory().items.set(0,ItemStack.EMPTY);HotbarRules.evacuate(player);HotbarRules.evacuate(player);
             check(ItemStack.matches(player.getInventory().getItem(0),preserved)&&!player.getPersistentData().contains("gnfrontier_hotbar_return"),"freeing one slot returns the preserved item exactly once");
             player.getInventory().clearContent();check(TradeService.hasPda(player),"PDA is available with no terminal item in inventory");
-            // Window opening is two blocks high, preserves the wall, and uses a collision-respecting push.
+            // GN-027: Kick! breaks only the targeted pane, without GN's extra push.
             BlockPos glass=origin.north();level.setBlock(glass,Blocks.GLASS.defaultBlockState(),3);level.setBlock(glass.above(),Blocks.GLASS_PANE.defaultBlockState(),3);level.setBlock(glass.above(2),Blocks.STONE.defaultBlockState(),3);
             player.setPos(origin.getX()+.5,origin.getY(),origin.getZ()+.5);player.setYRot(180);player.setXRot(0);player.setDeltaMovement(Vec3.ZERO);
             // This synchronous fixture covers the strike; VideoSpecChecks verifies the timed input path.
-            var strike=WindowKick.class.getDeclaredMethod("strike",ServerPlayer.class);
+            var strike=ServerKickHandler.class.getDeclaredMethod("executeKickHit",ServerPlayer.class,KickType.class,float.class);
             strike.setAccessible(true);
-            strike.invoke(null,player);
-            check(level.getBlockState(glass).isAir()&&level.getBlockState(glass.above()).isAir(),"kick opens both lower and upper window cells within two blocks");
+            strike.invoke(null,player,KickType.NORMAL,0f);
+            check(level.getBlockState(glass).is(Blocks.GLASS)&&level.getBlockState(glass.above()).isAir(),"kick removes only the aimed upper pane");
             check(level.getBlockState(glass.above(2)).is(Blocks.STONE),"kick keeps solid wall outside the window passage");
-            check(player.getDeltaMovement().horizontalDistance()>0&&player.getDeltaMovement().horizontalDistance()<=.21,"kick gives a small forward push without teleporting");
+            check(player.getDeltaMovement().horizontalDistance()==0,"normal kick adds no GN forward push");
 
             // GN-027, GN-106: Aiming up a ladder reaches the hatch above the normal window opening.
             BlockPos hatch = origin.above(3);
@@ -119,17 +121,18 @@ final class PackChecks {
             player.setPos(origin.getX() + .5, origin.getY() + .25, origin.getZ() + .5);
             player.setDeltaMovement(Vec3.ZERO);
             check(player.onClimbable(), "player is on the ladder beneath the hatch");
-            strike.invoke(null, player);
+            strike.invoke(null, player, KickType.NORMAL, 0f);
             check(level.getBlockState(hatch).is(Blocks.OAK_TRAPDOOR), "kick ignores a hatch outside the player's aim");
             player.setXRot(-90);
-            strike.invoke(null, player);
+            strike.invoke(null, player, KickType.NORMAL, 0f);
             check(level.getBlockState(hatch).isAir(), "aimed kick breaks the wooden hatch above the ladder");
             check(level.getBlockState(hatch.above()).is(Blocks.STONE) && level.getBlockState(origin).is(Blocks.LADDER),
                     "hatch kick preserves the ladder and the block behind it");
             check(player.getDeltaMovement().lengthSqr() == 0, "hatch kick does not push the player off the ladder");
             level.setBlock(hatch, Blocks.IRON_TRAPDOOR.defaultBlockState(), 3);
-            strike.invoke(null, player);
-            check(level.getBlockState(hatch).is(Blocks.IRON_TRAPDOOR), "kick preserves an iron hatch");
+            strike.invoke(null, player, KickType.NORMAL, 0f);
+            check(level.getBlockState(hatch).is(Blocks.IRON_TRAPDOOR) && level.getBlockState(hatch).getValue(TrapDoorBlock.OPEN),
+                    "kick opens an iron hatch without destroying it");
         }finally{
             for(var entry:old.entrySet())level.setBlock(entry.getKey(),entry.getValue(),3);
             player.getInventory().clearContent();player.setDeltaMovement(Vec3.ZERO);

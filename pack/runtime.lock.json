@@ -5413,6 +5413,42 @@
         "required": true
       },
       "delivery": "manifest"
+    },
+    {
+      "path": "mods/Kick-1.2.0.jar",
+      "name": "Kick!",
+      "side": "both",
+      "size": 341879,
+      "sha256": "f4a40311439427097501dbc4ace1514f2f106dbe08e8596486bf85c744e8096f",
+      "sha1": "e7f852d0d4f154e9d03e6f1b3f8ef09fc9c30751",
+      "sha512": "ade5dc6c278631d2995cd95bd56ae883b4b4c3765b47d1a92ab52e76f4f5a0649729c51fc81a6daec660e1126988bf713fab97dde2109fe6316857625ba63860",
+      "urls": [
+        "https://mediafilez.forgecdn.net/files/8856/893/Kick-1.2.0.jar",
+        "https://edge.forgecdn.net/files/8856/893/Kick-1.2.0.jar"
+      ],
+      "page": "https://www.curseforge.com/minecraft/mc-mods/kick/files/8856893",
+      "source_metadata": {
+        "curseforge": {
+          "project-id": 1664288,
+          "file-id": 8856893
+        }
+      },
+      "mods": [
+        {
+          "modId": "melee_attack",
+          "displayName": "Kick",
+          "version": "1.2.0",
+          "authors": "Pirot"
+        }
+      ],
+      "declared_license": "All Rights Reserved",
+      "installed_path": "mods/Kick-1.2.0.jar",
+      "curseforge": {
+        "projectID": 1664288,
+        "fileID": 8856893,
+        "required": true
+      },
+      "delivery": "manifest"
     }
   ],
   "embedded_from_create": [

@@ -72,7 +72,11 @@ def gnRuntime = providers.gradleProperty('gnRuntimeDir')
 def forgeSrg = new File(gradle.gradleUserHomeDir, 'caches/forge_gradle/minecraft_user_repo/net/minecraftforge/forge/1.20.1-47.4.20/forge-1.20.1-47.4.20-srg.jar')
 def gnGame = providers.gradleProperty('gnGameDir').getOrElse(file('../.cache/game').absolutePath)
 repositories { flatDir { dirs "${gnGame}/mods" } }
-dependencies { compileOnly files("${gnGame}/mods/Veil-forge-1.20.1-1.0.0.296-slim.jar") }
+dependencies {
+    compileOnly files("${gnGame}/mods/Veil-forge-1.20.1-1.0.0.296-slim.jar")
+    // GN-027, GN-106: Kick! is installed separately, never bundled into the GN core.
+    compileOnly files("${gnGame}/mods/Kick-1.2.0.jar")
+}
 dependencies { implementation fg.deobf('local:lootr-forge:1.20-0.7.35.94') }
 dependencies { implementation fg.deobf('local:PetiteInventory-TaCZMagazineCompatibilityPatchVIVI2:0.0.1') }
 dependencies { implementation fg.deobf('local:tacz-forge:1.20.1-1.2.0') }
@@ -177,7 +181,7 @@ tasks.register('verifyGameplayData',JavaExec) {
     }
 }
 tasks.named('check') {
-    dependsOn 'verifyServerCompatibility', 'verifyWeaponRepair', 'compileCombatReviewJava'
+    dependsOn 'verifyServerCompatibility', 'verifyWeaponRepair', 'compileCombatReviewJava', 'compileReviewJava', 'compileVisualReviewJava'
     if (gnRuntime.isPresent()) dependsOn 'verifyModLinks', 'verifyGameplayData'
 }
 
@@ -203,6 +207,7 @@ tasks.register('surveyWorldgen', JavaExec) {
 // Separate test-only MOD. It is excluded from the distributable addon and target instance.
 sourceSets {
     review {
+        java.srcDir 'src/reviewSupport/java'
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
     }
@@ -233,6 +238,7 @@ tasks.named('combatReviewJar') { finalizedBy 'reobfCombatReviewJar' }
 // In-process visual review helper; never installed as a MOD or shipped with the pack.
 sourceSets {
     visualReview {
+        java.srcDir 'src/reviewSupport/java'
         compileClasspath += sourceSets.main.output + sourceSets.main.compileClasspath
         runtimeClasspath += sourceSets.main.output + sourceSets.main.runtimeClasspath
     }

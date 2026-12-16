@@ -1,20 +1,18 @@
 package local.gnfrontier.mixin;
 import com.tacz.guns.api.item.IGun;
-import local.gnfrontier.client.KickClient;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-// GN-027, GN-106: Animate a successful directional kick.
+// GN-028, GN-106: Retain the dry crawling pose while Kick! renders kicks.
 @Mixin(value=HumanoidModel.class,remap=false)
-public abstract class HumanoidKickMixin {
+public abstract class HumanoidCrawlMixin {
     @Inject(method="m_6973_(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V",at=@At("TAIL"))
-    private void gn$kick(LivingEntity entity,float limb,float speed,float age,float yaw,float pitch,CallbackInfo ci) {
+    private void gn$crawlPose(LivingEntity entity,float limb,float speed,float age,float yaw,float pitch,CallbackInfo ci) {
         if (!(entity instanceof Player player)) return;
         var model = (HumanoidModel<?>)(Object)this;
         float partial = Mth.clamp(age - entity.tickCount, 0, 1);
@@ -29,12 +27,6 @@ public abstract class HumanoidKickMixin {
                 model.leftArm.zRot = Mth.lerp(blend, model.leftArm.zRot, -.25f);
                 model.rightArm.zRot = Mth.lerp(blend, model.rightArm.zRot, .25f);
             }
-            return;
-        }
-        float amount = KickClient.strength(player.getId(), partial);
-        if (amount > 0) {
-            var leg = player.getMainArm() == HumanoidArm.RIGHT ? model.leftLeg : model.rightLeg;
-            leg.xRot = Mth.lerp(amount, leg.xRot, -1.6f);
         }
     }
 }

@@ -50,7 +50,7 @@
       "source_evidence": "docs/PART5_SOURCES.md#gn-002",
       "verification": "docs/STATUS.md#sources-055",
       "related_ids": ["GN-047", "GN-083"],
-      "implementation": ["overlay/kubejs/server_scripts/gn_frontier_recipes.js#L23", "tools/prism_local.py#L17", "tools/prism_local.py#L44", "pack/part5-originals.json#L499"],
+      "implementation": ["overlay/kubejs/server_scripts/gn_frontier_recipes.js#L23", "tools/prism_local.py#L17", "tools/prism_local.py#L44", "pack/part5-originals.json#L500"],
       "source_match": {
         "status": "base_matched",
         "provider": "作業台の外観は [Jappa] Uniform Workbenches 1.0 が極めて有力",
@@ -452,7 +452,7 @@
           "5@3:55"
         ],
         "observation": "バンディットから現金を回収。別の財布の場面で緑20枚・紫2枚・青5枚を確認。1×20＋10×2＋5×5で65ドル。",
-        "comparison": "Jack’s Economyの紙幣7種で5枠を比較。額面と色が整合する一方、TACZ Bandits原版と紙幣をつなぐ抽選処理は確認できない。GNは通常の旧札1枚＝10ドルを1ドル10枚・5ドル2枚・10ドル1枚のいずれかに等分抽選。旧札が出る確率と換金総額は維持。",
+        "comparison": "Jack’s Economyの紙幣7種で5枠を比較。額面と色が整合する一方、TACZ Bandits原版と紙幣をつなぐ抽選処理は確認できない。GNは通常の旧札1枚＝10ドルを1ドル10枚・5ドル2枚・10ドル1枚のいずれかに等分抽選。旧札が出る確率と換金総額は維持。 実機では拾った紙幣が所持欄に入り、原版の紙幣を使うと装備中の簡易財布に入金される。",
         "archives": [
           "jackseconomy",
           "tacz_bandits",
@@ -705,7 +705,7 @@
           "3@2:16"
         ],
         "observation": "直前に手持ちが落ちる。読み込み範囲内で一度でも所持した物、投げ捨てた物は死亡時に消えると説明。チェストに保管した物は別。",
-        "comparison": "Enhanced AIのFishingHookはプレイヤーの投棄処理を経由せず落とし物を作る。GNでは生成時に所有者を記録し、手動投棄と同じ死亡処理に接続。経由した所持者全員の履歴は保持しない。消去元自体は不明。",
+        "comparison": "Enhanced AIのFishingHookはプレイヤーの投棄処理を経由せず落とし物を作る。GNでは生成時に所有者を記録し、手動投棄と同じ死亡処理に接続。経由した所持者全員の履歴は保持しない。消去元自体は不明。 実際の死亡・復帰後に手持ちは空、樽に保管した鉄7個は維持。",
         "archives": [
           "enhancedai"
         ]
@@ -948,7 +948,7 @@
           "2@9:13"
         ],
         "observation": "深く潜った直後は毒・衰弱の2アイコン。「毒」「衰弱」の字幕とも一致。その後の低酸素とは時間帯が異なる。",
-        "comparison": "原版83画像との照合で2回とも毒・衰弱が各枠の最上位。Blood and Deepslateの高度別効果、oxygen depthsのY35未満での直接ダメージはどちらも単体では一致しない。Hazardousの設定利用も未確認。",
+        "comparison": "原版83画像との照合で2回とも毒・衰弱が各枠の最上位。Blood and Deepslateの高度別効果、oxygen depthsのY35未満での直接ダメージはどちらも単体では一致しない。Hazardousの設定利用も未確認。 装着時にEMFの警告を記録。前方三人称では警告後もマスクを表示。",
         "archives": [
           "hazardous",
           "survival_instinct",

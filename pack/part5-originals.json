@@ -401,7 +401,8 @@
         "net/mcreator/survivalinstinct/item/StelliumPickaxeItem.class",
         "net/mcreator/survivalinstinct/item/StelliumPickaxeItem$1.class",
         "assets/survival_instinct/textures/item/steellium_pickaxe.png",
-        "assets/survival_instinct/models/item/stellium_pickaxe.json"
+        "assets/survival_instinct/models/item/stellium_pickaxe.json",
+        "net/mcreator/survivalinstinct/item/GasMaskItem$Helmet$1.class"
       ]
     },
     "tacz": {
@@ -575,7 +576,11 @@
         "assets/jackseconomy/textures/item/ten_dollar_bill.png",
         "assets/jackseconomy/models/item/dollar_bill.json",
         "assets/jackseconomy/models/item/five_dollar_bill.json",
-        "assets/jackseconomy/models/item/ten_dollar_bill.json"
+        "assets/jackseconomy/models/item/ten_dollar_bill.json",
+        "me/khajiitos/jackseconomy/curios/CuriosWallet.class",
+        "me/khajiitos/jackseconomy/item/CurrencyItem.class",
+        "me/khajiitos/jackseconomy/item/WalletItem.class",
+        "me/khajiitos/jackseconomy/util/CurrencyHelper.class"
       ]
     },
     "si_101": {

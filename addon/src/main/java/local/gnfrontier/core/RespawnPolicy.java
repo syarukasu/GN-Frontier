@@ -38,6 +38,8 @@ public final class RespawnPolicy {
         // GN-022: Report both boundary crossings once per visit, independent of respawn grace.
         private boolean insideShelter;
 
+        public boolean insideShelter() { return insideShelter; }
+
         public boolean updateShelter(boolean inside) {
             if (inside == insideShelter) return false;
             insideShelter = inside;

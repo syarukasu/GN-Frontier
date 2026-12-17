@@ -48,6 +48,35 @@ def scene_link(episodes, code):
     return f'[Part {part} {timestamp}](https://www.youtube.com/watch?v={episodes[int(part)]}&t={offset}s)'
 
 
+def followup_report(review, rows):
+    """GN-082: Preserve the 0.5.5 cohort when a provider moves to the matched group."""
+    items = review['items']
+    groups = {'record': ('record-check', '既存の記録と原版で詰めた項目', '今回分かったこと・対応'),
+              'follow_up': ('awaiting', '本家の続報待ち', '今の資料だけでは決められない理由')}
+    counts = Counter(v['group'] for v in items.values())
+    if len(items) != 28 or not items.keys() <= rows.keys() or counts.keys() != groups.keys():
+        raise ValueError('Review the 28 unresolved entries from 0.5.5')
+    out = ['', '<a id="review-056"></a>', '', '## 0.5.5で元MODが未特定だった28件', '',
+           f'**[記録と原版で詰めた{counts["record"]}件](#record-check)** と **[本家の続報待ち{counts["follow_up"]}件](#awaiting)** に分けました。'
+           '前者には、実装を直した項目、現状の動作を確認した項目、候補を見送る理由が分かった項目を含めています。', '',
+           '元MODの判定が進んだのは[GN-073](#gn-073)のバンディットとスリザーの相互敵対です。'
+           'GN-016の紙幣、GN-025の取り落としなどは、部品の出所と連携の実装を分けています。'
+           '番号から時刻・原版と差分へ、その先の番号から実装行へ移動できます。'
+           '[0.5.6の映像根拠と実機試験](STATUS.md#sources-056)']
+    for group, (anchor, title, column) in groups.items():
+        out.extend(['', f'<a id="{anchor}"></a>', '', f'### {title}（{counts[group]}件）', '',
+                    f'| GN番号 | {column} | 次に確認したいこと |', '| --- | --- | --- |'])
+        for uid, item in items.items():
+            if item['group'] != group:
+                continue
+            row = rows[uid]
+            if not item['result'] or not row.get('pending') or (group == 'record' and not row['source_match']['scenes']):
+                raise ValueError(f'Incomplete follow-up for {uid}')
+            cells = [f'[{uid}](#{uid.lower()})', item['result'], row['pending']]
+            out.append('| ' + ' | '.join(c.replace('|', r'\|').replace('\n', ' ') for c in cells) + ' |')
+    return out
+
+
 def source_report(ledger):
     review = ledger['part5_review']
     assigned = {k for issue in review['issues'] for k in issue['ids']}
@@ -67,6 +96,7 @@ def source_report(ledger):
     out = ['# Part 5までの元MOD照合　52件', '',
            '[0.5.1の一部・暫定72件](PART5_GAPS.md)のうち、0.5.2で本家の仕様確認を残した52件を0.5.3で再調査し、0.5.4でGN-027をKick!採用に更新しました。'
            '1つの番号に複数の機能があるときは、主な再現対象で一度だけ数えています。', '',
+           '**[0.5.6で残り28件を再確認](#review-056)**　[既存の記録で詰めた項目](#record-check) · [続報待ちと次の確認点](#awaiting)', '',
            f'**0.5.5で絞れた{len(matched)}件**　{additions}。'
            '[実機検証と次に必要な証拠](STATUS.md#sources-055)を参照してください。', '',
            '| 区分 | 件数 | 判断の基準 |', '| --- | ---: | --- |',
@@ -76,6 +106,7 @@ def source_report(ledger):
            '「時刻未記録」の行には推測の秒数を付けていません。', '',
            'GN番号から実装行へ、原版欄のリンクから配布ページへ移動できます。'
            '[0.5.4の蹴り実測](STATUS.md#kick-054) · [0.5.3の修正と実測](STATUS.md#sources-053) · [照合ファイルの一覧](#originals) · [再検査手順](DEVELOPMENT.md#source-checks)']
+    out.extend(followup_report(review['source_followup'], rows))
     for group, title in GROUPS.items():
         out.extend(['', f'<a id="{group.replace("_", "-")}"></a>', '', f'## {title}（{counts[group]}件）', '',
                     '| GN番号・対象 | 元MOD・候補 | 映像・記録 | 原版とGNの差 | 残る確認 |', '| --- | --- | --- | --- | --- |'])
@@ -196,6 +227,16 @@ def check_archives(cache, candidates):
                 observed = {'rarity': 'レアリティ: %s', 'rarity.rare': 'レア', 'modifiers': 'ランダム属性:'}
                 if any(labels['tooltip.tacz_attributes_addon.' + k] != v for k, v in observed.items()):
                     raise ValueError('Review the Part 2 rarity tooltip')
+            if key in {'survival_instinct', 'si_100', 'si_101'}:
+                # GN-008: A leftover texture or a recipe for an absent item cannot supply torch crafting.
+                wrapped = 'data/survival_instinct/recipes/stick_with_cloth_recipe.json'
+                items = archive.read('net/mcreator/survivalinstinct/init/SurvivalInstinctModItems.class')
+                if (wrapped in archive.namelist()) != (key != 'survival_instinct') or b'stick_with_cloth' in items.lower():
+                    raise ValueError('Recheck the wrapped stick and ignition route: ' + key)
+                if wrapped in archive.namelist():
+                    recipe = json.loads(archive.read(wrapped))
+                    if recipe['result']['item'] != 'survival_instinct:sword_stick_with_cloth':
+                        raise ValueError('Review the legacy wrapped stick output')
             if key == 'subwild':
                 # GN-018: Check the upstream language keys and the shapes used as evidence in Parts 3 and 5.
                 english = json.loads(archive.read('assets/subwild/lang/en_us.json'))

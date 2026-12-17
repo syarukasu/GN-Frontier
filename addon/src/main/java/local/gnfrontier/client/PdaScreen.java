@@ -23,6 +23,7 @@ public final class PdaScreen {
     private static int standingPage, refreshNoticeTicks;
     private static boolean special, selling;
     private static final String[] STANDING_PAGES = {"EAST", "WEST", "BLACK"};
+    private static final int DEVICE_PAGE = STANDING_PAGES.length + 1;
     private static int bx,by,left,top,right,bottom,side,sideRight,rowHeight,visibleRows,totalRows,textLines,textVisible;
     private static float scale,textScale;
     private static final int INK=0xe5e8d1, MUTED=0xb1c19b, WARN=0xe3bf7e;
@@ -249,6 +250,9 @@ public final class PdaScreen {
             String name = i == STANDING_PAGES.length ? tr("gui.gnfrontier.tab.guide") : merchant(STANDING_PAGES[i]);
             button(g,name,side,top+i*rowHeight,sideRight-side,rowHeight-2,true,standingPage==i,mx,my,()->{standingPage=page;textScroll=0;});
         }
+        // GN-062, GN-038: Keep GN network and progress details accessible outside the trader's page.
+        button(g,tr("gui.gnfrontier.tab.device"),side,bottom-rowHeight,sideRight-side,rowHeight-2,
+                true,standingPage==DEVICE_PAGE,mx,my,()->{standingPage=DEVICE_PAGE;textScroll=0;});
         List<Component> lines=new ArrayList<>();
         if(standingPage == STANDING_PAGES.length){
             for(int i=0;i<8;i++){final int n=i;button(g,Integer.toString(i+1),side+(i%4)*(sideRight-side)/4,top+(4+i/4)*rowHeight,(sideRight-side)/4-1,rowHeight-2,true,i==guidePage,mx,my,()->{guidePage=n;textScroll=0;});}
@@ -270,17 +274,36 @@ public final class PdaScreen {
                     lines.add(Component.translatable("gui.gnfrontier.raid_loss_location", pos.getX(), pos.getY(), pos.getZ()));
                 }
             }
-        } else {
+        } else if (standingPage == 2) {
             int[] trader = snapshot.getIntArray("traderReputation");
             if (trader.length == 4) {
-                lines.add(Component.translatable("gui.gnfrontier.trader_record", merchant("BLACK"), trader[3]));
+                // GN-062 (Part 1 8:10): Distinguish no standing, open offers and unfinished work.
+                if (trader[3] == 0) {
+                    lines.add(Component.translatable("gui.gnfrontier.merchant.unrated"));
+                    lines.add(Component.translatable("gui.gnfrontier.merchant.introduction"));
+                } else {
+                    lines.add(Component.translatable("gui.gnfrontier.trader_record", merchant("BLACK"), trader[3]));
+                }
                 long offers = snapshot.getList("offers", Tag.TAG_COMPOUND).stream().map(CompoundTag.class::cast)
                         .filter(o -> o.getString("merchant").equals("BLACK") && o.getBoolean("unlocked") && o.getBoolean("available") && o.getBoolean("progressUnlocked")).count();
-                long contracts = snapshot.getList("specialQuests", Tag.TAG_COMPOUND).stream().map(CompoundTag.class::cast)
-                        .filter(q -> q.getBoolean("unlocked") && !q.getBoolean("completed")).count();
+                int available = 0, active = 0;
+                for (Tag entry : snapshot.getList("specialQuests", Tag.TAG_COMPOUND)) {
+                    CompoundTag quest = (CompoundTag)entry;
+                    if (quest.getBoolean("completed")) continue;
+                    if (quest.getBoolean("accepted")) active++;
+                    else if (quest.getBoolean("unlocked")) available++;
+                }
                 lines.add(Component.translatable("gui.gnfrontier.faction.eligible_offers", offers));
-                lines.add(Component.translatable("gui.gnfrontier.faction.eligible_contracts", contracts));
+                if (available > 0) lines.add(Component.translatable("gui.gnfrontier.faction.eligible_contracts", available));
+                if (active > 0) lines.add(Component.translatable("gui.gnfrontier.merchant.in_progress", active));
+                if (available == 0 && active == 0) {
+                    int noticeY = bottom - Math.max(12, Math.round(18 * textScale));
+                    paragraphs(g,lines,noticeY);
+                    text(g,tr("gui.gnfrontier.merchant.no_contracts"),left,noticeY,right-left,INK);
+                    return;
+                }
             }
+        } else {
             CompoundTag c = snapshot.getCompound("campaign");
             lines.add(Component.translatable("gui.gnfrontier.balance",snapshot.getLong("balance")));
             lines.add(Component.translatable("gui.gnfrontier.connected"));lines.add(Component.translatable("gui.gnfrontier.clearance",snapshot.getInt("militaryRank")));
@@ -307,7 +330,7 @@ public final class PdaScreen {
             for(var line:font.split(text.get(p),Math.max(20,(int)((right-left-8-inset)/textScale)))){
                 lines.add(new DetailLine(line,first?stack:ItemStack.EMPTY,inset,offset));first=false;
             }
-            lines.add(new DetailLine(FormattedCharSequence.EMPTY,ItemStack.EMPTY,0,0));
+            if (p + 1 < text.size()) lines.add(new DetailLine(FormattedCharSequence.EMPTY,ItemStack.EMPTY,0,0));
         }
         textLines=lines.size();textVisible=Math.max(1,(end-top)/step);textScroll=clamp(textScroll,0,Math.max(0,textLines-textVisible));ItemStack hovered=ItemStack.EMPTY;
         g.enableScissor(left,top,right,end);

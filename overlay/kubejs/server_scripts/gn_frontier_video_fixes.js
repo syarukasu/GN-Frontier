@@ -8,6 +8,7 @@ ServerEvents.recipes(event => {
   event.custom({"type":"minecraft:crafting_shapeless","category":"misc","ingredients":[{"item":"minecraft:leather"},{"item":"minecraft:string"},{"tag":"forge:ingots/steel"}],"result":{"item":"survival_instinct:tier_i_kevlar","count":2}}).id("survival_instinct:kevlar_i_leather_recipe");
   event.remove({"id": "survival_instinct:kevlar_i_recipe"});
   event.custom({"type":"minecraft:crafting_shapeless","category":"misc","ingredients":[{"item":"survival_instinct:cloth"},{"item":"minecraft:string"},{"tag":"forge:ingots/steel"}],"result":{"item":"survival_instinct:tier_i_kevlar","count":2}}).id("survival_instinct:kevlar_i_recipe");
+  // GN-009, GN-011: All three tier II paths use one steel ingot for two sheets, separate from Steellium.
   event.remove({"id": "survival_instinct:kevlar_ii_kevlar_recipe"});
   event.custom({"type":"minecraft:crafting_shapeless","category":"misc","ingredients":[{"item":"survival_instinct:tier_i_kevlar"},{"item":"minecraft:gold_ingot"},{"item":"survival_instinct:steellium"},{"tag":"forge:ingots/steel"}],"result":{"item":"survival_instinct:tier_ii_kevlar","count":2}}).id("survival_instinct:kevlar_ii_kevlar_recipe");
   event.remove({"id": "survival_instinct:kevlar_ii_leather_recipe"});

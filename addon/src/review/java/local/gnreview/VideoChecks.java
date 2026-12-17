@@ -58,7 +58,31 @@ public final class VideoChecks {
         craft(level,grid(3,2,r,r,r,"","",w),"create:hand_crank",1);
         craft(level,grid(3,3,scrap,scrap,scrap,scrap,scrap,scrap,scrap,scrap,scrap),"gnfrontier:scrap_bundle",1);
         check(level.getRecipeManager().getRecipeFor(RecipeType.CRAFTING,grid(2,2,scrap,scrap,scrap,scrap),level).isEmpty(),"handwork bypass absent");
-        craft(level,grid(2,2,"survival_instinct:cloth","",s,""),"gnfrontier:unlit_torch",1);
+        // GN-008: Replay the two 2x2 layouts and eight crafts from Part 2 11:00-11:05.
+        var wraps = grid(2,2,"survival_instinct:cloth","",s,"");
+        wraps.getItem(0).setCount(8);
+        wraps.getItem(2).setCount(9);
+        var batch = grid(2,2,"","","","minecraft:flint_and_steel");
+        for (int i=0;i<8;i++) {
+            var wrapping = craft(level,wraps,"gnfrontier:unlit_torch",1);
+            var stick = wrapping.assemble(wraps,level.registryAccess());
+            if (i == 0) batch.setItem(2,stick);
+            else batch.getItem(2).grow(stick.getCount());
+            wraps.removeItem(0,1);
+            wraps.removeItem(2,1);
+        }
+        check(wraps.getItem(0).isEmpty() && wraps.getItem(2).getCount()==1 && batch.getItem(2).getCount()==8,
+                "Eight cloth and nine sticks leave one stick and eight wrapped sticks");
+        int made = 0;
+        for (int i=0;i<8;i++) {
+            var ignition = craft(level,batch,"minecraft:torch",4);
+            made += ignition.assemble(batch,level.registryAccess()).getCount();
+            var remaining = ignition.getRemainingItems(batch);
+            batch.removeItem(2,1);
+            batch.setItem(3,remaining.get(3));
+        }
+        check(made==32 && batch.getItem(2).isEmpty() && batch.getItem(3).is(Items.FLINT_AND_STEEL)
+                && batch.getItem(3).getDamageValue()==8, "32 torches, one used tool");
         var torch=grid(2,2,"gnfrontier:unlit_torch","minecraft:flint_and_steel","","");
         var recipe=craft(level,torch,"minecraft:torch",4);
         torch.getItem(1).setHoverName(net.minecraft.network.chat.Component.literal("kept marker"));

@@ -1,16 +1,73 @@
 # 確認状況
 
-[0.5.5の原版照合と検証](#sources-055) · [0.5.4の蹴り検証](#kick-054) · [元MODの照合52件](PART5_SOURCES.md) · [0.5.3の検証](#sources-053) · [一部・暫定72件の内訳](PART5_GAPS.md) · [0.5.2の変更と検証](#audit-052) · [GN番号別の全件棚卸し](INVENTORY.md) · [0.5.1の検証](#ep05-verification) · [Part 1〜4](#ep01-04-status) · [元MOD・改変の未確定点](#video-uncertainties)
+[0.5.6の再確認と実機試験](#sources-056) · [28件の内訳](PART5_SOURCES.md#review-056) · [0.5.5の原版照合と検証](#sources-055) · [0.5.4の蹴り検証](#kick-054) · [元MODの照合52件](PART5_SOURCES.md) · [0.5.3の検証](#sources-053) · [一部・暫定72件の内訳](PART5_GAPS.md) · [0.5.2の変更と検証](#audit-052) · [GN番号別の全件棚卸し](INVENTORY.md) · [0.5.1の検証](#ep05-verification) · [Part 1〜4](#ep01-04-status) · [元MOD・改変の未確定点](#video-uncertainties)
 
-0.5.5はMinecraft 1.20.1／Forge 47.4.20の手元用開発版です。第三者MOD 147本と専用MOD 1本に、TaCZ用パック6本、リソースパック3本、シェーダー1本を加えます。手元のPrism版には作業台用リソースパックをもう1本入れています。[取得元と固定ハッシュ](../pack/runtime.lock.json) · [手元のPrism版](DEVELOPMENT.md#prism-local)
+0.5.6はMinecraft 1.20.1／Forge 47.4.20の手元用開発版です。第三者MOD 147本と専用MOD 1本に、TaCZ用パック6本、リソースパック3本、シェーダー1本を加えます。手元のPrism版には作業台用リソースパックをもう1本入れています。[取得元と固定ハッシュ](../pack/runtime.lock.json) · [手元のPrism版](DEVELOPMENT.md#prism-local)
 
 新しく生成する住宅都市と郊外がモールの対象です。既に読み込んだ建物や保管中の品を遡って書き換える処理はありません。
+
+<a id="sources-056"></a>
+
+## 0.5.6　残り28件を記録と原版で再確認
+
+[0.5.5の未特定28件](https://github.com/syarukasu/GN-Frontier/blob/303ef9b62e24f72d4cf9ce2084fbb62a54a4b1fb/docs/PART5_SOURCES.md#provider-unknown)のうち、[16件は手元の記録と原版で追加確認](PART5_SOURCES.md#record-check)し、[12件は本家の続報待ち](PART5_SOURCES.md#awaiting)にしました。続報待ちの表には、次の映像で何が見えれば判別できるかを1件ずつ記載しています。
+
+**元MODを絞れたのはGN-073のモールでの敵対です。** 元MODの判定は全52件中、未特定27件、原版を絞れたもの25件です。素材が分かっても、その素材を使うレシピや抽選の提供元まで分かったとは数えていません。導入する第三者MODの変更はありません。
+
+### 原版で説明できる範囲
+
+[GN-073](INVENTORY.md#gn-073)　[Part 4 7:51.900](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=471s)からスリザーが現れ、[Part 4 7:57.100](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=477s)でバンディットとの共闘に言及し、[Part 4 8:04.900](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=484s)〜[Part 4 8:06.800](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=486s)で周囲の敵との関係が変わります。画面から個体ごとの内部目標は読めません。
+
+- [TACZ Bandits 1.2.5](https://www.curseforge.com/minecraft/mc-mods/tacz-bandits/files/9005690)の `BanditEntity` は同種を除外して `Monster` を対象にします。逆方向の目標は `TACZBanditsMod$ForgeEvents.onEntityJoin` で付与されます。原版の既定値と試験時の設定は `banditsAttackMonsters` と `monstersAttackBandits` がともに有効でした。
+- [Skarrier Mobs](https://www.curseforge.com/projects/1566041/files/9296241)の `SlitherEntity` は `Monster` を継承します。GN独自の陣営補正にスリザーは含まれません。観戦者1人・各1体の状態で4回目標を読み取り、2回目から4回目まで互いを対象にしていました。東西・PMCや複数の相手を含む優先順位、動画側の版は未確認です。
+
+### 今回直した動作
+
+| GN番号 | 動画で分かる範囲 | 変更と確認方法 |
+| --- | --- | --- |
+| [GN-016](INVENTORY.md#gn-016)・GN-030・GN-086・GN-125　現金 | [Part 2 11:29](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=689s)・[Part 2 11:38](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=698s)〜[Part 2 11:42](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=702s)で現金を回収。[Part 3 11:25](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=685s)〜[Part 3 11:31](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=691s)の5枠を[Jack’s Economyの紙幣7種](https://www.curseforge.com/minecraft/mc-mods/flapjacks-economy-forked/files/7046330)と比較し、緑1ドル×20、紫10ドル×2、青5ドル×5が65ドルの合計と一致。これは所持分の合計です。 | バンディットの抽選済みの通常の旧札1枚につき、[KubeJSの戦利品表](../overlay/kubejs/data/gnfrontier/loot_tables/entities/bandit_cash.json)で同額の3通りから選択し、専用MODで地面に出します。遺体に同じ現金を残しません。本家の個体ごとの額・率は不明のため、従来の出現判定と換金総額を保ち、額面の配分だけをGNで等確率としました。 |
+| [GN-022](INVENTORY.md#gn-022)　セーフゾーン | [Part 2 4:19.400](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=259s)〜[Part 2 4:25](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=265s)で体力10→20と半径5mの説明。[Part 2 4:42](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=282s)付近で保護の例外に言及。退出後も右上に再生能力のアイコンが残ります。 | 範囲内で負傷中のみ再生能力Iの回復タイミングを更新。自然回復を切った実機で中心から5mの地点は10 tickで10→20、5.01mは範囲外。退出通知後49 tickでアイコンが消え、その間に10に減らした体力は10のまま。再生能力IIIを持った入場では強さを保ち、残り210→200 tick。復帰猶予だけでは回復しません。 |
+| [GN-025](INVENTORY.md#gn-025)・GN-026　死亡前の取り落とし | [Part 3 1:46](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=106s)〜[Part 3 1:48](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=108s)で手持ちが落ち、[Part 3 2:02](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=122s)〜[Part 3 2:16](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=136s)で読み込み範囲、一度所持した物、投げ捨てと保管の違いを説明。 | Enhanced AIの `FishingHook.retrieve` は手動投棄と異なる経路で落とし物を生成します。ここにも本人の印を付けました。実機の取り落とし後に死亡イベント処理を直接呼び、変更前に残った3個の束が変更後は手動投棄品とともに消えることを確認。他人の品、自然の落とし物、収納した7個、キャンセル時は保持。未読み込み領域や複数人の所持履歴までは追いません。 |
+| [GN-035](INVENTORY.md#gn-035)・GN-036　地下ガス | [Part 2 2:55](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=175s)・[Part 2 2:56.400](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=176s)で毒と衰弱の字幕とアイコンを確認。原版の効果画像83種との相関は右が毒0.939・0.943、左が衰弱0.923・0.945。[Part 2 3:01](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=181s)以降の低酸素と区別しました。 | 弱体化を衰弱に修正。水のないY39でマスクなしの効果を取得し、修正前は毒＋弱体化、修正後は毒＋衰弱。残り20 tickのフィルターは1回防ぎ、次の判定で発症。効果を消してY40に上がると再付与なし。Y40・12,000 tick・付与時間はGNの設定です。 |
+| [GN-062](INVENTORY.md#gn-062)　闇商人 | [Part 1 8:10](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=490s)で「闇商人からの評価：なし」「現在利用できる闇商人依頼はありません。」。[Part 1 8:24](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=504s)〜[Part 1 8:27](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=507s)で評価と特別な仕事の関係に言及。 | 評価なし・依頼なしを表示し、受注済みを受注可能件数から除外。評価0、10、10で1件受注中の状態を用意し、PDAの「記録」からそれぞれを確認。残高・通信・設備は同じ画面の「端末情報」へ。8件の固定任務、前提、報酬、評価10で最初の任務を開く条件はGN独自。 |
+
+**GN-016の金額検査**　同一の兵士用戦利品表をシード1〜500で引いた試験で、旧札あり171回・計382枚。変換前後とも3,820ドルで、各回の差額は0でした。別に3枚を持たせた個体のドロップ処理で地面30ドル、遺体の現金0ドル・リンゴ2個を確認。タグ付きの旧札と略奪者の対照は変換しません。500回は再現パックの比較試験で、本家の出現率の推定には使いません。
+
+**GN-022の計測**　30 fpsの記録で赤い退出通知の最初のフレームからハートのアイコンが消えるまでを計測。[Part 2 9:53.067](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=593s)→[Part 2 9:55.500](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=595s)は2.433秒、[Part 3 5:01.633](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=301s)→[Part 3 5:04.067](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=304s)は2.434秒、[Part 3 5:32.800](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=332s)→[Part 3 5:35.267](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=335s)は2.467秒。再生能力と見た根拠はアイコン照合と約0.5秒の体力変化です。GNでは表示を49 tickに合わせました。外に出た後の負傷、上下5ブロックの範囲、復帰猶予200 tickは本家での確定値ではありません。
+
+### 製作・収納で突き合わせたもの
+
+| GN番号 | 根拠と判定 |
+| --- | --- |
+| [GN-001](INVENTORY.md#gn-001)・[GN-003](INVENTORY.md#gn-003) | [Part 1 4:14](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=254s)〜[Part 1 4:21](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=261s)で木・石の道具がなく、スクラップから工具を作ると説明。[Part 1 6:10](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=370s)〜[Part 1 6:11](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=371s)では粗悪な鉄3個・銅線・棒。GNで登録済みの通常の木製・石製・金属製道具の固定出力は各0件。金属製と防具の制限は本家では未確認です。候補のSurvival Instinctの `stellium_pickaxe` は画像差が最小でしたが、原版は棒2本、主手の速度は1.0で映像の1.2と異なります。GNの銅線には引き続きTFMGを使います。 |
+| [GN-008](INVENTORY.md#gn-008) | [Part 2 11:00](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=660s)・[Part 2 11:01.600](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=661s)・[Part 2 11:04.550](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=664s)・[Part 2 11:05.550](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=665s)で布切れ8、棒9→「布を巻いた棒」8、棒1→松明32と着火具の残りを確認。実機の2×2製作欄でも各8回取り出して同じ個数になりました。レシピの戻り値は着火具の耐久56/64。映像で分かるのは緑の耐久バーがあることまで。表示名を「布切れ」に統一しました。 |
+| [GN-009](INVENTORY.md#gn-009) | [Part 2 10:36](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=636s)の電池、[Part 4 2:01](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=121s)の牛乳と酸、[Part 5 10:45.718](https://www.youtube.com/watch?v=OPb2IdihiLI&t=645s)〜[Part 5 11:07.378](https://www.youtube.com/watch?v=OPb2IdihiLI&t=667s)のプレス・回収・混合・接着剤を突き合わせました。TFMG 1.0.2fの硫酸は別の設備を使い、GNの弱酸と別IDで共通の液体タグもありません。GNの電池1個から1,000 mB、混合に250 mB、別の粉砕経路は暫定です。 |
+| [GN-011](INVENTORY.md#gn-011) | [Part 2 9:13](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=553s)・[Part 5 12:54](https://www.youtube.com/watch?v=OPb2IdihiLI&t=774s)で鋼鉄の条件を確認。Survival Instinct原版の完成品は防護素材2・樹脂シート3・缶1。防護素材の3レシピと樹脂シートに使う `steellium` はGN実機で `forge:ingots/steel` に含まれません。GNでは完成時に鋼鉄2個、必要な防護素材2枚を製作するならさらに1個です。直接材料か中間工程かを決める映像が出るまで維持します。 |
+| [GN-013](INVENTORY.md#gn-013) | [Part 3 8:28](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=508s)〜[Part 3 8:33](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=513s)で「ラージチェスト」9×6を確認。以前のPart 3 4:32は移動中なので根拠から除外。[Part 2 0:26](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=26s)の「樽」は原版Lootrでも同じ表題です。通常の大箱を開くと54枠。対照として両側を[原版Lootr](https://www.curseforge.com/projects/361276/files/7263076)の `TileTicker` の変換対象にして開くと、各27枠の単体2個になりました。同じ箱を別人が開く場面はなく、個人別の設定は変えていません。 |
+
+**GN-008の旧版照合**　Survival Instinct [1.0.0](https://www.curseforge.com/minecraft/mc-mods/survival-instinct/files/6422444)と[1.0.1](https://www.curseforge.com/minecraft/mc-mods/survival-instinct/files/6766485)には `stick_with_cloth_recipe.json` があり、棒と布1枚ずつの不定形レシピです。出力先のアイテム登録は見つからず、導入中の[1.0.2](https://www.curseforge.com/projects/1242915/files/7357198)ではそのレシピ自体がなくなっています。3版とも `stick_with_cloth.png` は同じで、松明に点火する処理は確認できません。旧版は比較にのみ使用しました。
+
+**GN-003・GN-008・GN-009の画像照合**　手元のバニラ・導入原版・GNのアイテムとブロック画像16,618枚を16×16の位置で比較。別解像度は縮小サンプル、縦アニメーションは先頭のみ、個数の重なる右下は対象に応じて除外。対照の棒と火打石と打ち金では対応するバニラ画像が上位でした。粗悪な鉄・銅線・廃バッテリー・中間品には、画像だけで原版採用を決められる一致がありません。独自モデルや配色変更までは除外できません。
+
+### 変更しなかった挙動と候補の差
+
+- **[GN-035](INVENTORY.md#gn-035)**　[Blood and Deepslate](https://modrinth.com/mod/blood-and-deepslate/version/SBvJjUkh)の高度別の効果は映像の2つと異なります。[oxygen depths 1.2.0](https://www.curseforge.com/minecraft/mc-mods/oxygen-depths/files/7314562)の `FawProcedure` はY35未満でゲームルールと専用マスクを確認して直接ダメージを与えます。革と専用素材を使うレシピも、動画の鋼鉄条件を説明しません。
+- **[GN-038](INVENTORY.md#gn-038)**　[Part 1 8:38](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=518s)の妨害、[Part 1 9:15](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=555s)の地図、[Part 1 9:18](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=558s)〜[Part 1 9:35](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=575s)の傍受・通常なら数分での回復・衛星と陣営の関係を切り分けました。GNでは衛星未接続で180 tickの一時障害を試験用に設定し、地図を開いたまま「通信途絶」から復旧。東西の警戒度を片方ずつ61にしても途絶しました。通常の2,400〜5,999 tickと閾値60、中継器の電力・取引への影響はGN独自です。[CampChat](https://www.curseforge.com/projects/1506037/files/7883426)のTasksには未実装表示があり、GN-062を含めて連携元は不明です。
+- **[GN-041](INVENTORY.md#gn-041)・GN-116**　[Part 3 11:57](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=717s)の腰装着と[Part 4 7:40.400](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=460s)〜[Part 4 7:42.700](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=462s)の左側の遮光を区別しました。Immersive Lanternsが渡す装着状態と、Complementaryの `heldLighting.glsl` の距離減衰を照合。GNのシェーダーを有効にした同じ閉室で、床中央の同じ260×85画素の平均輝度はベルト空8.76→装着83.92→左に柱83.84→柱を撤去83.93→空8.74（0〜255）。装着による明るさの差は再現できます。柱の対照から動画と同じ片側の遮光機能までは判断できません。
+- **[GN-096](INVENTORY.md#gn-096)**　[Part 1 5:06](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=306s)で夜に湧く個体の強化、[Part 1 9:52](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=592s)で日中にも夜湧きの個体が速いとの説明。実機で生成時刻を昼1,000・夜13,000に設定し、GNの初期化処理を通すと移動速度属性は0.230と0.3105。夜の個体を昼に再判定し、NBTに保存して読み戻しても0.3105。映像で同じ個体を追跡した結果や本家の強化率ではありません。
+- **[GN-123](INVENTORY.md#gn-123)**　[Part 4 9:43](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=583s)〜[Part 4 9:54](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=594s)の出現上限と[Part 5 1:23.900](https://www.youtube.com/watch?v=OPb2IdihiLI&t=83s)の放置後の復活を別条件としました。[Limited Spawners 1.0.8](https://www.curseforge.com/minecraft/mc-mods/limited-spawners/files/4605254)は個別の `spawned` を保存し、既定上限100で新たな出現を止めます。時間による復活は確認できません。[Temporary Spawners 1.5.3](https://modrinth.com/mod/temporary-spawners/version/jU7bo2NO)は近くにいる間の稼働時間で休止します。GNの成功6体・休止24,000 tickは引き続き暫定です。
+
+### 検証範囲
+
+Minecraft 1.20.1／Forge 47.4.20の統合サーバーで検証しました。読み込み時のKubeJSはレシピ追加205・削除265・変更3・失敗0。試験用に状態を設定した場面と通常の操作を上で区別しています。第三者MODに由来する既存の任意連携向け戦利品表などのログは残っています。複数人での挙動や本家の内部設定の確定は含みません。
+
+**GN-082**　[原版の照合先](../pack/part5-originals.json)は導入中49、手元のPrism限定1、比較のみ10の計60ファイル。SHA-256と内部パス221件を検証。比較対象を増やしても配布対象にならないよう、配布検査で区別しています。[時刻検索と再検査](DEVELOPMENT.md#source-checks)
 
 <a id="sources-055"></a>
 
 ## 0.5.5　Part 5までに絞れた提供元と実測
 
-0.5.4の時点で[提供元が未特定だった36件](https://github.com/syarukasu/GN-Frontier/blob/ed224bae04f3bbe06e98042c61f8b3fe22e363bb/docs/PART5_SOURCES.md#provider-unknown)から、8件を原版との一致が強いグループへ移しました。現在の[元MOD照合52件](PART5_SOURCES.md)は未特定28件、原版を絞れたもの24件です。一つのGN番号に複数の機能を含むときは、一致した部分だけを下表に書きました。本家の配布一覧・採用版の確認は残ります。
+0.5.4の時点で[提供元が未特定だった36件](https://github.com/syarukasu/GN-Frontier/blob/ed224bae04f3bbe06e98042c61f8b3fe22e363bb/docs/PART5_SOURCES.md#provider-unknown)から、8件を原版との一致が強いグループへ移しました。0.5.5時点の内訳は未特定28件、原版を絞れたもの24件でした。一つのGN番号に複数の機能を含むときは、一致した部分だけを下表に書きました。本家の配布一覧・採用版の確認は残ります。
 
 | GN番号と対象 | 映像から拾った手がかり | 原版照合・実機の結果 |
 | --- | --- | --- |
@@ -38,9 +95,11 @@
 | GN-007 | [Part 2 7:00〜7:02](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=420s) | かまど使用時に白い「破損している」をホットバー上に表示。GNの溶鉱炉にも同じ制限を適用。 |
 | GN-021 | [Part 2 9:46](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=586s) | 別のベッドへの変更を拒否し、赤い「リスポーン地点を変更できるまで: 3日 0時間」を表示。判定は72000 tickのまま、端数は残り1時間単位で切り上げ。 |
 | GN-021・GN-022・GN-023 | [Part 2 10:04](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=604s) | 登録ベッドを破壊すると、セーフゾーンを初期スポーンへ戻した旨を黄色で表示。実機で初期地点への切り替えと残り72時間の保持を確認。襲撃敗北時の記録・通知は維持し、残高や信用は変更しない。 |
-| GN-022 | [Part 3 5:01](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=301s)・[5:03](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=303s) | 緑で入場、赤で退出、再入場で再び緑の通知。境界を越えたときにだけ表示。右上のハートは18×18の効果アイコン83枚の比較で再生能力に最も近いものの、付与元・強さ・持続は未確認。回復効果は追加していない。 |
+| GN-022 | [Part 3 5:01](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=301s)・[5:03](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=303s) | 緑で入場、赤で退出、再入場で再び緑の通知。境界を越えたときにだけ表示。右上のハートは18×18の効果アイコン83枚の比較で再生能力に最も近いものの、付与元・強さ・持続は未確認。0.5.5では回復効果は未実装。 |
 
-### 次に確認したいこと
+### 0.5.5時点で残っていた確認事項
+
+松明の着火具・出力と再生アイコンの持続など、[0.5.6で新しく確認できた点](#sources-056)があります。
 
 | 優先する確認 | 残るGN番号 | 判別に必要な記録 |
 | --- | --- | --- |
@@ -50,7 +109,7 @@
 | 通信・依頼と宇宙の4件 | 038・039・045・062 | 通信途絶と復旧の前後、完了した依頼がどこへ反映されるか、複製実行前後の地形・大気。 |
 | 画面・外観・設定の6件 | 041・079・085・101・106・112 | 設定画面やアドオンの表示名、同じ視点・明るさでの姿勢や効果の比較。別シリーズの表示は採用根拠にしない。 |
 
-- **製作の候補**　[Part 2 6:53〜6:57](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=413s)で松明について布と火打石に言及しますが、火打石単体か、火打石と打ち金かの判別はできません。粗悪な鉄・銅線・廃バッテリーも、バニラと導入原版から抽出した16×16のアイテム・ブロック画像11,805枚では一致を確認できませんでした。別解像度や個別モデルは残ります。
+- **製作の候補**　[Part 2 6:53〜6:57](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=413s)で松明について布と火打石に言及しますが、この場面だけでは着火具を判別できません。0.5.6で[実際の点火場面](PART5_SOURCES.md#gn-008)を確認しました。粗悪な鉄・銅線・廃バッテリーも、バニラと導入原版から抽出した16×16のアイテム・ブロック画像11,805枚では一致を確認できませんでした。別解像度や個別モデルは残ります。
 - **高度とガスマスク**　[Part 2 2:57](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=177s)の高度条件に近い[Blood and Deepslate](https://modrinth.com/mod/blood-and-deepslate/version/SBvJjUkh)は、原版にY=4と−28の分岐があります。マスクとフィルターの原版レシピでは[9:13](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=553s)の鋼鉄条件を説明できず、追加していません。
 - **モールの休止**　[Part 4 9:43](https://www.youtube.com/watch?v=5zhhlr7_Bro&t=583s)の上限と[Part 5 1:23.900](https://www.youtube.com/watch?v=OPb2IdihiLI&t=83s)の自然復帰を分けて確認しました。[Limited Spawners](https://www.curseforge.com/minecraft/mc-mods/limited-spawners)は個数による制限、[Temporary Spawners](https://modrinth.com/mod/temporary-spawners/version/jU7bo2NO)は近くにいる間の稼働時間と休止時間を使います。どちらも本家での採用は保留です。
 
@@ -534,7 +593,7 @@ ChaosZPackの建物パーツで `mbd` の地上階に通常型ATMが計12台あ�
 
 | 動画の時刻 | 要素と映像の根拠 | 候補・残る確認 | 既存GN番号 |
 | --- | --- | --- | --- |
-| [Part 1 01:06](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=66s) | 砂地で短時間、画面に炎が出る。直後に周辺の異常現象が説明される。 | 周辺の異常現象が発火源という仮説。Anomaly Zoneは候補だが、この炎自体の発生元は未特定。 | 関連 [GN-037](../addon/src/main/java/local/gnfrontier/EnvironmentEvents.java#L68) |
+| [Part 1 01:06](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=66s) | 砂地で短時間、画面に炎が出る。直後に周辺の異常現象が説明される。 | 周辺の異常現象が発火源という仮説。Anomaly Zoneは候補だが、この炎自体の発生元は未特定。 | 関連 [GN-037](../addon/src/main/java/local/gnfrontier/EnvironmentEvents.java#L71) |
 | [Part 1 02:10](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=130s)、[Part 3 00:02–00:10](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=2s) | 本編でProject Noahに言及。OPには設備、上昇する機体、惑星が映る。 | Create: Creating Space・Ad Astra。設備のモデル、実際に使う宇宙MOD、Noahの処理の出所は未特定。 | [GN-039](../addon/src/main/java/local/gnfrontier/Infrastructure.java#L147)、[GN-045](../addon/src/main/java/local/gnfrontier/NoahLandscape.java#L13)、GN-054 |
 | [Part 1 02:34–02:42](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=154s) | 窓を蹴る場面。窓を壊して外へ出る動きが見える。 | Kick!原版を採用。本家の版と設定、一人称の足の見え方に未確認点が残る。 | [GN-027](../overlay/config/Kick.toml#L102)、GN-047、[GN-106](../addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L65) |
 | [Part 1 03:32–03:36](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=212s) | 自然生成の寝床に使用できない旨が表示される。 | [ChaosZPackの室内配置とDoomsday Decorationの寝床が一致](#sources-055)。衛生判定の提供元は未特定で、GNでは専用MODが担当。 | [GN-024](../addon/src/main/java/local/gnfrontier/Gameplay.java#L110) |
@@ -546,7 +605,7 @@ ChaosZPackの建物パーツで `mbd` の地上階に通常型ATMが計12台あ�
 | [Part 3 00:34–00:42](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=34s)、[Part 3 00:48–01:06](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=48s) | CPUとGPUの演算能力を表示し、用途を説明。装置を動かす電源は映らない。 | 部品はMining Farmsと照合済み。電力供給元は未特定。Create Crafts & Additions・Mekanismは候補。 | [GN-033](../addon/src/main/java/local/gnfrontier/Infrastructure.java#L27)、[GN-114](../overlay/kubejs/server_scripts/gn_frontier_mining_farms.js#L1) |
 | [Part 3 02:02–02:14](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=122s) | 一度インベントリに入った品は地面に置いても消失対象で、チェストに入れる必要があると説明される。 | 元MODは未特定。パックでは同じディメンションの読み込み範囲に残る本人の投棄品を消去する形で実装。動画側の他人による回収時の扱いは未確定。 | [GN-025](../addon/src/main/java/local/gnfrontier/DeathRules.java#L20) |
 | [Part 3 03:50–04:24](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=230s)、[11:15](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=675s) | 日替わり依頼「陸の王者」の報酬にAKS-74Uの設計図と$3,000。11:15のチェストに、3発と口径帯が描かれた弾薬。 | 弾薬アイコンがSuffuse GunSmokeの `suffuse:545x39` と一致。同じパックに `suffuse:aks74u` があり、設計図の接続先として採用。報酬画面には銃パックのIDが出ないため、設計図の対象IDと依頼処理の提供元は未確定。 | [GN-063](../overlay/kubejs/server_scripts/gn_frontier_part3.js#L16)、関連 [GN-031](../addon/src/main/java/local/gnfrontier/DailyMissionData.java#L16)、[GN-062](../addon/src/main/java/local/gnfrontier/MerchantQuestData.java#L14)、GN-117 |
-| [Part 3 11:28–11:36](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=688s) | 布切れ5枚で上限$1,000の簡易財布を作って入金。PDAで$30の購入を2回行い、表示が$65 → $35 → $5と減る。次の購入では残高不足と出る。 | Jack’s Economyの財布との連動は強く裏づけられる。動画のPDAがJack’s EconomyのAdmin Shopも使うか、財布残高を使って別の取引処理を行うかは未特定。[詳細](#pda-linkage-evidence) | [GN-030](../addon/src/main/java/local/gnfrontier/PdaWallet.java#L13)、[GN-099](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L70) |
+| [Part 3 11:28–11:36](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=688s) | 布切れ5枚で上限$1,000の簡易財布を作って入金。PDAで$30の購入を2回行い、表示が$65 → $35 → $5と減る。次の購入では残高不足と出る。 | Jack’s Economyの財布との連動は強く裏づけられる。動画のPDAがJack’s EconomyのAdmin Shopも使うか、財布残高を使って別の取引処理を行うかは未特定。[詳細](#pda-linkage-evidence) | [GN-030](../addon/src/main/java/local/gnfrontier/PdaWallet.java#L13)、[GN-099](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L71) |
 | [Part 3 11:54–12:04](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=714s) | 鉄インゴットに見える素材を松明の上に置くとランタンができ、ツールチップにベルト枠が表示される。 | [Toni’s Immersive Lanterns](https://www.curseforge.com/minecraft/mc-mods/immersive-lanterns/files/6052952)原版のCuriosベルト対応と動的照明が一致。鉄インゴットと松明を使うレシピを実装。動画側のシェーダー設定は未確定。 | [GN-116](../overlay/kubejs/server_scripts/gn_frontier_part3.js#L11)、関連 GN-041、GN-058 |
 
 ### 既存MODの改変・設定か未判定
@@ -554,14 +613,14 @@ ChaosZPackの建物パーツで `mbd` の地上階に通常型ATMが計12台あ�
 | 動画の時刻 | 要素と映像の根拠 | 関連MOD・残る確認 | 既存GN番号 |
 | --- | --- | --- | --- |
 | [Part 1 06:02–06:10](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=362s) | 拾った素材を使って作業台で粗悪な鉄のツルハシを作る。 | バニラの作業台・KubeJS／データパックは実装候補。動画で使う素材ID、レシピ制御の提供元、ほかの道具への制限は未確定。 | [GN-001](../overlay/kubejs/server_scripts/gn_frontier_vanilla_tools.js#L1)、[GN-002](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L23)、[GN-003](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L35) |
-| [Part 1 07:32–07:38](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=452s)、[Part 3 05:00–05:30](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=300s) | ベッドに時間スキップがなく、復帰地点に登録できる。病院で登録して3日間変更できないと説明し、その後に復帰する。 | バニラのベッド・Sleep Rework・専用ルールを比較。[3日待ちと破壊時の保護範囲の復帰を確認](#sources-055)。破壊後の待ち時間と復帰直後の保護条件が未確定。 | [GN-021](../addon/src/main/java/local/gnfrontier/RespawnRules.java#L92)、[GN-022](../addon/src/main/java/local/gnfrontier/RespawnRules.java#L155)、[GN-023](../addon/src/main/java/local/gnfrontier/RegisteredBedGoal.java#L21)、[GN-024](../addon/src/main/java/local/gnfrontier/Gameplay.java#L110) |
-| [Part 1 07:52–08:12](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=472s)、[Part 2 01:18](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=78s) | PDAの売買・活動期限付き依頼・陣営欄が映る。 | [Zcraft] STALKER PDA・Xaero’s World Mapが画面側の候補。FTB Quests・Jack’s Economy・独自連携が機能側の候補。原版の機能範囲、在庫更新、評価しきい値、依頼の更新時刻が未確定。 | [GN-030](../addon/src/main/java/local/gnfrontier/TradeService.java#L15)、[GN-031](../addon/src/main/java/local/gnfrontier/DailyMissionData.java#L16)、[GN-046](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L70)、[GN-097](../addon/src/main/java/local/gnfrontier/core/DailyCycle.java#L12)、[GN-099](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L70)、[GN-107](../addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L96) |
-| [Part 1 08:22–08:40](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=502s)、[Part 1 09:14–09:28](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=554s) | 評価で市場の品揃えや敵軍の対応が変わる説明があり、PDAの地図で通信途絶が出る。 | Combined Arms・STALKER PDA・Xaero’s World Map。市場解放や増援、通信途絶を発生させる原版設定・追加実装の境界が未確定。 | [GN-032](../addon/src/main/java/local/gnfrontier/VehicleMarket.java#L10)、[GN-034](../addon/src/main/java/local/gnfrontier/RaidBridge.java#L11)、[GN-038](../addon/src/main/java/local/gnfrontier/Infrastructure.java#L34)、[GN-046](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L70)、[GN-107](../addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L96) |
+| [Part 1 07:32–07:38](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=452s)、[Part 3 05:00–05:30](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=300s) | ベッドに時間スキップがなく、復帰地点に登録できる。病院で登録して3日間変更できないと説明し、その後に復帰する。 | バニラのベッド・Sleep Rework・専用ルールを比較。[3日待ちと破壊時の保護範囲の復帰を確認](#sources-055)。破壊後の待ち時間と復帰直後の保護条件が未確定。 | [GN-021](../addon/src/main/java/local/gnfrontier/RespawnRules.java#L94)、[GN-022](../addon/src/main/java/local/gnfrontier/RespawnRules.java#L157)、[GN-023](../addon/src/main/java/local/gnfrontier/RegisteredBedGoal.java#L21)、[GN-024](../addon/src/main/java/local/gnfrontier/Gameplay.java#L110) |
+| [Part 1 07:52–08:12](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=472s)、[Part 2 01:18](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=78s) | PDAの売買・活動期限付き依頼・陣営欄が映る。 | [Zcraft] STALKER PDA・Xaero’s World Mapが画面側の候補。FTB Quests・Jack’s Economy・独自連携が機能側の候補。原版の機能範囲、在庫更新、評価しきい値、依頼の更新時刻が未確定。 | [GN-030](../addon/src/main/java/local/gnfrontier/TradeService.java#L15)、[GN-031](../addon/src/main/java/local/gnfrontier/DailyMissionData.java#L16)、[GN-046](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L71)、[GN-097](../addon/src/main/java/local/gnfrontier/core/DailyCycle.java#L12)、[GN-099](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L71)、[GN-107](../addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L96) |
+| [Part 1 08:22–08:40](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=502s)、[Part 1 09:14–09:28](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=554s) | 評価で市場の品揃えや敵軍の対応が変わる説明があり、PDAの地図で通信途絶が出る。 | Combined Arms・STALKER PDA・Xaero’s World Map。市場解放や増援、通信途絶を発生させる原版設定・追加実装の境界が未確定。 | [GN-032](../addon/src/main/java/local/gnfrontier/VehicleMarket.java#L10)、[GN-034](../addon/src/main/java/local/gnfrontier/RaidBridge.java#L11)、[GN-038](../addon/src/main/java/local/gnfrontier/Infrastructure.java#L34)、[GN-046](../addon/src/main/java/local/gnfrontier/client/PdaScreen.java#L71)、[GN-107](../addon/src/main/java/local/gnfrontier/client/FrontierKeyBindings.java#L96) |
 | [Part 1 09:50–09:58](https://www.youtube.com/watch?v=dqV4ANw9UhM&t=590s) | 追いかけてくるゾンビの移動速度と攻撃が目立つ。 | Enhanced AI・In Control!・独自補正を比較。夜に出た個体だけが対象か、原版の体力・攻撃力・速度の値は未確認。 | GN-071、GN-088、[GN-096](../addon/src/main/java/local/gnfrontier/NightZombies.java#L12) |
 | [Part 2 00:26–00:46](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=26s)、[Part 2 00:54–01:00](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=54s) | 銃の性能表示と色付きの補正、複数マスを使う所持品、5枠のホットバーが映る。 | [属性表示とPetite Inventory系の占有範囲が一致](#sources-055)。補正の抽選範囲、アイテム別占有サイズ、追加装備枠をどこで調整したかは未確定。 | GN-028、GN-029、GN-055、GN-077、[GN-093](../addon/src/main/java/local/gnfrontier/HotbarRules.java#L14) |
 | [Part 2 03:01–03:08](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=181s) | 低酸素症のアイコン、上下からの暗転、ブラックアウトへの言及。 | [Create: Deep Diving](https://www.curseforge.com/minecraft/mc-mods/create-deep-diving/files/9299001)の低酸素症アイコンと一致し、開発版に導入済み。暗転の強さ、発症・回復条件、地下ガスとの連携の有無は未確定。 | [GN-036](../addon/src/main/java/local/gnfrontier/Hypoxia.java#L19) |
-| [Part 2 04:20–04:54](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=260s) | 復帰地点の近くで保護を示す表示が出て、敵、ブロック、ベッドへの挙動が説明される。 | ExfilZones・専用の復帰保護が比較候補。保護半径・時間、対象外の敵やダメージ源が原設定か追加ルールかは未判定。 | [GN-020](../addon/src/main/java/local/gnfrontier/RespawnRules.java#L155)、[GN-022](../addon/src/main/java/local/gnfrontier/RespawnRules.java#L155)、[GN-023](../addon/src/main/java/local/gnfrontier/RegisteredBedGoal.java#L21)、GN-057 |
-| [Part 2 08:06–08:30](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=486s) | エミッションの警報、屋内への退避、継続ダメージの説明。 | [Anomaly Zone](https://modrinth.com/mod/ZazGNjSE)には原版のエミッション機能があり、パック側でも利用。警報・屋内判定・空の演出が動画側で変更されているかは未判定。 | [GN-037](../addon/src/main/java/local/gnfrontier/EnvironmentEvents.java#L68) |
+| [Part 2 04:20–04:54](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=260s) | 復帰地点の近くで保護を示す表示が出て、敵、ブロック、ベッドへの挙動が説明される。 | ExfilZones・専用の復帰保護が比較候補。保護半径・時間、対象外の敵やダメージ源が原設定か追加ルールかは未判定。 | [GN-020](../addon/src/main/java/local/gnfrontier/RespawnRules.java#L157)、[GN-022](../addon/src/main/java/local/gnfrontier/RespawnRules.java#L157)、[GN-023](../addon/src/main/java/local/gnfrontier/RegisteredBedGoal.java#L21)、GN-057 |
+| [Part 2 08:06–08:30](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=486s) | エミッションの警報、屋内への退避、継続ダメージの説明。 | [Anomaly Zone](https://modrinth.com/mod/ZazGNjSE)には原版のエミッション機能があり、パック側でも利用。警報・屋内判定・空の演出が動画側で変更されているかは未判定。 | [GN-037](../addon/src/main/java/local/gnfrontier/EnvironmentEvents.java#L71) |
 | [Part 2 08:39–08:57](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=519s) | 廃車の採掘と素材の回収が複数回映る。 | Doomsday Decorationの廃車モデル・Createの工具。映像で解体時間は照合済み。素材別の個数、抽選率、ツール差が既存MODの挙動か追加ルールかは未判定。 | [GN-015](../addon/src/main/java/local/gnfrontier/SalvageLoot.java#L18)、[GN-092](../addon/src/main/java/local/gnfrontier/SalvageLoot.java#L18)、[GN-110](../addon/src/main/java/local/gnfrontier/SalvageLoot.java#L27)、[GN-111](../addon/src/main/java/local/gnfrontier/SalvageLoot.java#L18) |
 | [Part 2 11:10–11:24](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=670s)、[Part 2 11:48–12:06](https://www.youtube.com/watch?v=Cn_WhgMn5Bo&t=708s) | クランク、プロペラ、ケース入りファンを作り、拠点設備で金属を加工する。 | Createの送風・金属加工が基盤の候補。映像のレシピ、温度条件、通常かまどの制限がどこまで上書きされているかは未確定。 | [GN-004](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L33)、[GN-005](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L30)、[GN-006](../overlay/kubejs/server_scripts/gn_frontier_recipes.js#L26)、[GN-007](../addon/src/main/java/local/gnfrontier/mixin/FurnaceMixin.java#L16)、GN-053 |
 | [Part 3 00:16–00:42](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=16s)、[Part 3 00:48–01:06](https://www.youtube.com/watch?v=KN1-OTiO5MU&t=48s) | 塔で物を壊してPC部品を集め、部品の活用方法が説明される。 | ChaosZPack／Lost Citiesの廃監視塔と[Mining Farms](https://www.curseforge.com/minecraft/mc-mods/mining-farms/files/9337029)を利用し、新規生成の塔で解体・回収を実装。動画の正確な入手率と設計図との関係は未確定。 | [GN-033](../addon/src/main/java/local/gnfrontier/mixin/PartThreeCityLootMixin.java#L23)、[GN-114](../overlay/kubejs/server_scripts/gn_frontier_mining_farms.js#L1) |
@@ -626,7 +685,7 @@ Part 1〜3を映像のフレームで照合。Part 2の3:02付近で、低酸素
 
 配布構成に原版JARを登録しました。Deep Diving導入時は原版の低酸素・ブラックアウトを使い、従来のGN低酸素ダメージと失神処理が重複しないようにしました。PDAと窓蹴りの制限も原版のブラックアウトを認識します。専用MOD単体では従来の低酸素処理を使います。原版の言語ファイルにある全キーに日本語を追加しました。
 
-**GN-036の実装箇所**　[失神判定](../addon/src/main/java/local/gnfrontier/Hypoxia.java#L19) · [水中デバフの重複防止](../addon/src/main/java/local/gnfrontier/EnvironmentEvents.java#L53) · [フォールバック設定](../addon/src/main/java/local/gnfrontier/PrototypeConfig.java#L32) · [低酸素症の日本語データ](../overlay/kubejs/assets/deepdiving/lang/ja_jp.json#L50)
+**GN-036の実装箇所**　[失神判定](../addon/src/main/java/local/gnfrontier/Hypoxia.java#L19) · [水中デバフの重複防止](../addon/src/main/java/local/gnfrontier/EnvironmentEvents.java#L56) · [フォールバック設定](../addon/src/main/java/local/gnfrontier/PrototypeConfig.java#L32) · [低酸素症の日本語データ](../overlay/kubejs/assets/deepdiving/lang/ja_jp.json#L50)
 
 <a id="gn031-runtime-audit"></a>
 

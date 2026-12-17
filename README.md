@@ -48,11 +48,13 @@ CurseForge標準のインポートは外部URLのメタデータを処理しな�
 
 Releaseの`gn-frontier-<version>.jar`はメタデータが参照する専用コアの取得先です。パックを導入すれば取得されるため、通常は手作業で追加する必要はありません。GitHubが自動生成する「Source code」のZIPは導入用ではありません。
 
-開発版0.5.5では、地下に砂や砂利の層と小石が生成されます。作業台の外観は手元のPrism版で対応しています。[出典と実機での比較](docs/STATUS.md#sources-055)
+手元用の開発版0.5.6では、バンディットの現金、セーフゾーンの回復、地下ガス、取り落とした品の死亡時消去、PDAの闇商人欄を調整しました。[元MODが未特定だった28件の内訳](docs/PART5_SOURCES.md#review-056) · [映像と実機の比較](docs/STATUS.md#sources-056)
+
+地下の薄い砂・砂利や小石は0.5.5から生成されます。作業台の外観は手元のPrism版で対応しています。[0.5.5の照合](docs/STATUS.md#sources-055)
 
 ハシゴを登りながら頭上の木製トラップドアを狙い、Vを短く押して離すと蹴破れます。割り当ては「キー設定」→「Kick!」→「蹴る」で変更できます。[対象ブロックと検証結果](docs/STATUS.md#kick-054)
 
-Part 5までの改変を[GN番号別の一覧](docs/INVENTORY.md)に整理しています。[0.5.1の一部・暫定72件](docs/PART5_GAPS.md)から0.5.2での対応を、[0.5.5の元MOD照合52件](docs/PART5_SOURCES.md)から原版の機能・GNの差分・本家で未確認の点を追えます。[検証範囲と動画の時刻](docs/STATUS.md)
+Part 5までの改変を[GN番号別の一覧](docs/INVENTORY.md)に整理しています。[0.5.1の一部・暫定72件](docs/PART5_GAPS.md)から0.5.2での対応を、[元MOD照合52件](docs/PART5_SOURCES.md)から原版の機能・GNの差分・本家で未確認の点を追えます。[検証範囲と動画の時刻](docs/STATUS.md)
 
 ## 困ったとき・動画との違いを見つけたとき
 
@@ -75,7 +77,7 @@ Part 5までの改変を[GN番号別の一覧](docs/INVENTORY.md)に整理して
 | [更新履歴](CHANGELOG.md) | バージョンごとの変更点 |
 | [確認状況](docs/STATUS.md) | 実施した検証と残っている課題 |
 | [改変一覧](docs/INVENTORY.md) | GN番号ごとの実装内容・該当コード・設定と残る確認 |
-| [元MOD照合](docs/PART5_SOURCES.md) | 元MODの特定が必要な28件と、原版を絞れて改変と設定の確認を残す24件 |
+| [元MOD照合](docs/PART5_SOURCES.md) | 元MODの特定が必要な27件と、原版を絞れて改変と設定の確認を残す25件 |
 | [Part 5](docs/STATUS.md#ep05-status) ・ [Part 1〜4](docs/STATUS.md#ep01-04-status) | 動画の時刻、根拠、候補MOD、関連する改変ID |
 | [改変ID台帳](pack/modification-id-register.json) | 改変内容を追跡する固定ID |
 | [MOD・ガンパックの依存リスト](pack/runtime.lock.json) | 配布元、固定バージョン、ファイルID、ハッシュ |

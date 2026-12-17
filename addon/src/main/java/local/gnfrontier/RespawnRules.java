@@ -14,6 +14,8 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BedBlock;
@@ -329,6 +331,20 @@ public final class RespawnRules {
         if (state.useInitial != (spawn == null)) { state.useInitial = spawn == null; data.setDirty(); }
     }
 
+    // GN-022 (Part 2 4:19, 9:53 / Part 3 5:01, 5:32): ~1 HP/tick inside, ~2.45 s of icon on exit.
+    private static void shelterRecovery(ServerPlayer player, boolean inside, boolean changed, long now) {
+        if (player.isCreative()) return;
+        var current = player.getEffect(MobEffects.REGENERATION);
+        if (current != null && (current.getAmplifier() != 0 || !current.isAmbient() || current.isVisible()
+                || !current.showIcon() || current.getDuration() > 50 || current.isInfiniteDuration())) return;
+        // Regeneration I heals at 50 ticks remaining. Refresh that pulse only while hurt and inside.
+        // The last 49 ticks show the icon without granting a fresh heal outside the boundary.
+        boolean heal = inside && player.getHealth() < player.getMaxHealth();
+        if (heal || (inside && (changed || now % 40 == 0)) || (!inside && changed && current != null)) {
+            player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, heal ? 50 : 49, 0, true, false, true));
+        }
+    }
+
     @SubscribeEvent public void tick(TickEvent.ServerTickEvent e) {
         if (e.phase != TickEvent.Phase.END || !enabled(e.getServer().overworld())) return;
         for (UUID id : new HashSet<>(pendingSpawnChanges)) {
@@ -338,14 +354,18 @@ public final class RespawnRules {
         pendingSpawnChanges.clear();
         // GN-022 (Part 3 5:01 / 5:03): Green on entering the safe zone, red on leaving.
         long now = clock(e.getServer().overworld());
-        if (now % 5 != 0) return;
         WorldState world = WorldState.get(e.getServer().overworld());
         for (ServerPlayer player : e.getServer().getPlayerList().getPlayers()) {
             var state = world.respawns.get(player.getUUID());
             if (state == null) continue;
+            // Keep the five-tick boundary check except during the short burst of recovery.
+            if (now % 5 != 0 && !(state.insideShelter() && player.getHealth() < player.getMaxHealth())) continue;
             boolean active = player.isAlive() && !player.isSpectator() && enabled(player.serverLevel());
             boolean inside = active && withinArea(player.serverLevel(), player.position());
-            if (state.updateShelter(inside) && active) {
+            boolean changed = state.updateShelter(inside);
+            if (!active) continue;
+            if (inside || changed) shelterRecovery(player, inside, changed, now);
+            if (changed) {
                 var key = inside ? "message.gnfrontier.shelter_enter" : "message.gnfrontier.shelter_exit";
                 var color = inside ? net.minecraft.ChatFormatting.GREEN : net.minecraft.ChatFormatting.RED;
                 player.displayClientMessage(Component.translatable(key).withStyle(color), true);

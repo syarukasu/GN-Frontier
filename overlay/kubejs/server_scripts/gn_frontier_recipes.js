@@ -43,7 +43,7 @@ ServerEvents.recipes(event => {
   event.custom({"type":"minecraft:blasting","ingredient":{"item":"gnfrontier:fluxed_iron"},"result":"minecraft:iron_ingot","experience":0.0,"cookingtime":100}).id("gnfrontier:normal_iron_fan");
   event.custom({"type":"minecraft:blasting","ingredient":{"item":"gnfrontier:aluminum_scrap"},"result":"tfmg:aluminum_ingot","experience":0.0,"cookingtime":100}).id("gnfrontier:aluminum_recovery");
   event.custom({"type":"minecraft:crafting_shapeless","ingredients":[{"tag":"minecraft:wool"}],"result":{"item":"survival_instinct:cloth","count":4}}).id("gnfrontier:cloth_from_wool");
-  // GN-008: Combine cloth and stick, then ignite with a reusable lighter.
+  // GN-008 (Part 2 11:00-11:05): One wrapped stick per cloth, four torches per flint and steel use.
   event.custom({"type":"minecraft:crafting_shaped","pattern":["C","S"],"key":{"C":{"item":"survival_instinct:cloth"},"S":{"item":"minecraft:stick"}},"result":{"item":"gnfrontier:unlit_torch","count":1}}).id("gnfrontier:unlit_torch");
   event.custom({"type":"gnfrontier:torch_lighting","category":"misc","ingredients":[{"item":"gnfrontier:unlit_torch"},{"item":"minecraft:flint_and_steel"}],"result":{"item":"minecraft:torch","count":4}}).id("gnfrontier:ignite_torches");
   // GN-021 (Part 5 11:06–11:12): Reinforce cloth with casein, then use cloth over logs for a bed.

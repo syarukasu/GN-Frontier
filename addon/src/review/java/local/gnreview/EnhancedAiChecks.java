@@ -61,6 +61,9 @@ public final class EnhancedAiChecks {
             check(line.isRemoved() && p.getDeltaMovement().equals(Vec3.ZERO) && p.getMainHandItem().isEmpty()
                     && drops.size() == 1 && ItemStack.matches(drops.get(0).getItem(), sample),
                     "Hand retrieval drops the selected stack exactly once without moving the player");
+            // GN-025, GN-026: Ownership belongs to the loose entity only, never to the item in storage.
+            check(p.getUUID().equals(DeathRules.looseDropOwner(drops.get(0))),
+                    "The fisher's dropped item follows its original player's death rule");
         } finally {
             level.getEntitiesOfClass(ItemEntity.class, area, tagged).forEach(Entity::discard);
             p.setItemSlot(EquipmentSlot.MAINHAND, held);

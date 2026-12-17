@@ -73,7 +73,7 @@
   "gui.gnfrontier.task_refresh": "Refresh in %s min / kills count after acceptance",
   "gui.gnfrontier.east_record": "Eastern forces: reputation %s / alert %s",
   "gui.gnfrontier.west_record": "Western forces: reputation %s / alert %s",
-  "gui.gnfrontier.trader_record": "%s: trust %s",
+  "gui.gnfrontier.trader_record": "%s standing: %s",
   "gui.gnfrontier.jammed": "Signal jammed",
   "gui.gnfrontier.connected": "Signal: connected",
   "gui.gnfrontier.clearance": "Military clearance %s / II at 25, III at 60",
@@ -373,5 +373,10 @@
   "gui.gnfrontier.faction.force.3": "Reinforced units with ground vehicles. Helicopters may join near military sites.",
   "gui.gnfrontier.faction.eligible_offers": "%s goods available to trade",
   "gui.gnfrontier.faction.eligible_contracts": "%s special contracts available",
+  "gui.gnfrontier.tab.device": "Device info",
+  "gui.gnfrontier.merchant.unrated": "Black market standing: None",
+  "gui.gnfrontier.merchant.introduction": "You are just another customer. Prove yourself and the trader may offer you special work.",
+  "gui.gnfrontier.merchant.no_contracts": "No black market contracts are available right now.",
+  "gui.gnfrontier.merchant.in_progress": "Special contracts in progress: %s",
   "message.gnfrontier.faction_standing_changed": "Your standing with %s has fallen. Reputation %s / alert %s"
 }

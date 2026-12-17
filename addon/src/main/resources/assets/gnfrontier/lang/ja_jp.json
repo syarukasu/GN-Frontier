@@ -251,5 +251,10 @@
   "gui.gnfrontier.faction.force.3": "強化部隊と地上車両。軍施設付近ではヘリコプターも出現",
   "gui.gnfrontier.faction.eligible_offers": "取引可能な商品　%s種類",
   "gui.gnfrontier.faction.eligible_contracts": "受注可能な専用任務　%s件",
+  "gui.gnfrontier.tab.device": "端末情報",
+  "gui.gnfrontier.merchant.unrated": "闇商人からの評価：なし",
+  "gui.gnfrontier.merchant.introduction": "まだ大勢の客の一人にすぎない。実力を示せば、特別な仕事を任されるかもしれない。",
+  "gui.gnfrontier.merchant.no_contracts": "現在利用できる闇商人依頼はありません。",
+  "gui.gnfrontier.merchant.in_progress": "受注中の専用任務　%s件",
   "message.gnfrontier.faction_standing_changed": "%sの評価が低下しました。評価 %s／警戒度 %s"
 }

@@ -10042,5 +10042,9 @@
   {
     "path": "kubejs/assets/subwild/lang/ja_jp.json",
     "source": "overlay/kubejs/assets/subwild/lang/ja_jp.json"
+  },
+  {
+    "path": "kubejs/data/gnfrontier/loot_tables/entities/bandit_cash.json",
+    "source": "overlay/kubejs/data/gnfrontier/loot_tables/entities/bandit_cash.json"
   }
 ]

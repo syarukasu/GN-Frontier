@@ -37,12 +37,12 @@ public final class RespawnVerification {
         // GN-022: Part 3 5:01 and 5:03 show one message on each crossing.
         RespawnPolicy.State visit = new RespawnPolicy.State();
         check(!visit.updateShelter(false), "Outside has no initial notice");
-        check(visit.updateShelter(true) && !visit.updateShelter(true), "One entry notice while inside");
+        check(visit.updateShelter(true) && visit.insideShelter() && !visit.updateShelter(true), "One entry notice while inside");
         check(visit.updateShelter(false) && !visit.updateShelter(false), "One exit notice while outside");
         check(visit.updateShelter(true), "Re-entering a shelter");
         check(RespawnPolicy.State.load(visit.save()).updateShelter(true), "No saved HUD state");
         visit.beginGrace(100, 200);
-        check(!visit.updateShelter(false) && visit.hasGrace(101), "Grace alone does not mark an area");
+        check(!visit.insideShelter() && !visit.updateShelter(false) && visit.hasGrace(101), "Grace alone does not mark an area");
         check(visit.updateShelter(true) && visit.graceUntil == 300, "Entering does not extend grace");
         check(visit.updateShelter(false) && visit.graceUntil == 300, "Leaving does not shorten grace");
 

@@ -99,7 +99,7 @@ def report(rows):
               '「調査中」は元の仕様や提供元の特定を含む課題です。「環境・保守」は配布、互換対応、性能などを扱います。', '',
               '各行の「照合」はソース・設定の確認です。「実機等」のリンク先には実測した範囲を記載しています。'
               '全項目の実機確認や動画の構成との完全一致を意味しません。', '',
-              '[52件の元MODと原版照合](PART5_SOURCES.md) · [0.5.1の一部・暫定72件を分類](PART5_GAPS.md) · [Part 5の時刻と根拠](STATUS.md#ep05-status) · [Part 1〜4の比較](STATUS.md#ep01-04-status) · '
+              '[28件の再確認と続報待ち](PART5_SOURCES.md#review-056) · [52件の元MODと原版照合](PART5_SOURCES.md) · [0.5.1の一部・暫定72件を分類](PART5_GAPS.md) · [Part 5の時刻と根拠](STATUS.md#ep05-status) · [Part 1〜4の比較](STATUS.md#ep01-04-status) · '
               '[提供元が未確定の要素](STATUS.md#video-uncertainties) · [ID台帳](../pack/modification-id-register.json)', '',
               'この一覧は台帳とソースコメントから生成します。[更新手順](DEVELOPMENT.md#inventory)', '',
               '調査中の項目へ移動　' + ' · '.join(f'[{r["id"]}](#{r["id"].lower()})'

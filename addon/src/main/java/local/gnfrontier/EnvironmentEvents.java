@@ -47,7 +47,10 @@ public final class EnvironmentEvents {
             if(PrototypeConfig.GAS.get() && p.level().dimension()==Level.OVERWORLD && p.getY()<PrototypeConfig.GAS_BELOW_Y.get()) {
                 ItemStack m=mask(p);int left=m.isEmpty()?0:m.getOrCreateTag().getInt(FILTER);
                 if(left>=20){m.getOrCreateTag().putInt(FILTER,left-20);if(left==20)p.sendSystemMessage(Component.literal("防毒フィルターが消耗しました"));}
-                else {p.addEffect(new MobEffectInstance(MobEffects.POISON,60,0));p.addEffect(new MobEffectInstance(MobEffects.WEAKNESS,60,0));
+                else {
+                    // GN-035 (Part 2 2:55): The gas icons are poison and wither, before hypoxia.
+                    p.addEffect(new MobEffectInstance(MobEffects.POISON,60,0));
+                    p.addEffect(new MobEffectInstance(MobEffects.WITHER,60,0));
                     p.displayClientMessage(Component.literal(m.isEmpty()?"有毒ガス：防毒マスクが必要です":"有毒ガス：フィルターを交換してください"),true);}
             }
             // GN-036: Leave hypoxia damage and debuffs to Deep Diving when it is present.

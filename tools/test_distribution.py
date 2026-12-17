@@ -132,6 +132,11 @@ def check_part5_sources(locked, readers, servers, covered):
     subwild = originals['subwild']['path']
     workbench = originals['workbenches']['local_prism']
     assert subwild in servers & covered and workbench not in {row['path'] for row in locked}
+    # GN-008, GN-016, GN-035, GN-123: Compared builds stay out of all distribution manifests.
+    candidates = {row['candidate'] for row in originals.values() if 'candidate' in row}
+    assert candidates.isdisjoint(Path(row['path']).name for row in locked)
+    assert originals['jackseconomy']['path'] in servers & covered
+
     def selection(data, key):
         line = next(s for s in data.decode().splitlines() if s.startswith(key + ':'))
         return json.loads(line.split(':', 1)[1])
@@ -142,6 +147,10 @@ def check_part5_sources(locked, readers, servers, covered):
         assert translations['block.subwild.sandstone_pebble'] == '砂岩の小石'
         assert translations['block.subwild.water_puddle'] == '水たまり'
         assert not any(name.endswith(workbench) for name in archive.namelist())
+        cash = 'kubejs/data/gnfrontier/loot_tables/entities/bandit_cash.json'
+        assert json.loads(archive.read(prefix + cash)) == json.loads((ROOT / 'overlay' / cash).read_text('utf-8'))
+        names = json.loads(archive.read(prefix + 'kubejs/assets/survival_instinct/lang/ja_jp.json'))
+        assert names['item.survival_instinct.cloth'] == '布切れ'
         if kind == '-Server.zip':
             continue
         options = archive.read(('client-overrides/' if kind == '.mrpack' else prefix) + 'options.txt')

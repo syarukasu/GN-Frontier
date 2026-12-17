@@ -81,6 +81,10 @@ assert len(review['ids']) == 72
 if subprocess.check_output(git + ['rev-parse', '--is-shallow-repository']).strip() == b'false':
     base = json.loads(subprocess.check_output(git + ['show', review['commit'] + ':pack/modification-id-register.json']))
     assert review['ids'] == [row['id'] for row in base['entries'] if row['coverage'] == 'partial']
+    followup = review['source_followup']
+    previous = json.loads(subprocess.check_output(git + ['show', followup['commit'] + ':pack/modification-id-register.json']))
+    unresolved = [r['id'] for r in previous['entries'] if r.get('source_match', {}).get('status') == 'provider_unknown']
+    assert list(followup['items']) == unresolved, 'The 0.5.5 follow-up must account for each original entry exactly once'
 for issue in review['issues']:
     file, anchor = issue['source_evidence'].split('#')
     assert file == 'docs/STATUS.md' and f'id="{anchor}"' in (ROOT / file).read_text('utf-8')

@@ -1,5 +1,5 @@
 {
-  "version": "0.5.5",
+  "version": "0.5.6",
   "archives": {
     "ad_astra": {
       "path": "mods/ad_astra-forge-1.20.1-1.15.21.jar",
@@ -51,7 +51,8 @@
       "path": "shaderpacks/ComplementaryUnbound_r5.9.3.zip",
       "sha256": "98ac741dee294d2a3c82d153349148c3bb7fb688c30eb3b49c3b9ac37e968c5a",
       "members": [
-        "shaders/shaders.properties"
+        "shaders/shaders.properties",
+        "shaders/lib/lighting/heldLighting.glsl"
       ]
     },
     "cosmos": {
@@ -178,7 +179,9 @@
       "members": [
         "mcjty/hazardous/data/objects/HazardSource.class",
         "mcjty/hazardous/data/DefaultHazardSources.class",
-        "mcjty/hazardous/EventHandlers.class"
+        "mcjty/hazardous/EventHandlers.class",
+        "data/hazardous/recipes/gasmask.json",
+        "data/hazardous/recipes/filter.json"
       ]
     },
     "immersive_weathering": {
@@ -194,7 +197,8 @@
       "members": [
         "data/curios/tags/items/belt.json",
         "toni/immersivelanterns/foundation/mixin/DynamicLightsMixin.class",
-        "toni/immersivelanterns/foundation/IrisBridge.class"
+        "toni/immersivelanterns/foundation/IrisBridge.class",
+        "toni/immersivelanterns/foundation/mixin/IrisIdMapUniformsMixin.class"
       ]
     },
     "incontrol": {
@@ -224,7 +228,10 @@
       "members": [
         "noobanidus/mods/lootr/config/ConfigManager.class",
         "noobanidus/mods/lootr/block/LootrBarrelBlock.class",
-        "noobanidus/mods/lootr/block/LootrChestBlock.class"
+        "noobanidus/mods/lootr/block/LootrChestBlock.class",
+        "noobanidus/mods/lootr/block/entities/TileTicker.class",
+        "noobanidus/mods/lootr/block/entities/LootrBarrelBlockEntity.class",
+        "noobanidus/mods/lootr/block/entities/LootrChestBlockEntity.class"
       ]
     },
     "lostcities": {
@@ -320,7 +327,8 @@
         "net/mcreator/skarriermobs/procedures/SlitherSpawnerDummyOnInitialEntitySpawnProcedure.class",
         "net/mcreator/skarriermobs/procedures/SlitherMatriarchAttackSummonProcedure.class",
         "data/skarrier_mobs/loot_tables/entities/slither.json",
-        "data/skarrier_mobs/loot_tables/entities/slither_matriarch.json"
+        "data/skarrier_mobs/loot_tables/entities/slither_matriarch.json",
+        "net/mcreator/skarriermobs/entity/SlitherEntity.class"
       ]
     },
     "sleeprework": {
@@ -336,7 +344,8 @@
       "path": "mods/sodiumdynamiclights-forge-1.0.10-1.20.1.jar",
       "sha256": "dff5325abb58c0c8526dffb80e764188bde045fd02ca6ed5e2bb76f0897d46f4",
       "members": [
-        "dev/lambdaurora/lambdynlights/api/DynamicLightHandlers.class"
+        "dev/lambdaurora/lambdynlights/api/DynamicLightHandlers.class",
+        "toni/sodiumdynamiclights/mixin/lightsource/PlayerEntityMixin.class"
       ]
     },
     "steel_signal": {
@@ -379,7 +388,20 @@
       "members": [
         "data/survival_instinct/recipes/gas_mask_recipe.json",
         "assets/survival_instinct/textures/item/stick_with_cloth.png",
-        "net/mcreator/survivalinstinct/procedures/GasMaskHelmetTickEventProcedure.class"
+        "net/mcreator/survivalinstinct/procedures/GasMaskHelmetTickEventProcedure.class",
+        "data/survival_instinct/recipes/kevlar_ii_kevlar_recipe.json",
+        "data/survival_instinct/recipes/kevlar_ii_leather_recipe.json",
+        "data/survival_instinct/recipes/kevlar_ii_recipe.json",
+        "data/survival_instinct/recipes/polyethylenesheet_recipe.json",
+        "data/survival_instinct/recipes/can_recipe.json",
+        "data/survival_instinct/recipes/steellium_ingot_blastfurnace.json",
+        "net/mcreator/survivalinstinct/init/SurvivalInstinctModItems.class",
+        "assets/survival_instinct/textures/item/cloth.png",
+        "data/survival_instinct/recipes/steellium_pickaxe_recipe.json",
+        "net/mcreator/survivalinstinct/item/StelliumPickaxeItem.class",
+        "net/mcreator/survivalinstinct/item/StelliumPickaxeItem$1.class",
+        "assets/survival_instinct/textures/item/steellium_pickaxe.png",
+        "assets/survival_instinct/models/item/stellium_pickaxe.json"
       ]
     },
     "tacz": {
@@ -411,7 +433,9 @@
       "sha256": "348f00909187fc4df69e9f49b07dbf0bc26f028523b9bce117aa1a50a54dcbf1",
       "members": [
         "com/stoshka/taczbandits/config/BanditConfig.class",
-        "com/stoshka/taczbandits/entity/BanditEntity.class"
+        "com/stoshka/taczbandits/entity/BanditEntity.class",
+        "com/stoshka/taczbandits/config/BanditConfig$Common.class",
+        "com/stoshka/taczbandits/TACZBanditsMod$ForgeEvents.class"
       ]
     },
     "tacz_sewv": {
@@ -443,7 +467,8 @@
       "members": [
         "data/tfmg/recipes/crushing/limestone.json",
         "data/tfmg/recipes/copper_wire_from_ingots_copper_stonecutting.json",
-        "assets/tfmg/textures/item/copper_wire.png"
+        "assets/tfmg/textures/item/copper_wire.png",
+        "data/tfmg/recipes/vat_machine_recipe/sulfuric_acid.json"
       ]
     },
     "tinyinv": {
@@ -491,7 +516,8 @@
       "members": [
         "data/blood_and_deepslate/recipes/gas_mask_0.json",
         "data/blood_and_deepslate/recipes/filter_0.json",
-        "net/mcreator/bloodanddeepslate/procedures/ProcPlayerTickProcedure.class"
+        "net/mcreator/bloodanddeepslate/procedures/ProcPlayerTickProcedure.class",
+        "data/blood_and_deepslate/recipes/molybdenum_oxide_0.json"
       ]
     },
     "temporary_spawners": {
@@ -514,6 +540,68 @@
         "com/sighs/petiteinventory/config/ModConfig.class",
         "com/sighs/petiteinventory/platform/mixin/AbstractContainerScreenMixin.class",
         "com/sighs/petiteinventory/inventory/ContainerGrid.class"
+      ]
+    },
+    "limited_spawners": {
+      "name": "Limited Spawners 1.0.8",
+      "candidate": "LimitedSpawners-forge-1.20.1-1.0.8.jar",
+      "page": "https://www.curseforge.com/minecraft/mc-mods/limited-spawners/files/4605254",
+      "sha256": "766f921e6a856ed367d78aafd4e43ea5e02fe71dea551e3a3bde80cf23efc49c",
+      "members": [
+        "io/github/strikerrocker/limitedspawners/LimitedSpawner.class",
+        "io/github/strikerrocker/limitedspawners/LimitedSpawner$Event.class",
+        "io/github/strikerrocker/limitedspawners/LimitedSpawnerData.class",
+        "io/github/strikerrocker/limitedspawners/Provider.class"
+      ]
+    },
+    "oxygen_depths": {
+      "name": "oxygen depths 1.2.0",
+      "candidate": "oxygen_depths-1.2.0-forge-1.20.1.jar",
+      "page": "https://www.curseforge.com/minecraft/mc-mods/oxygen-depths/files/7314562",
+      "sha256": "91fdd5d54b83822f42b0fdd4c2eb4d35ca2f7d79d7ce797825bbdefba749c5f7",
+      "members": [
+        "net/mcreator/gasmaskproject/procedures/FawProcedure.class",
+        "net/mcreator/gasmaskproject/init/OxygenDepthsModGameRules.class",
+        "data/oxygen_depths/recipes/maskrec.json",
+        "data/oxygen_depths/recipes/abestosrecipe.json"
+      ]
+    },
+    "jackseconomy": {
+      "path": "mods/jackseconomy-forked-1.2.2-1.6.1-all.jar",
+      "sha256": "aa57fdf0afce8b1d44a010051d8dc702b1f30f09f2f6de0bc432775645d57dad",
+      "members": [
+        "assets/jackseconomy/textures/item/dollar_bill.png",
+        "assets/jackseconomy/textures/item/five_dollar_bill.png",
+        "assets/jackseconomy/textures/item/ten_dollar_bill.png",
+        "assets/jackseconomy/models/item/dollar_bill.json",
+        "assets/jackseconomy/models/item/five_dollar_bill.json",
+        "assets/jackseconomy/models/item/ten_dollar_bill.json"
+      ]
+    },
+    "si_101": {
+      "name": "Survival Instinct 1.0.1",
+      "candidate": "survival_instinct-1.0.1-forge-1.20.1.jar",
+      "page": "https://www.curseforge.com/minecraft/mc-mods/survival-instinct/files/6766485",
+      "sha256": "3bb8f41268854cf2c61ed5c257f75c1dce2a35ddd58f680284fe1f8dc5605e62",
+      "members": [
+        "net/mcreator/survivalinstinct/init/SurvivalInstinctModItems.class",
+        "assets/survival_instinct/textures/item/cloth.png",
+        "assets/survival_instinct/textures/item/stick_with_cloth.png",
+        "data/survival_instinct/recipes/stick_with_cloth_recipe.json",
+        "data/survival_instinct/recipes/gas_mask_recipe.json"
+      ]
+    },
+    "si_100": {
+      "name": "Survival Instinct 1.0.0",
+      "candidate": "survival_instinct-1.0.0-forge-1.20.1.jar",
+      "page": "https://www.curseforge.com/minecraft/mc-mods/survival-instinct/files/6422444",
+      "sha256": "56b1789dcc9940e5117b3db338c98862e930c3385493b53903631ed3917a4433",
+      "members": [
+        "net/mcreator/survivalinstinct/init/SurvivalInstinctModItems.class",
+        "assets/survival_instinct/textures/item/cloth.png",
+        "assets/survival_instinct/textures/item/stick_with_cloth.png",
+        "data/survival_instinct/recipes/stick_with_cloth_recipe.json",
+        "data/survival_instinct/recipes/gas_mask_recipe.json"
       ]
     }
   }

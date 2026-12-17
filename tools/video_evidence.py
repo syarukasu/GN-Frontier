@@ -54,7 +54,15 @@ def load_status(include_comparisons=False):
         docs.append('docs/PART5_SOURCES.md')
     for doc in docs:
         for line_number, line in enumerate((ROOT / doc).read_text('utf-8').splitlines(), 1):
-            for label, url in LINK.findall(line):
+            links = LINK.findall(line)
+            if not links:
+                continue
+            summary = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', line).replace('**', '')
+            summary = re.sub(r'<a id="[^"]+"></a>|<br>', ' ', summary)
+            if doc == 'docs/PART5_SOURCES.md':
+                # The episode offsets are already printed with the result. Keep the evidence in the excerpt.
+                summary = re.sub(r'(?:Part \d+ \d+:\d\d(?:\.\d+)?(?: · )?)+', '', summary)
+            for label, url in links:
                 video, sec = youtube(url)
                 part = EPISODE.fullmatch(label)
                 if part and not sec:
@@ -63,8 +71,6 @@ def load_status(include_comparisons=False):
                 exact = re.fullmatch(r'Part \d+ (\d+:\d\d\.\d+)', label)
                 if exact:
                     sec = time_seconds(exact[1])
-                summary = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', line).replace('**', '')
-                summary = re.sub(r'<a id="[^"]+"></a>|<br>', ' ', summary)
                 scenes.setdefault(video, {}).setdefault(sec, []).append((f'{doc}:{line_number}', summary.strip(' |')))
     return episodes, scenes
 
@@ -79,11 +85,15 @@ def excerpt(text, terms, length=200):
     return ('…' if start else '') + text[start:start + length] + ('…' if len(text) > start + length else '')
 
 
-def scene_link(video, sec):
+def scene_time(sec):
     whole, millis = divmod(round(sec * 1000), 1000)
     minute, second = divmod(whole, 60)
     suffix = f'.{millis:03}' if millis else ''
-    return f'{minute}:{second:02}{suffix} https://www.youtube.com/watch?v={video}&t={whole}s'
+    return f'{minute}:{second:02}{suffix}'
+
+
+def scene_link(video, sec):
+    return f'{scene_time(sec)} https://www.youtube.com/watch?v={video}&t={int(sec)}s'
 
 
 def extract_frames(ffmpeg, media, video, times):
@@ -181,13 +191,23 @@ def main():
         return (args.at is None or abs(sec - args.at) <= 12) and matches(text, args.find)
 
     captions = args.captions or ROOT / 'local/video-evidence' / f'{video}.vtt'
+    # GN-082: A single ledger row may link several scenes in one episode. Quote it once,
+    # keep the other offsets visible, and prefer the closest scene when --at was supplied.
     records = []
-    seen_lines = set()
-    for sec, items in sorted(scenes.get(video, {}).items()):
-        for location, text in items:
-            if location not in seen_lines and relevant(sec, text):
+    offsets = {}
+    timeline = scenes.get(video, {})
+    times = sorted(timeline)
+    if args.at is not None:
+        times.sort(key=lambda sec: abs(sec - args.at))
+    for sec in times:
+        for location, text in timeline[sec]:
+            if not relevant(sec, text):
+                continue
+            if location not in offsets:
                 records.append((sec, location, text))
-                seen_lines.add(location)
+                offsets[location] = []
+            if sec not in offsets[location]:
+                offsets[location].append(sec)
     cues = [(sec, line) for sec, line in subtitle_cues(captions) if relevant(sec, line)] if captions.is_file() else []
     if args.captions and not captions.is_file():
         parser.error(f'字幕ファイルがありません: {captions}')
@@ -198,7 +218,9 @@ def main():
     visible = [(sec, line) for sec, line in screen if relevant(sec, line)]
     print(f'記録 {len(records)}件・字幕 {len(cues)}件・画面OCR {len(visible)}件（各{args.limit}件まで表示）')
     for sec, location, text in records[:args.limit]:
-        print(f'記録 {scene_link(video, sec)} {location}\n  {excerpt(text, args.find)}')
+        others = '・'.join(scene_time(t) for t in sorted(offsets[location][1:]))
+        also = f'　同じ行の時刻 {others}' if others else ''
+        print(f'記録 {scene_link(video, sec)} {location}{also}\n  {excerpt(text, args.find)}')
     for sec, line in cues[:args.limit]:
         print(f'字幕 {scene_link(video, sec)}\n  {excerpt(line, args.find)}')
     for sec, line in visible[:args.limit]:

@@ -57,6 +57,29 @@ assert.deepEqual(get('minecraft:lantern').pattern, ['I', 'T'])
 assert(get('suffuse:gun/aks74u').materials.some(m => m.item.item === 'gnfrontier:aks74u_blueprint'))
 assert.equal(get('gnfrontier:power_belt_mode').output, 'create_biotech:power_belt_connector')
 
+// GN-008: Follow the two steps visible in the 2x2 crafting grid in Part 2 (11:00-11:05).
+const wrapped = get('gnfrontier:unlit_torch')
+assert.deepEqual(wrapped.pattern.map(k => wrapped.key[k].item), ['survival_instinct:cloth', 'minecraft:stick'])
+assert.equal(wrapped.result.count, 1)
+const light = get('gnfrontier:ignite_torches')
+assert.equal(light.type, 'gnfrontier:torch_lighting')
+assert.deepEqual(light.ingredients, [{item: wrapped.result.item}, {item: 'minecraft:flint_and_steel'}])
+assert.deepEqual(light.result, {item: 'minecraft:torch', count: 4})
+
+// GN-016: Each roll exchanges one $10 legacy unit, without changing the soldier cash roll.
+const cash = json('overlay/kubejs/data/gnfrontier/loot_tables/entities/bandit_cash.json')
+assert.equal(cash.pools.length, 1)
+const [pool] = cash.pools
+assert.equal(pool.rolls, 1)
+const bills = new Map([['dollar_bill', 1], ['five_dollar_bill', 5], ['ten_dollar_bill', 10]])
+assert.equal(pool.entries.length, bills.size)
+for (const [name, value] of bills) {
+  const bill = pool.entries.find(entry => entry.name === 'jackseconomy:' + name)
+  assert.equal(bill.type, 'minecraft:item')
+  assert.equal(bill.weight ?? 1, 1)
+  assert.deepEqual(bill.functions || [], value === 10 ? [] : [{function: 'minecraft:set_count', count: 10 / value}])
+}
+
 // GN-006, GN-009, GN-119: Confirm that all stages connect to the next recipe.
 const kinetics = 'create:crafting/kinetics/'
 // GN-010, GN-119: The mill and fan may still be built before steel, new shafts may not.

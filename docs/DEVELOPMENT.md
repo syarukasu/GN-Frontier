@@ -42,6 +42,8 @@ python tools/video_evidence.py --part 3 --find 手持ち
 
 [元MOD照合52件](PART5_SOURCES.md)は台帳の `source_match` から生成します。判定は `provider_unknown`（提供元が未特定）と `base_matched`（特徴が原版と一致）の2種類です。対象は `part5_review.ids` から既知の実装漏れとパック固有の制約を除いた集合です。動画側が確定していない設定値と版は `pending` に残します。
 
+[0.5.5で未特定だった28件](PART5_SOURCES.md#review-056)は `part5_review.source_followup` に当時のコミットと対象を記録しています。`record` は既存の動画記録・原版から判定を進めた項目、`follow_up` は続報を要する項目です。`result` にはその時点の結論を、各番号の `pending` には現在不足する証拠を記載します。判定を上げるときも過去の対象集合は維持します。全履歴のある環境では `verify_repository.py` が0.5.5台帳との一致を検査します。
+
 1. `scenes` は `1@2:35.500` のように回と時刻を記載。時刻を裏付けられないときは空の配列にします。記録は `video_evidence.py` から再利用できます。既存の整数秒の画像も引き続き使用します。
 2. `observation` に映像や既存記録から分かること、`comparison` に原版とGN側の差、`archives` に[原版の照合先](../pack/part5-originals.json)のキーを記載します。配布物を更新した場合は該当箇所を再確認してからSHA-256と記録を更新します。
 3. `python tools/inventory.py --write` で一覧を再生成します。CIは52件の重複・漏れ、時刻の形式、参照先と導入原版の固定ハッシュのずれを検査します。
@@ -52,7 +54,10 @@ python tools/video_evidence.py --part 3 --find 手持ち
 python tools/verify_originals.py --cache "<ゲームディレクトリ>"
 python tools/verify_originals.py --cache "<ゲームディレクトリ>" --candidates "<比較専用の原版フォルダー>"
 python tools/project.py lookup GN-026
+python tools/video_evidence.py --part 2 --find GN-008 --at 11:05.550
 ```
+
+`--at` を指定すると、前後12秒にある同じ行の複数の時刻から最も近いものを選び、ほかの時刻も併記します。上の例は松明の製作後と、その材料を置いた時刻を1行で引けます。`--media` を渡さなければ動画ファイルの再処理は行いません。
 
 <a id="inventory"></a>
 

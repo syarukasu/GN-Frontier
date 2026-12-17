@@ -153,10 +153,13 @@ public final class NpcEquipment {
         if(e.isCanceled()||!managed(e.getEntity())||!(e.getEntity() instanceof Mob mob)||!(mob.level() instanceof ServerLevel level))return;
         if(!level.getGameRules().getBoolean(GameRules.RULE_DOMOBLOOT))return;
         var tag=mob.getPersistentData();List<ItemStack> actual=tag.contains(SNAPSHOT)?load(tag.getList(SNAPSHOT,Tag.TAG_COMPOUND)):contents(mob);
-        FallenSoldier corpse=new FallenSoldier(Frontier.FALLEN_SOLDIER.get(),level);corpse.capture(mob,actual);
+        // GN-016, GN-086, GN-125: Hand the remaining inventory to the shared body exactly once.
         e.getDrops().clear();
-        if(level.addFreshEntity(corpse))e.setCanceled(true);
-        else for(var stack:actual)if(!stack.isEmpty())e.getDrops().add(new ItemEntity(level,mob.getX(),mob.getY(),mob.getZ(),stack.copy()));
+        EnemyDrops.releaseBanditCash(level, mob, actual, e.getDrops());
+        FallenSoldier corpse=new FallenSoldier(Frontier.FALLEN_SOLDIER.get(),level);corpse.capture(mob,actual);
+        if (level.addFreshEntity(corpse)) {
+            if (e.getDrops().isEmpty()) e.setCanceled(true);
+        } else for(var stack:actual)if(!stack.isEmpty())e.getDrops().add(new ItemEntity(level,mob.getX(),mob.getY(),mob.getZ(),stack.copy()));
         var inv=inventory(mob);for(int slot=6;slot<inv.getSlots();slot++)inv.extractItem(slot,Integer.MAX_VALUE,false);
         for(var slot:NpcInventory.EQUIPMENT)mob.setItemSlot(slot,ItemStack.EMPTY);
         tag.remove(SNAPSHOT);
